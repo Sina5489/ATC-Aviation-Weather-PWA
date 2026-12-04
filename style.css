@@ -1,0 +1,1046 @@
+/* ==========================================================================
+   ATC Aviation Weather — APK-Matched Daylight Aviation Console Theme
+   1:1 Match with Android Jetpack Compose Color.kt, Components.kt & Screens
+   ========================================================================== */
+
+:root {
+  /* Ocean Blue Palette for Header & Bottom Bar (Color.kt) */
+  --ocean-blue: #026AA7;
+  --ocean-blue-dark: #014E7D;
+  --ocean-blue-bar: #025B8F;
+  --ocean-blue-light: #0382CE;
+  --ocean-blue-subtle: #E0F2FE;
+
+  /* 1. General UI (AppBackground = #BAE6FD, AppTextPrimary = #0A192F) */
+  --app-bg: #BAE6FD;
+  --sky-blue-bg: #BAE6FD;
+  --soft-lilac-bg: #BAE6FD;
+  --card-bg: #FFFFFF;
+  --text-main: #0A192F;
+  --text-muted: #1E3A5F;
+  --text-subtle: #334E68;
+  --border-color: #D3E0EA;
+
+  /* 2. Dashboard Specific Cards */
+  --search-card-bg: #E9D5FF;
+  --search-card-border: #8B5CF6;
+  --search-card-text: #4C1D95;
+
+  --station-card-bg: #FEF3C7;
+  --station-card-border: #D97706;
+  --station-card-text: #78350F;
+
+  /* 3. Main Weather Cards (Consistent 2px border) */
+  --metar-card-bg: #E8F4FF;
+  --metar-card-border: #2583D8;
+  --metar-card-header: #174A78;
+  --metar-card-text: #17324D;
+
+  --taf-card-bg: #E8F7F3;
+  --taf-card-border: #159A85;
+  --taf-card-header: #12675D;
+  --taf-card-text: #17324D;
+
+  --snowtam-card-bg: #FFF4E5;
+  --snowtam-card-border: #D98A24;
+  --snowtam-card-header: #854B0B;
+  --snowtam-card-text: #854B0B;
+  --snowtam-raw-text: #17324D;
+
+  --wind-card-bg: #F0ECFF;
+  --wind-card-border: #7861C9;
+  --wind-card-header: #44347F;
+  --wind-card-text: #17324D;
+
+  /* 4. Weather Interpretation Cards */
+  --metar-interp-bg: #E8F4FF;
+  --metar-interp-border: #2583D8;
+  --metar-interp-header: #0E3A60;
+  --metar-interp-text: #07223D;
+
+  --taf-interp-bg: #E8F7F3;
+  --taf-interp-border: #159A85;
+  --taf-interp-header: #0C5147;
+  --taf-interp-text: #03392F;
+
+  --snowtam-interp-bg: #FFF4E5;
+  --snowtam-interp-border: #D98A24;
+  --snowtam-interp-header: #6B3400;
+  --snowtam-interp-text: #4E2600;
+
+  --wind-interp-bg: #F0ECFF;
+  --wind-interp-border: #7861C9;
+  --wind-interp-header: #331F6B;
+  --wind-interp-text: #261450;
+
+  --interpretation-card-bg: var(--taf-interp-bg);
+  --interpretation-card-border: var(--taf-interp-border);
+  --interpretation-card-text: var(--taf-interp-text);
+
+  /* ATC Weather Board Card */
+  --atc-board-bg: #E0F2FE;
+  --atc-board-border: #38BDF8;
+  --atc-board-text: #0369A1;
+
+  /* Runway Sections Card & Table */
+  --snowtam-runway-card-bg: #E0F2FE;
+  --snowtam-runway-card-border: #38BDF8;
+  --snowtam-table-bg: #FEF3C7;
+  --snowtam-table-text: #0369A1;
+
+  /* Status Colors */
+  --status-green: #16A34A;
+  --status-yellow: #D97706;
+  --status-red: #DC2626;
+  --status-gray: #64748B;
+
+  /* Flight Category Status */
+  --vfr-bg: #F0FDF4;
+  --vfr-border: #86EFAC;
+  --vfr-text: #15803D;
+
+  --mvfr-bg: #F0F9FF;
+  --mvfr-border: #7DD3FC;
+  --mvfr-text: #0369A1;
+
+  --ifr-bg: #FFFBEB;
+  --ifr-border: #FCD34D;
+  --ifr-text: #B45309;
+
+  --lifr-bg: #FDF2F8;
+  --lifr-border: #F472B6;
+  --lifr-text: #9D174D;
+
+  /* Runway RWYCC (0-6) */
+  --rwycc-6: #16A34A;
+  --rwycc-5: #059669;
+  --rwycc-4: #0284C7;
+  --rwycc-3: #D97706;
+  --rwycc-2: #EA580C;
+  --rwycc-1: #DC2626;
+  --rwycc-0: #991B1B;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background-color: var(--app-bg) !important;
+  min-height: 100%;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--app-bg) !important;
+  color: var(--text-main);
+  font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+  direction: ltr;
+  text-align: left;
+  min-height: 100vh;
+  margin: 0;
+  padding-bottom: 84px; /* space for Material NavigationBar */
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   APK TopAppBar (AtcTopBar in Components.kt) + Fixed Ad Banner Shell
+   ========================================================================== */
+.atc-sticky-top-shell {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  width: 100%;
+  background: var(--app-bg);
+}
+
+.atc-header,
+.app-header {
+  background: var(--ocean-blue) !important;
+  border-bottom: 1.5px solid var(--ocean-blue-dark);
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(1, 78, 125, 0.25);
+  color: #FFFFFF;
+  min-height: 64px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  direction: ltr !important;
+}
+
+.atc-header-inner {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  direction: ltr !important;
+}
+
+.atc-header-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF !important;
+  line-height: 1.2;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.header-airport-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.header-subtitle {
+  font-size: 11.5px;
+  color: #E0F2FE !important;
+  line-height: 1.25;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.atc-topbar-icon-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #FFFFFF !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.atc-topbar-icon-btn:hover,
+.atc-topbar-icon-btn:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Main Content Shell matching Jetpack Compose LazyColumn (16dp horizontal padding) */
+.atc-main-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 16px 24px 16px;
+}
+
+/* Back to Dashboard OutlinedButton (48dp height, OceanBlue border/text) */
+.btn-back-dashboard {
+  height: 46px;
+  border-radius: 8px !important;
+  border: 1px solid var(--ocean-blue) !important;
+  color: var(--ocean-blue) !important;
+  background: transparent !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: background-color 0.15s ease;
+}
+.btn-back-dashboard:hover,
+.btn-back-dashboard:active {
+  background: rgba(2, 106, 167, 0.08) !important;
+}
+
+/* Filter Segmented Tabs inside Purple Search Card */
+.apk-filter-tabs {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.apk-filter-tab {
+  flex: 1 1 0;
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--search-card-text);
+  border: 1px solid var(--search-card-border);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apk-filter-tab.active {
+  background: var(--ocean-blue);
+  color: #FFFFFF;
+  border-color: var(--ocean-blue-dark);
+  font-weight: 700;
+}
+
+/* Dashboard Airport Search Input: Soft Orange Border & Light Orange Typed Text */
+#home-airport-search-input {
+  border: 1.5px solid #E67E22 !important;
+  color: #FF8C42 !important;
+  font-weight: 700 !important;
+  font-size: 15px;
+  background-color: #FFFFFF !important;
+  border-radius: 10px !important;
+  height: 48px;
+}
+#home-airport-search-input::placeholder {
+  color: rgba(211, 84, 0, 0.7) !important;
+  font-weight: 500;
+  font-size: 13px;
+  direction: rtl;
+  text-align: right;
+}
+#home-airport-search-input:focus {
+  border-color: #D35400 !important;
+  box-shadow: 0 0 0 0.2rem rgba(230, 126, 34, 0.22) !important;
+}
+
+.btn-dashboard-search {
+  background-color: #E67E22 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  height: 48px;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* Horizontal LazyRow Airport Chips Carousel (HomeScreen.kt lines 291-344) */
+.apk-lazy-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 2px 2px 4px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.apk-lazy-row::-webkit-scrollbar {
+  display: none;
+}
+
+.apk-station-chip {
+  flex: 0 0 auto;
+  min-width: 90px;
+  max-width: 135px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--search-card-border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.apk-station-chip.selected {
+  background: var(--ocean-blue);
+  border-color: var(--ocean-blue-dark);
+}
+.apk-station-chip .chip-codes {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  direction: ltr;
+}
+.apk-station-chip.selected .chip-codes {
+  color: #FFFFFF;
+}
+.apk-station-chip .chip-iata {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.apk-station-chip.selected .chip-iata {
+  color: #E0F2FE;
+}
+.apk-station-chip .chip-name-fa {
+  font-size: 9.5px;
+  font-weight: 600;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.apk-station-chip.domestic .chip-name-fa {
+  color: #0369A1;
+}
+.apk-station-chip.intl .chip-name-fa {
+  color: #7C2D12;
+}
+.apk-station-chip.selected .chip-name-fa {
+  color: #BAE6FD;
+}
+
+/* Standard Aviation Card */
+.atc-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(10, 25, 47, 0.05);
+}
+
+.atc-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Dashboard Cards */
+.card-search-turquoise,
+.card-search-lilac {
+  background: var(--search-card-bg) !important;
+  border: 2px solid var(--search-card-border) !important;
+  color: var(--search-card-text) !important;
+  border-radius: 16px;
+}
+
+.card-station-cream {
+  background: var(--station-card-bg) !important;
+  border: 2px solid var(--station-card-border) !important;
+  color: var(--station-card-text) !important;
+  border-radius: 16px;
+}
+
+/* 1. MAIN WEATHER CARDS (2px border) */
+.card-metar-main,
+.card-metar-phosphor,
+.card-metar-purple {
+  background: var(--metar-card-bg) !important;
+  border: 2px solid var(--metar-card-border) !important;
+  color: var(--metar-card-text) !important;
+  border-radius: 16px;
+}
+
+.card-taf-main,
+.card-taf-green,
+.card-taf-lilac,
+.card-taf-orange {
+  background: var(--taf-card-bg) !important;
+  border: 2px solid var(--taf-card-border) !important;
+  color: var(--taf-card-text) !important;
+  border-radius: 16px;
+}
+
+.card-snowtam-main,
+.card-snowtam-blue {
+  background: var(--snowtam-card-bg) !important;
+  border: 2px solid var(--snowtam-card-border) !important;
+  color: var(--snowtam-card-text) !important;
+  border-radius: 16px;
+}
+
+.card-wind-main,
+.card-wind-teal {
+  background: var(--wind-card-bg) !important;
+  border: 2px solid var(--wind-card-border) !important;
+  color: var(--wind-card-text) !important;
+  border-radius: 16px;
+}
+
+/* 2. WEATHER INTERPRETATION CARDS */
+.card-metar-interp,
+.card-metar-interp-yellow {
+  background: var(--metar-interp-bg) !important;
+  border: 2px solid var(--metar-interp-border) !important;
+  color: var(--metar-interp-text) !important;
+  border-radius: 16px;
+  direction: rtl !important;
+  text-align: right !important;
+}
+.card-metar-interp h6,
+.card-metar-interp-yellow h6 {
+  color: var(--metar-interp-header) !important;
+}
+
+.card-taf-interp {
+  background: var(--taf-interp-bg) !important;
+  border: 2px solid var(--taf-interp-border) !important;
+  color: var(--taf-interp-text) !important;
+  border-radius: 16px;
+  direction: rtl !important;
+  text-align: right !important;
+}
+.card-taf-interp h6 {
+  color: var(--taf-interp-header) !important;
+}
+
+.card-snowtam-interp {
+  background: var(--snowtam-interp-bg) !important;
+  border: 2px solid var(--snowtam-interp-border) !important;
+  color: var(--snowtam-interp-text) !important;
+  border-radius: 16px;
+  direction: rtl !important;
+  text-align: right !important;
+}
+.card-snowtam-interp h6 {
+  color: var(--snowtam-interp-header) !important;
+}
+
+.card-wind-interp {
+  background: var(--wind-interp-bg) !important;
+  border: 2px solid var(--wind-interp-border) !important;
+  color: var(--wind-interp-text) !important;
+  border-radius: 16px;
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+.card-atc-board-blue {
+  background: var(--atc-board-bg) !important;
+  border: 1.5px solid var(--atc-board-border) !important;
+  color: var(--atc-board-text) !important;
+  border-radius: 14px;
+}
+
+.card-snowtam-runway-turquoise {
+  background: var(--snowtam-runway-card-bg) !important;
+  border: 1.5px solid var(--snowtam-runway-card-border) !important;
+  border-radius: 14px;
+}
+
+/* Monospace Raw Aviation Message Display (Matches Compose Surface rgba(255,255,255,0.65)) */
+.raw-message-box {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(37, 131, 216, 0.5) !important;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.92rem;
+  letter-spacing: 0.6px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  direction: ltr !important;
+  text-align: left !important;
+  color: var(--metar-card-text) !important;
+  font-weight: 500;
+}
+
+/* Dashboard Raw METAR Box (MetarCardBg #E8F4FF + 2px #2583D8) */
+.apk-home-raw-metar {
+  background: var(--metar-card-bg);
+  border: 2px solid var(--metar-card-border);
+  border-radius: 14px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  line-height: 22px;
+  color: var(--metar-card-text);
+  direction: ltr !important;
+  text-align: left !important;
+  white-space: pre-wrap;
+}
+
+.apk-home-wx-interp {
+  background: var(--metar-interp-bg);
+  border: 2px solid var(--metar-interp-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: var(--metar-interp-header);
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* Flight Category Badges (Components.kt lines 151-176) */
+.flight-cat-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.flight-cat-badge.VFR { background-color: var(--vfr-text); color: #FFFFFF; }
+.flight-cat-badge.MVFR { background-color: var(--mvfr-text); color: #FFFFFF; }
+.flight-cat-badge.IFR { background-color: #B45309; color: #FFFFFF; }
+.flight-cat-badge.LIFR { background-color: var(--lifr-text); color: #FFFFFF; }
+
+/* ==========================================================================
+   Material 3 Bottom NavigationBar (AppNavGraph.kt lines 71-120)
+   RTL Order: BOARD -> METAR -> TAF -> WIND -> CLOUD -> SNOW
+   ========================================================================== */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--ocean-blue) !important;
+  border-top: 1px solid var(--ocean-blue-dark);
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+  z-index: 1040;
+  box-shadow: 0 -2px 10px rgba(1, 78, 125, 0.25);
+  direction: rtl !important;
+}
+
+.nav-tab-btn {
+  background: none;
+  border: none;
+  color: #BAE6FD;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  cursor: pointer;
+  flex: 1 1 0px;
+  min-width: 0;
+  min-height: 48px;
+  transition: color 0.15s ease;
+}
+
+.nav-tab-btn .nav-icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  transition: background-color 0.15s ease;
+}
+
+.nav-tab-btn i {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.nav-tab-btn span {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.nav-tab-btn.active {
+  color: #FFFFFF;
+}
+.nav-tab-btn.active .nav-icon-pill {
+  background: rgba(255, 255, 255, 0.22);
+}
+.nav-tab-btn.active span {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   StatusShortcutCard (HomeScreen.kt lines 750-805)
+   ========================================================================== */
+.apk-shortcut-card {
+  border-radius: 16px;
+  padding: 12px;
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  direction: ltr;
+  text-align: left;
+}
+.apk-shortcut-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.apk-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.apk-full-shortcut-card {
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  direction: ltr;
+  text-align: left;
+}
+.apk-full-shortcut-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.apk-shortcut-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.4rem;
+}
+
+/* Copy Button */
+.btn-copy {
+  background-color: transparent;
+  border: 1px solid currentColor;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-copy:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Offline Alert Banner */
+.offline-banner {
+  background: rgba(217, 119, 6, 0.2);
+  border: 1px solid #D97706;
+  color: #0A192F;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   WIND ALOFT COMPREHENSIVE FLIGHT LEVELS & COMPASS (WindAloftScreen.kt)
+   ========================================================================== */
+.apk-wind-compass {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(2, 106, 167, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.apk-wind-compass-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(2, 106, 167, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.apk-fl-pill {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--station-card-border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 72px;
+}
+.apk-fl-pill.active {
+  background: var(--ocean-blue);
+  border-color: var(--ocean-blue-dark);
+}
+.apk-fl-pill .fl-code {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.apk-fl-pill.active .fl-code {
+  color: #FFFFFF;
+}
+.apk-fl-pill .fl-alt {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.apk-fl-pill.active .fl-alt {
+  color: #BAE6FD;
+}
+
+.apk-wind-table-head {
+  background: rgba(2, 106, 167, 0.1);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr 1.1fr 0.9fr 0.8fr;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  direction: ltr;
+  text-align: left;
+}
+
+.apk-wind-table-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr 1.1fr 0.9fr 0.8fr;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border-bottom: 1px solid #E2E8F0;
+  cursor: pointer;
+  font-size: 13px;
+  direction: ltr;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+.apk-wind-table-row:hover {
+  background: rgba(2, 106, 167, 0.08);
+}
+.apk-wind-table-row.selected {
+  background: rgba(2, 106, 167, 0.15);
+}
+
+/* ==========================================================================
+   CLOUD COVERAGE FILTER CHIPS (CloudCoverageScreen.kt)
+   ========================================================================== */
+.apk-cloud-chip {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1px solid #CBD5E1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.apk-cloud-chip.active {
+  background: var(--ocean-blue);
+  color: #FFFFFF;
+  border-color: var(--ocean-blue);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   ATC BOARD CARDS (AtcBoardScreen.kt)
+   ========================================================================== */
+.apk-board-card {
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+  direction: ltr;
+  text-align: left;
+}
+.apk-board-card:hover {
+  transform: translateY(-1px);
+}
+.apk-board-card.cat-VFR { background: var(--vfr-bg); border: 1.5px solid var(--vfr-border); }
+.apk-board-card.cat-MVFR { background: var(--mvfr-bg); border: 1.5px solid var(--mvfr-border); }
+.apk-board-card.cat-IFR { background: var(--ifr-bg); border: 1.5px solid var(--ifr-border); }
+.apk-board-card.cat-LIFR { background: var(--lifr-bg); border: 1.5px solid var(--lifr-border); }
+.apk-board-card.cat-NONE { background: #FFFFFF; border: 1.5px solid var(--border-color); }
+
+.board-status-pill {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.board-status-pill.ok {
+  background: rgba(22, 163, 74, 0.18);
+  color: #16A34A;
+}
+.board-status-pill.none {
+  background: #FFFFFF;
+  color: #475569;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================================
+   Responsive 4:1 Online Advertisement Banner Styles (Fixed Below Header)
+   ========================================================================== */
+.ad-banner-section {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px 16px 6px 16px;
+  display: flex;
+  justify-content: center;
+  background: var(--app-bg);
+  border-bottom: 1px solid rgba(2, 106, 167, 0.14);
+}
+.ad-banner-card {
+  position: relative;
+  width: 100%;
+  max-height: 96px;
+  aspect-ratio: 4 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(2, 106, 167, 0.16);
+  border: 1px solid rgba(2, 106, 167, 0.28);
+  cursor: pointer;
+  background-color: #ffffff;
+}
+.ad-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ad-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.anim-fade { animation: adFadeIn 0.45s ease-in-out; }
+@keyframes adFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.anim-slide { animation: adSlideIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes adSlideIn { from { transform: translateX(25px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.anim-zoom { animation: adZoomIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes adZoomIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.anim-flip { animation: adFlipIn 0.55s ease-out; backface-visibility: hidden; }
+@keyframes adFlipIn { from { transform: perspective(600px) rotateX(40deg); opacity: 0; } to { transform: perspective(600px) rotateX(0deg); opacity: 1; } }
+
+.ad-indicators {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+  pointer-events: none;
+}
+.ad-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.ad-dot.active {
+  width: 16px;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   PERSISTENT TEXT WRAPPING, CARD ALIGNMENT & DATE/TIME FORMATTING
+   ========================================================================== */
+body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4, h5, h6, li, td, th {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  word-wrap: normal !important;
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+}
+
+[dir="rtl"], .text-persian, [lang="fa"], .persian-text {
+  text-align: right !important;
+  direction: rtl !important;
+}
+
+[dir="ltr"], .text-aviation-raw, .raw-message-box, .apk-home-raw-metar, .fl-vector, .icao-code, pre, code {
+  text-align: left !important;
+  direction: ltr !important;
+}
+
+.date-time-nowrap, .datetime-group, .badge-time, .validity-span, #live-utc-clock, #utc-clock-time, [data-datetime], .atc-time-stamp {
+  white-space: nowrap !important;
+  display: inline-block !important;
+}
+
+@keyframes atcSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.btn-refreshing i {
+  display: inline-block;
+  animation: atcSpin 0.85s linear infinite;
+}
+
+.live-surface-strip {
+  background: #F0FDF4;
+  border: 1.5px solid #22C55E;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.opmet-stale-notice {
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
