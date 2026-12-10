@@ -396,15 +396,22 @@ async function fetchAviationData(endpoint, queryParams) {
   const bustedQuery = queryParams + sep + '_=' + Date.now();
   const isHttp = window.location && /^https?:$/.test(window.location.protocol);
   if (endpoint === 'taf') {
+    const icao = new URLSearchParams(queryParams).get('ids') || '';
     try {
-      const url = 'https://atc-weather-proxy-production.up.railway.app/api/aviation/taf?' + queryParams;
-      const response = await fetch(url, { cache: 'no-store', mode: 'cors', credentials: 'omit' });
-      if (response.ok) {
-        const body = (await response.clone().text()).trim();
-        if (body && body !== '[]') return response;
+      if (!/^[A-Z0-9]{4}$/i.test(icao)) throw new Error('Invalid ICAO for TAF request');
+      const tafRes = await fetch('https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/aviation-weather', {
+        method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'apikey': 'sb_publishable_7_ZuH2UCtBrvBi7IV36Lvg_0xtFe37D', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'taf', icao: icao.toUpperCase() })
+      });
+      if (!tafRes.ok) throw new Error('Supabase Edge Function HTTP ' + tafRes.status);
+      const envelope = await tafRes.json();
+      if (envelope && envelope.ok && envelope.reportAvailable && envelope.data != null) {
+        return new Response(JSON.stringify(envelope.data), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
       }
-    } catch (error) { console.warn('[TAF] Railway proxy failed', error); }
-    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      console.info('[TAF] Supabase returned no active bulletin', { icao, upstreamStatus: envelope?.upstreamStatus, reportAvailable: envelope?.reportAvailable });
+    } catch (err) { console.warn('[TAF] Supabase Edge Function request failed:', err); }
+    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
   if (isHttp) {
     try {
