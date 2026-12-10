@@ -1096,7 +1096,7 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
     <section id="ad-banner-section" class="ad-banner-section" style="display: none;">
       <div class="ad-banner-card" id="ad-banner-card" onclick="onAdBannerClicked()">
         <img src="" id="ad-banner-img" class="ad-banner-img" alt="تبلیغات آنلاین">
-        <span class="ad-badge">آگهی</span>
+        
       </div>
     </section>
   </div>
@@ -4212,6 +4212,8 @@ function weatherAnalyticsId(storage, key) {
 function weatherAnalyticsPlatform() {
   try {
     if (new URLSearchParams(window.location.search).get('platform') === 'apk') return 'apk';
+    const ua = navigator.userAgent || '';
+    if (/; wv\\)|Version\\/[\\d.]+ Chrome\\/[\\d.]+ Mobile Safari/i.test(ua)) return 'apk';
     if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return 'pwa';
   } catch (_) {}
   return 'web';
@@ -4404,6 +4406,8 @@ function onAdBannerClicked() {
   const ad = activeAdsList[currentAdIndex % activeAdsList.length];
   if (!ad) return;
 
+  const target = (ad.target_url || '').trim();
+  if (!target) return; // A banner without a destination is not a clickable CTA.
   trackWeatherAnalytics('ad_click', ad);
 
   // Preserve the previous click ledger while writing the new analytics event.
@@ -4421,8 +4425,6 @@ function onAdBannerClicked() {
     }).catch(() => {});
   }
 
-  const target = (ad.target_url || '').trim();
-  if (!target) return;
   try {
     const url = new URL(target, window.location.href);
     if (url.protocol === 'http:' || url.protocol === 'https:') {
