@@ -2423,9 +2423,8 @@ async function fetchAviationData(endpoint, queryParams) {
   const bustedQuery = queryParams + sep + '_=' + Date.now();
   const isHttp = window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
 
-  // TAF must use the existing Railway proxy: GitHub Pages is static and the
-  // AviationWeather.gov API does not permit browser CORS requests.
-  // Cache bypass is handled by fetch({cache:'no-store'}), not an undocumented _= query.
+  // GitHub Pages is static: route TAF through the configured Railway proxy.
+  // AviationWeather.gov explicitly disallows browser CORS and undocumented query parameters.
   if (endpoint === 'taf') {
     try {
       const tafProxyUrl = 'https://atc-weather-proxy-production.up.railway.app/api/aviation/taf?' + queryParams;
@@ -2436,15 +2435,11 @@ async function fetchAviationData(endpoint, queryParams) {
       });
       if (proxyRes.ok) {
         const responseText = await proxyRes.clone().text();
-        if (responseText.trim() && responseText.trim() !== '[]') {
-          return proxyRes;
-        }
+        if (responseText.trim() && responseText.trim() !== '[]') return proxyRes;
       }
     } catch (err) {
       console.warn('[TAF] ATC Weather Proxy request failed:', err);
     }
-    // Use normal cache/unavailable handling without attempting a CORS-blocked
-    // direct NOAA request from this static GitHub Pages origin.
     return new Response('[]', {
       status: 200,
       headers: { 'Content-Type': 'application/json; charset=utf-8' }
@@ -2458,9 +2453,7 @@ async function fetchAviationData(endpoint, queryParams) {
         if (endpoint === 'metar') {
           const cloneText = await proxyRes.clone().text();
           const trimmed = cloneText.trim();
-          if (trimmed && trimmed !== '[]') {
-            return proxyRes;
-          }
+          if (trimmed && trimmed !== '[]') return proxyRes;
         } else {
           return proxyRes;
         }
@@ -2468,7 +2461,7 @@ async function fetchAviationData(endpoint, queryParams) {
     } catch (_) {}
   }
 
-  // CORS-safe live METAR fallback for standalone HTML / static PWA hosts (supports single & comma-separated batch)
+  // CORS-safe live METAR fallback for standalone HTML / static PWA hosts.
   if (endpoint === 'metar') {
     const params = new URLSearchParams(queryParams);
     const ids = params.get('ids') || '';
@@ -2598,14 +2591,23 @@ async function loadAllDataForAirport(icao) {
       const res = await fetchAviationData('taf', 'ids=' + encodeURIComponent(icao) + '&format=json');
       if (res.ok) {
         const data = await res.json();
-        const records = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : [data]);
-        const record = records.find(item => item && (item.rawTAF || item.rawTaf || item.raw || item.taf)) || null;
-        const rawTaf = typeof record === 'string'
-          ? record
-          : (record?.rawTAF || record?.rawTaf || record?.raw || (typeof record?.taf === 'string' ? record.taf : record?.taf?.rawTAF || record?.taf?.rawTaf || record?.taf?.raw));
-        if (typeof rawTaf === 'string' && rawTaf.trim()) {
+        let records;
+        if (typeof data === 'string') records = [data];
+        else if (Array.isArray(data)) records = data;
+        else if (Array.isArray(data?.data)) records = data.data;
+        else if (Array.isArray(data?.tafs)) records = data.tafs;
+        else records = [data];
+
+        const rawTaf = records.map(item => {
+          if (typeof item === 'string') return item;
+          return item?.rawTAF || item?.rawTaf || item?.raw ||
+            (typeof item?.taf === 'string' ? item.taf :
+              item?.taf?.rawTAF || item?.taf?.rawTaf || item?.taf?.raw) || '';
+        }).find(value => typeof value === 'string' && value.trim()) || '';
+
+        if (rawTaf) {
           currentTaf = parseTaf(rawTaf.trim(), icao);
-          currentTaf.source = "ATC Weather Proxy / AviationWeather.gov";
+          currentTaf.source = 'ATC Weather Proxy / AviationWeather.gov';
           currentTaf.isUnavailable = false;
           currentTaf.isCachedCopy = false;
           localStorage.setItem('taf_' + icao, JSON.stringify(currentTaf));
@@ -2614,6 +2616,7 @@ async function loadAllDataForAirport(icao) {
       }
       fallbackCachedTaf(icao);
     } catch (e) {
+      console.warn('[TAF] Live bulletin load failed:', e);
       fallbackCachedTaf(icao);
     }
   })();
