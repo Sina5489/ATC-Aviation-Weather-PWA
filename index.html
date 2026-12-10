@@ -4355,12 +4355,6 @@ function renderCurrentAd() {
     trackWeatherAnalytics('ad_impression', ad);
   }
 
-  const impressionKey = String(ad.id || ad.image_url);
-  if (impressionKey !== lastImpressionKey) {
-    lastImpressionKey = impressionKey;
-    trackWeatherAnalytics('ad_impression', ad);
-  }
-
   // Render indicator dots if multiple active ads
   let dotsContainer = document.getElementById('ad-indicators');
   if (!dotsContainer && card && activeAdsList.length > 1) {
