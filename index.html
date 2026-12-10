@@ -2425,24 +2425,39 @@ async function fetchAviationData(endpoint, queryParams) {
 
   // GitHub Pages is static: route TAF through the configured Railway proxy.
   // AviationWeather.gov explicitly disallows browser CORS and undocumented query parameters.
+  // TAF uses the project's existing Supabase Edge Function (not Railway).
+  // The function fetches AviationWeather.gov server-side, avoiding browser CORS.
   if (endpoint === 'taf') {
+    const icao = new URLSearchParams(queryParams).get('ids') || '';
     try {
-      const tafProxyUrl = 'https://atc-weather-proxy-production.up.railway.app/api/aviation/taf?' + queryParams;
-      const proxyRes = await fetch(tafProxyUrl, {
+      if (!/^[A-Z0-9]{4}$/i.test(icao)) throw new Error('Invalid ICAO for TAF request');
+      const tafRes = await fetch('https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/aviation-weather', {
+        method: 'POST',
         cache: 'no-store',
-        mode: 'cors',
-        credentials: 'omit'
+        credentials: 'omit',
+        headers: {
+          'apikey': 'sb_publishable_7_ZuH2UCtBrvBi7IV36Lvg_0xtFe37D',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ type: 'taf', icao: icao.toUpperCase() })
       });
-      if (proxyRes.ok) {
-        const responseText = await proxyRes.clone().text();
-        if (responseText.trim() && responseText.trim() !== '[]') return proxyRes;
+      if (!tafRes.ok) throw new Error('Supabase Edge Function HTTP ' + tafRes.status);
+      const envelope = await tafRes.json();
+      if (envelope && envelope.ok && envelope.reportAvailable && envelope.data != null) {
+        return new Response(JSON.stringify(envelope.data), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
       }
+      console.info('[TAF] Supabase returned no active bulletin', {
+        icao, upstreamStatus: envelope?.upstreamStatus, reportAvailable: envelope?.reportAvailable
+      });
     } catch (err) {
-      console.warn('[TAF] ATC Weather Proxy request failed:', err);
+      console.warn('[TAF] Supabase Edge Function request failed:', err);
     }
     return new Response('[]', {
       status: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
     });
   }
 
