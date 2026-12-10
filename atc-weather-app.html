@@ -2693,25 +2693,28 @@ function fallbackCachedMetar(icao) {
 }
 
 function fallbackCachedTaf(icao) {
-  const cached = localStorage.getItem(`taf_${icao}`);
+  const cached = localStorage.getItem('taf_' + icao);
   if (cached) {
-    currentTaf = JSON.parse(cached);
-    currentTaf.isCachedCopy = true;
-    currentTaf.isUnavailable = false;
-    currentTaf.source = 'LOCAL CACHE — NOT LIVE';
-  } else {
-    currentTaf = {
-      icao,
-      rawTaf: `NO ACTIVE TAF BULLETIN AVAILABLE FOR ${icao}`,
-      issueTime: '--',
-      validPeriod: '--',
-      isUnavailable: true,
-      persianInterpretation: `⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ${icao} در خروجی AviationWeather.gov منتشر نشده است.`,
-      source: 'AviationWeather.gov WIFS'
-    };
+    try {
+      currentTaf = JSON.parse(cached);
+      currentTaf.isCachedCopy = true;
+      currentTaf.isUnavailable = false;
+      currentTaf.source = 'LOCAL CACHE — NOT LIVE';
+      return;
+    } catch (_) {
+      localStorage.removeItem('taf_' + icao);
+    }
   }
+  currentTaf = {
+    icao,
+    rawTaf: 'NO ACTIVE TAF BULLETIN AVAILABLE FOR ' + icao,
+    issueTime: '--',
+    validPeriod: '--',
+    isUnavailable: true,
+    persianInterpretation: '⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ' + icao + ' دریافت نشده است.',
+    source: 'TAF source unavailable'
+  };
 }
-
 // 5. Weather Phenomena Persian Decoder (Left-Aligned / چپ‌چین)
 function decodeWeatherPhenomenaFa(code, isCavok = false) {
   if (isCavok) return "شرایط جوی و دید کاملاً مساعد (CAVOK)";
