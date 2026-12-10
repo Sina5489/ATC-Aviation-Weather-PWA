@@ -4254,6 +4254,7 @@ function applyAdStateAndRender(enabled, ads, durationSec, effect) {
 
   if (!isAdsGloballyEnabled) {
     activeAdsList = [];
+    lastImpressionKey = null;
     if (adRotationTimer) {
       clearTimeout(adRotationTimer);
       adRotationTimer = null;
@@ -4348,6 +4349,13 @@ function renderCurrentAd() {
   img.src = ad.image_url;
   img.alt = ad.title || 'تبلیغات آنلاین';
   container.style.display = 'flex';
+  // Count an impression once when this ad becomes the displayed creative.
+  const impressionKey = String(ad.id || ad.image_url);
+  if (impressionKey !== lastImpressionKey) {
+    lastImpressionKey = impressionKey;
+    trackWeatherAnalytics('ad_impression', ad);
+  }
+
   const impressionKey = String(ad.id || ad.image_url);
   if (impressionKey !== lastImpressionKey) {
     lastImpressionKey = impressionKey;
