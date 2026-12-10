@@ -1,3 +1,4 @@
+// Refresh the existing PWA shell after the weather-app startup fix; keep the cache name to preserve scope.
 const CACHE_NAME = 'atc-weather-pwa-v12';
 const CORE_ASSETS = [
   './',
