@@ -930,7 +930,7 @@ body {
    ========================================================================== */
 .ad-banner-section {
   width: 100%;
-  max-width: 600px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 8px 16px 6px 16px;
   display: flex;
@@ -1096,7 +1096,7 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
     <section id="ad-banner-section" class="ad-banner-section" style="display: none;">
       <div class="ad-banner-card" id="ad-banner-card" onclick="onAdBannerClicked()">
         <img src="" id="ad-banner-img" class="ad-banner-img" alt="تبلیغات آنلاین">
-        <span class="ad-badge">آگهی</span>
+        
       </div>
     </section>
   </div>
@@ -4189,6 +4189,64 @@ let currentTransitionEffect = 'fade';
 let isAdsGloballyEnabled = true;
 const atcAdsBroadcast = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('atc_ads_channel') : null;
 
+// Privacy-friendly first-party weather advertising analytics.
+const WEATHER_SUPABASE_URL = 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co';
+const WEATHER_SUPABASE_KEY = 'sb_publishable_7_ZuH2UCtBrvBi7IV36Lvg_0xtFe37D';
+let weatherPageViewTracked = false;
+let lastImpressionKey = null;
+
+function weatherAnalyticsId(storage, key) {
+  try {
+    let value = storage.getItem(key);
+    if (!value) {
+      value = (crypto && crypto.randomUUID) ? crypto.randomUUID() :
+        'w-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      storage.setItem(key, value);
+    }
+    return value;
+  } catch (_) {
+    return 'w-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+}
+
+function weatherAnalyticsPlatform() {
+  try {
+    if (new URLSearchParams(window.location.search).get('platform') === 'apk') return 'apk';
+    const ua = navigator.userAgent || '';
+    if (/; wv\\)|Version\\/[\\d.]+ Chrome\\/[\\d.]+ Mobile Safari/i.test(ua)) return 'apk';
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return 'pwa';
+  } catch (_) {}
+  return 'web';
+}
+
+function trackWeatherAnalytics(eventType, ad) {
+  try {
+    const payload = {
+      event_type: eventType,
+      platform: weatherAnalyticsPlatform(),
+      visitor_id: weatherAnalyticsId(localStorage, 'atc_weather_visitor_id'),
+      session_id: weatherAnalyticsId(sessionStorage, 'atc_weather_session_id'),
+      path: window.location.pathname
+    };
+    if (ad && ad.id) {
+      payload.ad_id = ad.id;
+      payload.image_url = ad.image_url || null;
+      payload.target_url = ad.target_url || null;
+    }
+    fetch(WEATHER_SUPABASE_URL + '/rest/v1/weather_analytics_events', {
+      method: 'POST',
+      headers: {
+        apikey: WEATHER_SUPABASE_KEY,
+        Authorization: 'Bearer ' + WEATHER_SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch (_) {}
+}
+
 function applyAdStateAndRender(enabled, ads, durationSec, effect) {
   isAdsGloballyEnabled = !!enabled;
   if (durationSec) currentSlideDurationSec = parseInt(durationSec, 10) || 5;
@@ -4219,133 +4277,46 @@ function applyAdStateAndRender(enabled, ads, durationSec, effect) {
 }
 
 async function initOnlineAds() {
-  const savedUrl = localStorage.getItem('atc_supabase_url');
-  const savedAnon = localStorage.getItem('atc_supabase_anon');
-
-  // Load global enabled flag & slideshow settings from localStorage for instant UI state
-  const localEnabledStr = localStorage.getItem('atc_ads_globally_enabled');
-  if (localEnabledStr === 'false') {
-    isAdsGloballyEnabled = false;
-  } else if (localEnabledStr === 'true') {
-    isAdsGloballyEnabled = true;
+  if (!weatherPageViewTracked) {
+    weatherPageViewTracked = true;
+    trackWeatherAnalytics('page_view');
   }
-
+  if (window.__atcWeatherAdsFetchInFlight) return;
+  window.__atcWeatherAdsFetchInFlight = true;
+  const headers = {
+    apikey: WEATHER_SUPABASE_KEY,
+    Authorization: 'Bearer ' + WEATHER_SUPABASE_KEY,
+    Accept: 'application/json',
+    'Cache-Control': 'no-cache'
+  };
   try {
-    const savedSettings = localStorage.getItem('atc_slideshow_settings');
-    if (savedSettings) {
-      const cfg = JSON.parse(savedSettings);
-      if (typeof cfg.adsEnabled === 'boolean') isAdsGloballyEnabled = cfg.adsEnabled;
-      if (cfg.slideDurationSec) currentSlideDurationSec = parseInt(cfg.slideDurationSec, 10) || 5;
-      if (cfg.transitionEffect) currentTransitionEffect = cfg.transitionEffect;
-    }
-  } catch (_) {}
-
-  // 1. Immediate render from localStorage cache (or immediate hide if globally disabled)
-  if (!isAdsGloballyEnabled) {
-    applyAdStateAndRender(false, [], currentSlideDurationSec, currentTransitionEffect);
-  } else {
-    try {
-      const rawAds = localStorage.getItem('atc_active_ads') || localStorage.getItem('atc_cached_ads');
-      if (rawAds) {
-        const parsed = JSON.parse(rawAds);
-        applyAdStateAndRender(true, parsed, currentSlideDurationSec, currentTransitionEffect);
-      }
-    } catch (_) {}
-  }
-
-  // 2. Fetch authoritative /api/ads from local PWA server if served via HTTP(S)
-  if (window.location.protocol.startsWith('http')) {
-    try {
-      const srvRes = await fetch(`api/ads?_=${Date.now()}`, { cache: 'no-store' });
-      if (srvRes.ok) {
-        const store = await srvRes.json();
-        if (store && typeof store === 'object' && store.updatedAt) {
-          const srvEnabled = store.adsEnabled !== false && store.isSlideshowEnabled !== false;
-          localStorage.setItem('atc_ads_globally_enabled', String(srvEnabled));
-          localStorage.setItem('atc_slideshow_settings', JSON.stringify({
-            adsEnabled: srvEnabled,
-            isSlideshowEnabled: srvEnabled,
-            slideDurationSec: store.slideDurationSec || currentSlideDurationSec,
-            transitionEffect: store.transitionEffect || currentTransitionEffect,
-            updatedAt: store.updatedAt
-          }));
-          if (Array.isArray(store.ads)) {
-            localStorage.setItem('atc_all_ads', JSON.stringify(store.ads));
-            localStorage.setItem('atc_active_ads', JSON.stringify(store.ads.filter(a => a && a.is_active && a.image_url)));
-          }
-          applyAdStateAndRender(
-            srvEnabled,
-            store.ads || [],
-            store.slideDurationSec || currentSlideDurationSec,
-            store.transitionEffect || currentTransitionEffect
-          );
-        }
-      }
-    } catch (_) {}
-  }
-
-  // 3. Fetch fresh global settings & ads from Supabase if configured
-  if (!savedUrl || savedUrl.includes('sample-project-id') || !savedAnon || savedAnon.includes('placeholder')) {
-    if (!isAdsGloballyEnabled || activeAdsList.length === 0) {
-      hideAdBanner();
-    }
-    return;
-  }
-
-  try {
-    const baseUrl = savedUrl.replace(/\/+$/, '');
-    const headers = {
-      'apikey': savedAnon,
-      'Authorization': `Bearer ${savedAnon}`,
-      'Accept': 'application/json',
-      'Cache-Control': 'no-cache'
-    };
-
-    // Fetch global settings first (checks master kill-switch is_ads_enabled / is_slideshow_enabled)
-    let remoteEnabled = isAdsGloballyEnabled;
-    try {
-      const settingsRes = await fetch(`${baseUrl}/rest/v1/advertisement_settings?select=*&limit=1&_=${Date.now()}`, { headers, cache: 'no-store' });
-      if (settingsRes.ok) {
-        const settingsData = await settingsRes.json();
-        if (Array.isArray(settingsData) && settingsData.length > 0) {
-          const s = settingsData.find(x => x.id === 'global') || settingsData[0];
-          if (s.slide_duration_sec) currentSlideDurationSec = s.slide_duration_sec;
-          if (s.transition_effect) currentTransitionEffect = s.transition_effect;
-          remoteEnabled = (s.is_ads_enabled !== false) && (s.is_slideshow_enabled !== false);
-          localStorage.setItem('atc_ads_globally_enabled', String(remoteEnabled));
-          localStorage.setItem('atc_slideshow_settings', JSON.stringify({
-            adsEnabled: remoteEnabled,
-            isSlideshowEnabled: remoteEnabled,
-            slideDurationSec: currentSlideDurationSec,
-            transitionEffect: currentTransitionEffect
-          }));
-        }
-      }
-    } catch (_) {}
-
-    if (!remoteEnabled) {
+    const base = WEATHER_SUPABASE_URL + '/rest/v1/';
+    const [settingsRes, adsRes] = await Promise.all([
+      fetch(base + 'advertisement_settings?select=is_ads_enabled,is_slideshow_enabled,slide_duration_sec,transition_effect&id=eq.global&limit=1&_=' + Date.now(), { headers, cache: 'no-store' }),
+      fetch(base + 'advertisements?select=id,title,image_url,target_url,is_active,display_order,start_at,end_at,slide_duration_sec,transition_effect&is_active=eq.true&order=display_order.asc,created_at.desc', { headers, cache: 'no-store' })
+    ]);
+    if (!settingsRes.ok) throw new Error('Supabase settings HTTP ' + settingsRes.status);
+    if (!adsRes.ok) throw new Error('Supabase ads HTTP ' + adsRes.status);
+    const settings = await settingsRes.json();
+    const ads = await adsRes.json();
+    const cfg = Array.isArray(settings) ? (settings.find(x => x.id === 'global') || settings[0] || {}) : {};
+    const enabled = cfg.is_ads_enabled !== false && cfg.is_slideshow_enabled !== false;
+    currentSlideDurationSec = Math.max(2, Math.min(120, parseInt(cfg.slide_duration_sec, 10) || 5));
+    currentTransitionEffect = cfg.transition_effect || 'fade';
+    if (!enabled) {
       applyAdStateAndRender(false, [], currentSlideDurationSec, currentTransitionEffect);
       return;
     }
-
-    const endpoint = `${baseUrl}/rest/v1/advertisements?select=*&is_active=eq.true&order=display_order.asc,created_at.desc`;
-    const res = await fetch(endpoint, { headers, cache: 'no-store' });
-
-    if (res.ok) {
-      const data = await res.json();
-      const now = new Date();
-      const valid = (data || []).filter(a => isAdValid(a, now));
-      localStorage.setItem('atc_cached_ads', JSON.stringify(valid));
-      applyAdStateAndRender(remoteEnabled, valid, currentSlideDurationSec, currentTransitionEffect);
-    } else if (activeAdsList.length === 0) {
-      hideAdBanner();
-    }
+    const now = new Date();
+    const valid = (Array.isArray(ads) ? ads : []).filter(a => isAdValid(a, now));
+    applyAdStateAndRender(true, valid, currentSlideDurationSec, currentTransitionEffect);
   } catch (err) {
-    console.warn('Ad fetch error:', err);
-    if (!isAdsGloballyEnabled || activeAdsList.length === 0) hideAdBanner();
+    console.warn('[Ads] Supabase refresh failed:', err);
+    if (!activeAdsList.length) hideAdBanner();
+  } finally {
+    window.__atcWeatherAdsFetchInFlight = false;
   }
 }
-
 function isAdValid(ad, now) {
   if (!ad || !ad.is_active || !ad.image_url) return false;
   if (ad.start_at && new Date(ad.start_at) > now) return false;
@@ -4377,6 +4348,11 @@ function renderCurrentAd() {
   img.src = ad.image_url;
   img.alt = ad.title || 'تبلیغات آنلاین';
   container.style.display = 'flex';
+  const impressionKey = String(ad.id || ad.image_url);
+  if (impressionKey !== lastImpressionKey) {
+    lastImpressionKey = impressionKey;
+    trackWeatherAnalytics('ad_impression', ad);
+  }
 
   // Render indicator dots if multiple active ads
   let dotsContainer = document.getElementById('ad-indicators');
@@ -4416,7 +4392,7 @@ function startAdRotation() {
   const durationSec = (currentAd && currentAd.slide_duration_sec)
     ? parseInt(currentAd.slide_duration_sec, 10)
     : currentSlideDurationSec;
-  const durationMs = Math.max(3000, Math.min(30000, (durationSec || 5) * 1000));
+  const durationMs = Math.max(2000, Math.min(120000, (durationSec || 5) * 1000));
 
   adRotationTimer = setTimeout(() => {
     currentAdIndex = (currentAdIndex + 1) % activeAdsList.length;
@@ -4428,34 +4404,34 @@ function startAdRotation() {
 function onAdBannerClicked() {
   if (!isAdsGloballyEnabled || activeAdsList.length === 0) return;
   const ad = activeAdsList[currentAdIndex % activeAdsList.length];
-  if (!ad || !ad.target_url) return;
+  if (!ad) return;
 
-  // Log anonymous click to Supabase (when valid UUID)
-  const savedUrl = localStorage.getItem('atc_supabase_url');
-  const savedAnon = localStorage.getItem('atc_supabase_anon');
-  if (savedUrl && savedAnon && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(ad.id))) {
-    try {
-      fetch(`${savedUrl.replace(/\/+$/, '')}/rest/v1/advertisement_clicks`, {
-        method: 'POST',
-        headers: {
-          'apikey': savedAnon,
-          'Authorization': `Bearer ${savedAnon}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify({ ad_id: ad.id })
-      }).catch(() => {});
-    } catch (_) {}
+  const target = (ad.target_url || '').trim();
+  if (!target) return; // A banner without a destination is not a clickable CTA.
+  trackWeatherAnalytics('ad_click', ad);
+
+  // Preserve the previous click ledger while writing the new analytics event.
+  if (ad.id) {
+    fetch(WEATHER_SUPABASE_URL + '/rest/v1/advertisement_clicks', {
+      method: 'POST',
+      headers: {
+        apikey: WEATHER_SUPABASE_KEY,
+        Authorization: 'Bearer ' + WEATHER_SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ ad_id: ad.id }),
+      keepalive: true
+    }).catch(() => {});
   }
 
-  // Open target URL safely
-  let target = ad.target_url.trim();
-  if (!target.startsWith('http://') && !target.startsWith('https://')) {
-    target = 'https://' + target;
-  }
-  window.open(target, '_blank');
+  try {
+    const url = new URL(target, window.location.href);
+    if (url.protocol === 'http:' || url.protocol === 'https:') {
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    }
+  } catch (_) {}
 }
-
 // REAL-TIME SYNCHRONIZATION: BroadcastChannel + storage event from admin.html
 if (atcAdsBroadcast) {
   atcAdsBroadcast.onmessage = (event) => {
