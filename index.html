@@ -2420,19 +2420,40 @@ function loadStoredPreferences() {
 // 4. Data Fetching (No-Cache Live Proxy + CORS-Safe VATSIM METAR + Open-Meteo Live Surface)
 async function fetchAviationData(endpoint, queryParams) {
   const sep = queryParams.includes('?') ? '&' : (queryParams ? '&' : '');
-  const bustedQuery = `${queryParams}${sep}_=${Date.now()}`;
+  const bustedQuery = queryParams + sep + '_=' + Date.now();
   const isHttp = window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
+  // GitHub Pages is static: route TAF through the configured Railway proxy.
+  // AviationWeather.gov explicitly disallows browser CORS and undocumented query parameters.
+  if (endpoint === 'taf') {
+    try {
+      const tafProxyUrl = 'https://atc-weather-proxy-production.up.railway.app/api/aviation/taf?' + queryParams;
+      const proxyRes = await fetch(tafProxyUrl, {
+        cache: 'no-store',
+        mode: 'cors',
+        credentials: 'omit'
+      });
+      if (proxyRes.ok) {
+        const responseText = await proxyRes.clone().text();
+        if (responseText.trim() && responseText.trim() !== '[]') return proxyRes;
+      }
+    } catch (err) {
+      console.warn('[TAF] ATC Weather Proxy request failed:', err);
+    }
+    return new Response('[]', {
+      status: 200,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
 
   if (isHttp) {
     try {
-      const proxyRes = await fetch(`./api/aviation/${endpoint}?${bustedQuery}`, { cache: 'no-store' });
+      const proxyRes = await fetch('./api/aviation/' + endpoint + '?' + bustedQuery, { cache: 'no-store' });
       if (proxyRes.ok) {
         if (endpoint === 'metar') {
           const cloneText = await proxyRes.clone().text();
           const trimmed = cloneText.trim();
-          if (trimmed && trimmed !== '[]') {
-            return proxyRes;
-          }
+          if (trimmed && trimmed !== '[]') return proxyRes;
         } else {
           return proxyRes;
         }
@@ -2440,14 +2461,14 @@ async function fetchAviationData(endpoint, queryParams) {
     } catch (_) {}
   }
 
-  // CORS-safe live METAR fallback for standalone HTML / static PWA hosts (supports single & comma-separated batch)
+  // CORS-safe live METAR fallback for standalone HTML / static PWA hosts.
   if (endpoint === 'metar') {
     const params = new URLSearchParams(queryParams);
     const ids = params.get('ids') || '';
     const format = params.get('format') || 'json';
     if (ids) {
       try {
-        const vRes = await fetch(`https://metar.vatsim.net/metar.php?id=${encodeURIComponent(ids)}&_=${Date.now()}`, { cache: 'no-store' });
+        const vRes = await fetch('https://metar.vatsim.net/metar.php?id=' + encodeURIComponent(ids) + '&_=' + Date.now(), { cache: 'no-store' });
         if (vRes.ok) {
           const text = await vRes.text();
           const lines = text
@@ -2469,9 +2490,8 @@ async function fetchAviationData(endpoint, queryParams) {
     }
   }
 
-  return fetch(`https://aviationweather.gov/api/data/${endpoint}?${bustedQuery}`, { cache: 'no-store' });
+  return fetch('https://aviationweather.gov/api/data/' + endpoint + '?' + bustedQuery, { cache: 'no-store' });
 }
-
 function evaluateMetarAge(obsTimeUtc) {
   if (!obsTimeUtc || !/^\d{6}Z$/.test(obsTimeUtc)) {
     return { isStale: false, hoursOld: 0, labelFa: '' };
@@ -2568,19 +2588,35 @@ async function loadAllDataForAirport(icao) {
 
   const tafTask = (async () => {
     try {
-      const res = await fetchAviationData('taf', `ids=${encodeURIComponent(icao)}&format=json`);
+      const res = await fetchAviationData('taf', 'ids=' + encodeURIComponent(icao) + '&format=json');
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0 && data[0].rawTAF) {
-          currentTaf = parseTaf(data[0].rawTAF, icao);
-          currentTaf.source = "AviationWeather.gov / ICAO API Data Service";
+        let records;
+        if (typeof data === 'string') records = [data];
+        else if (Array.isArray(data)) records = data;
+        else if (Array.isArray(data?.data)) records = data.data;
+        else if (Array.isArray(data?.tafs)) records = data.tafs;
+        else records = [data];
+
+        const rawTaf = records.map(item => {
+          if (typeof item === 'string') return item;
+          return item?.rawTAF || item?.rawTaf || item?.raw ||
+            (typeof item?.taf === 'string' ? item.taf :
+              item?.taf?.rawTAF || item?.taf?.rawTaf || item?.taf?.raw) || '';
+        }).find(value => typeof value === 'string' && value.trim()) || '';
+
+        if (rawTaf) {
+          currentTaf = parseTaf(rawTaf.trim(), icao);
+          currentTaf.source = 'ATC Weather Proxy / AviationWeather.gov';
           currentTaf.isUnavailable = false;
-          localStorage.setItem(`taf_${icao}`, JSON.stringify(currentTaf));
+          currentTaf.isCachedCopy = false;
+          localStorage.setItem('taf_' + icao, JSON.stringify(currentTaf));
           return;
         }
       }
       fallbackCachedTaf(icao);
     } catch (e) {
+      console.warn('[TAF] Live bulletin load failed:', e);
       fallbackCachedTaf(icao);
     }
   })();
@@ -2660,23 +2696,28 @@ function fallbackCachedMetar(icao) {
 }
 
 function fallbackCachedTaf(icao) {
-  const cached = localStorage.getItem(`taf_${icao}`);
+  const cached = localStorage.getItem('taf_' + icao);
   if (cached) {
-    currentTaf = JSON.parse(cached);
-    currentTaf.isCachedCopy = true;
-  } else {
-    currentTaf = {
-      icao,
-      rawTaf: `NO ACTIVE TAF BULLETIN AVAILABLE FOR ${icao}`,
-      issueTime: '--',
-      validPeriod: '--',
-      isUnavailable: true,
-      persianInterpretation: `⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ${icao} در خروجی AviationWeather.gov منتشر نشده است.`,
-      source: 'AviationWeather.gov WIFS'
-    };
+    try {
+      currentTaf = JSON.parse(cached);
+      currentTaf.isCachedCopy = true;
+      currentTaf.isUnavailable = false;
+      currentTaf.source = 'LOCAL CACHE — NOT LIVE';
+      return;
+    } catch (_) {
+      localStorage.removeItem('taf_' + icao);
+    }
   }
+  currentTaf = {
+    icao,
+    rawTaf: 'NO ACTIVE TAF BULLETIN AVAILABLE FOR ' + icao,
+    issueTime: '--',
+    validPeriod: '--',
+    isUnavailable: true,
+    persianInterpretation: '⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ' + icao + ' دریافت نشده است.',
+    source: 'TAF source unavailable'
+  };
 }
-
 // 5. Weather Phenomena Persian Decoder (Left-Aligned / چپ‌چین)
 function decodeWeatherPhenomenaFa(code, isCavok = false) {
   if (isCavok) return "شرایط جوی و دید کاملاً مساعد (CAVOK)";
@@ -3273,6 +3314,10 @@ function renderHomeView() {
       dotTaf.style.background = '#64748B';
       statusTaf.textContent = 'NO TAF';
       statusTaf.style.color = '#64748B';
+    } else if (currentTaf.isCachedCopy) {
+      dotTaf.style.background = '#D97706';
+      statusTaf.textContent = 'CACHED • NOT LIVE';
+      statusTaf.style.color = '#D97706';
     } else {
       dotTaf.style.background = '#16A34A';
       statusTaf.textContent = 'VALID FORECAST';

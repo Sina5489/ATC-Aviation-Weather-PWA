@@ -393,58 +393,45 @@ function loadStoredPreferences() {
 // 4. Data Fetching (No-Cache Live Proxy + CORS-Safe VATSIM METAR + Open-Meteo Live Surface)
 async function fetchAviationData(endpoint, queryParams) {
   const sep = queryParams.includes('?') ? '&' : (queryParams ? '&' : '');
-  const bustedQuery = `${queryParams}${sep}_=${Date.now()}`;
-  const isHttp = window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-
+  const bustedQuery = queryParams + sep + '_=' + Date.now();
+  const isHttp = window.location && /^https?:$/.test(window.location.protocol);
+  if (endpoint === 'taf') {
+    try {
+      const url = 'https://atc-weather-proxy-production.up.railway.app/api/aviation/taf?' + queryParams;
+      const response = await fetch(url, { cache: 'no-store', mode: 'cors', credentials: 'omit' });
+      if (response.ok) {
+        const body = (await response.clone().text()).trim();
+        if (body && body !== '[]') return response;
+      }
+    } catch (error) { console.warn('[TAF] Railway proxy failed', error); }
+    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   if (isHttp) {
     try {
-      const proxyRes = await fetch(`./api/aviation/${endpoint}?${bustedQuery}`, { cache: 'no-store' });
-      if (proxyRes.ok) {
-        if (endpoint === 'metar') {
-          const cloneText = await proxyRes.clone().text();
-          const trimmed = cloneText.trim();
-          if (trimmed && trimmed !== '[]') {
-            return proxyRes;
-          }
-        } else {
-          return proxyRes;
+      const response = await fetch('./api/aviation/' + endpoint + '?' + bustedQuery, { cache: 'no-store' });
+      if (response.ok) {
+        if (endpoint !== 'metar') return response;
+        const body = (await response.clone().text()).trim();
+        if (body && body !== '[]') return response;
+      }
+    } catch (_) {}
+  }
+  if (endpoint === 'metar') {
+    const params = new URLSearchParams(queryParams), ids = params.get('ids') || '', format = params.get('format') || 'json';
+    if (ids) try {
+      const response = await fetch('https://metar.vatsim.net/metar.php?id=' + encodeURIComponent(ids) + '&_=' + Date.now(), { cache: 'no-store' });
+      if (response.ok) {
+        const text = await response.text();
+        const lines = text.split(/\r?\n/).map(x => x.trim()).filter(x => /^[A-Z0-9]{4}\s+\d{6}Z\b/.test(x) || /^(?:METAR|SPECI)\s+[A-Z0-9]{4}\b/.test(x));
+        if (lines.length) {
+          if (format === 'raw') return new Response(lines.join('\n'), {headers:{'Content-Type':'text/plain'}});
+          return new Response(JSON.stringify(lines.map(rawOb => ({icaoId:rawOb.split(/\s+/)[0],rawOb,source:'VATSIM / NOAA OPMET'}))), {headers:{'Content-Type':'application/json'}});
         }
       }
     } catch (_) {}
   }
-
-  // CORS-safe live METAR fallback for standalone HTML / static PWA hosts (supports single & comma-separated batch)
-  if (endpoint === 'metar') {
-    const params = new URLSearchParams(queryParams);
-    const ids = params.get('ids') || '';
-    const format = params.get('format') || 'json';
-    if (ids) {
-      try {
-        const vRes = await fetch(`https://metar.vatsim.net/metar.php?id=${encodeURIComponent(ids)}&_=${Date.now()}`, { cache: 'no-store' });
-        if (vRes.ok) {
-          const text = await vRes.text();
-          const lines = text
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(l => /^[A-Z0-9]{4}\s+\d{6}Z\b/.test(l) || /^(?:METAR|SPECI)\s+[A-Z0-9]{4}\b/.test(l));
-          if (lines.length > 0) {
-            if (format === 'raw') {
-              return new Response(lines.join('\n'), { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-            }
-            const jsonArr = lines.map(rawLine => {
-              const tokens = rawLine.replace(/^(?:METAR|SPECI)\s+/, '').split(/\s+/);
-              return { icaoId: tokens[0] || '', rawOb: rawLine, source: 'VATSIM / NOAA OPMET' };
-            }).filter(x => x.icaoId);
-            return new Response(JSON.stringify(jsonArr), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
-          }
-        }
-      } catch (_) {}
-    }
-  }
-
-  return fetch(`https://aviationweather.gov/api/data/${endpoint}?${bustedQuery}`, { cache: 'no-store' });
+  return fetch('https://aviationweather.gov/api/data/' + endpoint + '?' + bustedQuery, { cache: 'no-store' });
 }
-
 function evaluateMetarAge(obsTimeUtc) {
   if (!obsTimeUtc || !/^\d{6}Z$/.test(obsTimeUtc)) {
     return { isStale: false, hoursOld: 0, labelFa: '' };
@@ -541,21 +528,20 @@ async function loadAllDataForAirport(icao) {
 
   const tafTask = (async () => {
     try {
-      const res = await fetchAviationData('taf', `ids=${encodeURIComponent(icao)}&format=json`);
+      const res = await fetchAviationData('taf', 'ids=' + encodeURIComponent(icao) + '&format=json');
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0 && data[0].rawTAF) {
-          currentTaf = parseTaf(data[0].rawTAF, icao);
-          currentTaf.source = "AviationWeather.gov / ICAO API Data Service";
-          currentTaf.isUnavailable = false;
-          localStorage.setItem(`taf_${icao}`, JSON.stringify(currentTaf));
-          return;
+        const records = typeof data === 'string' ? [data] : Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : Array.isArray(data?.tafs) ? data.tafs : [data];
+        const rawTaf = records.map(item => typeof item === 'string' ? item : item?.rawTAF || item?.rawTaf || item?.raw || (typeof item?.taf === 'string' ? item.taf : item?.taf?.rawTAF || item?.taf?.rawTaf || item?.taf?.raw) || '').find(x => typeof x === 'string' && x.trim()) || '';
+        if (rawTaf) {
+          currentTaf = parseTaf(rawTaf.trim(), icao);
+          currentTaf.source = 'ATC Weather Proxy / AviationWeather.gov';
+          currentTaf.isUnavailable = false; currentTaf.isCachedCopy = false;
+          localStorage.setItem('taf_' + icao, JSON.stringify(currentTaf)); return;
         }
       }
       fallbackCachedTaf(icao);
-    } catch (e) {
-      fallbackCachedTaf(icao);
-    }
+    } catch (error) { console.warn('[TAF] Load failed', error); fallbackCachedTaf(icao); }
   })();
 
   const surfaceTask = (async () => {
@@ -633,23 +619,28 @@ function fallbackCachedMetar(icao) {
 }
 
 function fallbackCachedTaf(icao) {
-  const cached = localStorage.getItem(`taf_${icao}`);
+  const cached = localStorage.getItem('taf_' + icao);
   if (cached) {
-    currentTaf = JSON.parse(cached);
-    currentTaf.isCachedCopy = true;
-  } else {
-    currentTaf = {
-      icao,
-      rawTaf: `NO ACTIVE TAF BULLETIN AVAILABLE FOR ${icao}`,
-      issueTime: '--',
-      validPeriod: '--',
-      isUnavailable: true,
-      persianInterpretation: `⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ${icao} در خروجی AviationWeather.gov منتشر نشده است.`,
-      source: 'AviationWeather.gov WIFS'
-    };
+    try {
+      currentTaf = JSON.parse(cached);
+      currentTaf.isCachedCopy = true;
+      currentTaf.isUnavailable = false;
+      currentTaf.source = 'LOCAL CACHE — NOT LIVE';
+      return;
+    } catch (_) {
+      localStorage.removeItem('taf_' + icao);
+    }
   }
+  currentTaf = {
+    icao,
+    rawTaf: 'NO ACTIVE TAF BULLETIN AVAILABLE FOR ' + icao,
+    issueTime: '--',
+    validPeriod: '--',
+    isUnavailable: true,
+    persianInterpretation: '⚠️ در حال حاضر پیام پیش‌بینی فرودگاهی (TAF) فعالی برای ایستگاه ' + icao + ' دریافت نشده است.',
+    source: 'TAF source unavailable'
+  };
 }
-
 // 5. Weather Phenomena Persian Decoder (Left-Aligned / چپ‌چین)
 function decodeWeatherPhenomenaFa(code, isCavok = false) {
   if (isCavok) return "شرایط جوی و دید کاملاً مساعد (CAVOK)";
