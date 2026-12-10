@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atc-weather-pwa-v9';
+const CACHE_NAME = 'atc-weather-pwa-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
