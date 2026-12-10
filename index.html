@@ -4212,7 +4212,7 @@ function weatherAnalyticsPlatform() {
   try {
     if (new URLSearchParams(window.location.search).get('platform') === 'apk') return 'apk';
     const ua = navigator.userAgent || '';
-    if (/; wv\\)|Version\\/[\\d.]+ Chrome\\/[\\d.]+ Mobile Safari/i.test(ua)) return 'apk';
+    if (ua.includes('; wv)') || (ua.includes('Version/') && ua.includes('Chrome/') && ua.includes('Mobile Safari'))) return 'apk';
     if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) return 'pwa';
   } catch (_) {}
   return 'web';
