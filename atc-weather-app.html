@@ -4214,8 +4214,8 @@ function applyAdStateAndRender(enabled, ads, durationSec, effect) {
 }
 
 async function initOnlineAds() {
-  const savedUrl = localStorage.getItem('atc_supabase_url') || ATC_ADS_SUPABASE_URL;
-  const savedAnon = localStorage.getItem('atc_supabase_anon') || ATC_ADS_SUPABASE_KEY;
+  const savedUrl = ATC_ADS_SUPABASE_URL;
+  const savedAnon = ATC_ADS_SUPABASE_KEY;
 
   // Load global enabled flag & slideshow settings from localStorage for instant UI state
   const localEnabledStr = localStorage.getItem('atc_ads_globally_enabled');
@@ -4426,8 +4426,8 @@ function onAdBannerClicked() {
   if (!ad || !ad.target_url) return;
 
   // Log anonymous click to Supabase (when valid UUID)
-  const savedUrl = localStorage.getItem('atc_supabase_url') || ATC_ADS_SUPABASE_URL;
-  const savedAnon = localStorage.getItem('atc_supabase_anon') || ATC_ADS_SUPABASE_KEY;
+  const savedUrl = ATC_ADS_SUPABASE_URL;
+  const savedAnon = ATC_ADS_SUPABASE_KEY;
   if (savedUrl && savedAnon && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(ad.id))) {
     try {
       fetch(`${savedUrl.replace(/\/+$/, '')}/rest/v1/advertisement_clicks`, {
