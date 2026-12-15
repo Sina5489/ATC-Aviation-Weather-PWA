@@ -4246,6 +4246,17 @@ function trackWeatherAnalytics(eventType, ad) {
   } catch (_) {}
 }
 
+function uniqueAdCreatives(ads) {
+  const seen = new Set();
+  return (Array.isArray(ads) ? ads : []).filter(ad => {
+    if (!ad || !ad.image_url) return false;
+    const key = String(ad.image_url).trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function applyAdStateAndRender(enabled, ads, durationSec, effect) {
   isAdsGloballyEnabled = !!enabled;
   if (durationSec) currentSlideDurationSec = parseInt(durationSec, 10) || 5;
@@ -4263,7 +4274,8 @@ function applyAdStateAndRender(enabled, ads, durationSec, effect) {
   }
 
   const now = new Date();
-  activeAdsList = (ads || []).filter(a => isAdValid(a, now));
+  activeAdsList = uniqueAdCreatives((ads || []).filter(a => isAdValid(a, now)));
+  currentAdIndex = activeAdsList.length ? currentAdIndex % activeAdsList.length : 0;
   if (activeAdsList.length > 0) {
     renderCurrentAd();
     startAdRotation();
