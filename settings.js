@@ -167,9 +167,11 @@
           }
           if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
           const original = node.__atcOriginalText;
-          if (language === 'en') {
+          // Persian is the source language of the interpretation cards.
+          // Keep it unchanged for Persian; translate it for English and every other target.
+          if (language === 'fa') {
             node.nodeValue = original;
-            node.__atcAppliedLanguage = 'en';
+            node.__atcAppliedLanguage = 'fa';
             node.__atcLastTranslatedText = original;
             return;
           }
