@@ -57,8 +57,11 @@ function extractFunction(source, name) {
         status: 200, contentType: 'application/json',
         body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: 'OIIE', data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } })
       }));
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
       await page.addScriptTag({ content: functions });
-      assert.equal(typeof await page.evaluate(() => window.loadIbonavSnowtam), 'function', file + ': real SNOWTAM loader installed');
+      const installed = await page.evaluate(() => ({ loader: typeof window.loadIbonavSnowtam, valid: typeof window.isValidIcaoSnowtam, text: document.body.innerText }));
+      if (installed.loader !== 'function') throw new Error(file + ': loader missing after isolated injection; globals=' + JSON.stringify(installed) + '; pageErrors=' + JSON.stringify(pageErrors) + '; extractedLength=' + functions.length);
       await page.evaluate(async () => { await loadIbonavSnowtam(true); });
       const rendered = await page.locator('#ibonav-snowtam-live-content').innerText();
       assert.match(rendered, /SNOWTAM TEST OIIE RWY 29R 5\/5\/5/, file + ': raw SNOWTAM rendered');
