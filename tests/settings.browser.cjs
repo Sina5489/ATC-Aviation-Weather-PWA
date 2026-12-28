@@ -8,7 +8,11 @@ const assert = require('node:assert/strict');
   try {
     const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
     const page = await context.newPage();
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
+    page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
+    page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
+    page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('[browser-test] main-frame navigated:', frame.url()); });
+    page.on('popup', popup => { console.error('[browser-test] unexpected popup:', popup.url()); popup.on('close', () => console.error('[browser-test] popup closed:', popup.url())); });
     page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
     page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
     browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
@@ -51,7 +55,9 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
       await page.locator('#ibonav-snowtam-live-content').waitFor({ state: 'attached' });
+      console.error('[browser-test] invoking loadIbonavSnowtam for', file);
       await page.evaluate(async () => { await window.loadIbonavSnowtam(true); });
+      console.error('[browser-test] loadIbonavSnowtam resolved for', file, 'closed=', page.isClosed());
       await page.waitForFunction(() => {
         const node = document.querySelector('#ibonav-snowtam-live-content');
         return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
