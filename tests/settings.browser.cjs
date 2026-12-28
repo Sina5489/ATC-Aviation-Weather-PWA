@@ -8,6 +8,17 @@ const assert = require('node:assert/strict');
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
       const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+      await context.addInitScript(() => {
+        const originalClose = window.close.bind(window);
+        window.close = function (...args) {
+          console.error('[browser-test] window.close intercepted', new Error().stack);
+          return undefined;
+        };
+        window.addEventListener('beforeunload', () => console.error('[browser-test] beforeunload fired'));
+        window.addEventListener('pagehide', event => console.error('[browser-test] pagehide fired; persisted=' + event.persisted));
+        window.addEventListener('unload', () => console.error('[browser-test] unload fired'));
+        window.__originalWindowClose = originalClose;
+      });
       const page = await context.newPage();
       page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
       page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
