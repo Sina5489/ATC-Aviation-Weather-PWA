@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
     { product: 'adwrng', view: 'last', format: 'json', hours: 24, icao: 'OIIE' },
     { product: 'airrep', view: 'last', format: 'json', hours: 6 }
   ];
+  console.log('[IBONAV LIVE] Running six live product response-shape checks.');
   let failed = false;
   for (const body of cases) {
     try {
