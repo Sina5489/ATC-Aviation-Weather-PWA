@@ -3330,7 +3330,7 @@ function extractIbonavSnowtamMessages(envelope) {
     if (!node || typeof node !== 'object' || seen.has(node)) continue;
     seen.add(node);
     if (Array.isArray(node)) return node;
-    for (const key of ['messages', 'items', 'results', 'notams', 'features']) {
+    for (const key of ['messages', 'items', 'results', 'notams', 'features', 'data']) {
       if (Array.isArray(node[key])) return node[key].map(item => item && item.properties ? { ...item.properties, geometry: item.geometry } : item);
     }
     for (const key of ['data', 'result', 'response']) if (node[key] && typeof node[key] === 'object') queue.push(node[key]);
