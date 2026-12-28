@@ -1,0 +1,24 @@
+name: Validate settings feature
+
+on:
+  push:
+    branches:
+      - feature/settings-language-region
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check settings JavaScript syntax
+        run: node --check settings.js
+      - name: Check service worker JavaScript syntax
+        run: node --check sw.js
