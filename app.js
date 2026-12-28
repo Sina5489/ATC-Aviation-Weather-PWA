@@ -865,7 +865,8 @@ async function loadAllDataForAirport(icao) {
   await Promise.allSettled([metarTask, tafTask]);
   const ibonavMetarTask = supplementMetarFromIbonav(icao);
   const ibonavTafTask = supplementTafFromIbonav(icao);
-  await Promise.allSettled([ibonavMetarTask, ibonavTafTask, surfaceTask, upperWindTask]);
+  const advisoryTask = loadIbonavAdditionalProducts(icao, currentAirport.fir || resolved.fir || 'OIIX');
+  await Promise.allSettled([ibonavMetarTask, ibonavTafTask, advisoryTask, surfaceTask, upperWindTask]);
 
   setLoadingState(false);
   renderAllViews();
