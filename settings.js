@@ -112,7 +112,7 @@
         if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
         const source = node.__atcOriginalText;
         if (!source.trim()) continue;
-        if (language === 'en' && !/[\\u0600-\\u06FF]/.test(source)) {
+        if (language === 'fa' || (language === 'en' && !/[\\u0600-\\u06FF]/.test(source))) {
           node.nodeValue = source;
           node.__atcAppliedLanguage = language;
           continue;
