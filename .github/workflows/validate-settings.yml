@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - feature/ibonav-metar-taf-live-integration
 
 jobs:
   browser-validation:
