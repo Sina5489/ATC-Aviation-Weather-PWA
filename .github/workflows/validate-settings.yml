@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  syntax-check:
+  browser-validation:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,7 +18,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check settings JavaScript syntax
-        run: node --check settings.js
-      - name: Check service worker JavaScript syntax
-        run: node --check sw.js
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/atc-weather-http.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/atc-weather-app.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/atc-weather-http.log
+          exit 1
+      - name: Test settings in both app entry points
+        run: node tests/settings.browser.cjs
+      - name: Check settings and service worker syntax
+        run: |
+          node --check settings.js
+          node --check sw.js
