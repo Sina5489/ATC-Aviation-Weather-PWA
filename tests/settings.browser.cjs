@@ -66,9 +66,8 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
       await page.locator('#ibonav-snowtam-live-content').waitFor({ state: 'attached' });
-      console.error('[browser-test] invoking loadIbonavSnowtam for', file);
-      await page.evaluate(async () => { await window.loadIbonavSnowtam(true); });
-      console.error('[browser-test] loadIbonavSnowtam resolved for', file, 'closed=', page.isClosed());
+      // renderSnowtamView() starts the live fetch during DOMContentLoaded.
+      // Wait for that real startup request instead of issuing a competing forced request.
       await page.waitForFunction(() => {
         const node = document.querySelector('#ibonav-snowtam-live-content');
         return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
