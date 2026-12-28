@@ -195,20 +195,20 @@
       window.renderQuickChips = function(filter='iran', searchQuery='') {
         if (filter === 'iran' && !searchQuery) {
           const codes = getRegionalAirportIcaos();
-          const regionList = codes.filter(code => Array.isArray(window.AIRPORTS) && window.AIRPORTS.some(a => a.icao === code));
+          const regionList = codes.filter(code => Array.isArray(AIRPORTS) && AIRPORTS.some(a => a.icao === code));
           if (regionList.length && document.getElementById('quick-chips-wrapper')) {
             const host = document.getElementById('quick-chips-wrapper');
             const oldFilter = window.chipFilter;
-            window.chipFilter = filter;
+            chipFilter = filter;
             ['iran','intl','all'].forEach(f => document.getElementById('filter-btn-'+f)?.classList.toggle('active',f===filter));
             host.innerHTML = '';
             regionList.slice(0,20).forEach(code => {
-              const apt = window.AIRPORTS.find(a => a.icao === code);
+              const apt = AIRPORTS.find(a => a.icao === code);
               if (!apt) return;
               const chip = document.createElement('div');
-              chip.className = 'apk-station-chip '+(apt.icao===window.currentAirport?.icao?'selected ':'')+(apt.icao.startsWith('OI')?'domestic':'intl');
+              chip.className = 'apk-station-chip '+(apt.icao===currentAirport?.icao?'selected ':'')+(apt.icao.startsWith('OI')?'domestic':'intl');
               chip.innerHTML = '<div class="chip-codes">'+apt.icao+(apt.iata?' <span class="chip-iata"> / '+apt.iata+'</span>':'')+'</div><div class="chip-name-fa">'+(apt.nameEn || apt.nameFa || apt.icao)+'</div>';
-              chip.onclick = () => window.selectAirport(apt);
+              chip.onclick = () => selectAirport(apt);
               host.appendChild(chip);
             });
             return;
