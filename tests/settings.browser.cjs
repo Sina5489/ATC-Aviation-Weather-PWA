@@ -23,6 +23,10 @@ const assert = require('node:assert/strict');
         const source = parsed.searchParams.get('q') || '';
         return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
       }
+      if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-snowtam') {
+        const body = route.request().postDataJSON();
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: body.ad, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), count: 1, data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } }) });
+      }
       if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
         const body = route.request().postDataJSON();
         const rawByProduct = {
@@ -42,6 +46,10 @@ const assert = require('node:assert/strict');
       await page.waitForSelector('#btn-open-settings');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
+      await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
+      await page.evaluate(() => window.loadIbonavSnowtam(true));
+      await page.waitForFunction(() => document.querySelector('#ibonav-snowtam-live-content')?.innerText.includes('SNOWTAM TEST OIIE'));
+      assert.match(await page.locator('#ibonav-snowtam-live-meta').innerText(), /OIIE/);
       await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
       await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
       const bulletinText = await page.locator('#ibonav-operational-bulletins').innerText();
