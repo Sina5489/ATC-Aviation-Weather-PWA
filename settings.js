@@ -112,7 +112,7 @@
         if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
         const source = node.__atcOriginalText;
         if (!source.trim()) continue;
-        const hasPersianScript = /[\\u0600-\\u06FF]/.test(source);
+        const hasPersianScript = /[\u0600-\u06FF]/.test(source);
         if ((language === 'fa' && hasPersianScript) || (language === 'en' && !hasPersianScript)) {
           node.nodeValue = source;
           node.__atcAppliedLanguage = language;
