@@ -404,6 +404,7 @@ function extractIbonavMessages(envelope) {
   if (payload && Array.isArray(payload.messages)) return payload.messages;
   if (payload && Array.isArray(payload.items)) return payload.items;
   if (payload && Array.isArray(payload.results)) return payload.results;
+  if (payload && Array.isArray(payload.notams)) return payload.notams;
   if (payload && payload.data && Array.isArray(payload.data.messages)) return payload.data.messages;
   return [];
 }
@@ -425,8 +426,8 @@ function extractIbonavRaw(message) {
   return '';
 }
 
-async function fetchIbonavOpmet(product, icao) {
-  const body = { product, view: 'current', format: 'json' };
+async function fetchIbonavOpmet(product, icao, extra = {}) {
+  const body = { product, view: 'current', format: 'json', ...extra };
   if (icao) body.icao = String(icao).toUpperCase();
   const response = await fetch(IBONAV_OPMET_FUNCTION_URL, {
     method: 'POST',
@@ -445,6 +446,148 @@ async function fetchIbonavOpmet(product, icao) {
     throw new Error((envelope && envelope.error) ? JSON.stringify(envelope.error) : 'Ibonav returned an unsuccessful response');
   }
   return { envelope, messages: extractIbonavMessages(envelope) };
+}
+
+const IBONAV_ADVISORY_PRODUCTS = [
+  { key: 'sigmet', label: 'SIGMET / AIRMET', fa: 'هشدارهای مخاطرات جوی', fir: true },
+  { key: 'gamet', label: 'GAMET', fa: 'پیش‌بینی منطقه‌ای پرواز در سطوح پایین', fir: true },
+  { key: 'adwrng', label: 'AD WRNG', fa: 'هشدار فرودگاهی', icao: true },
+  { key: 'airrep', label: 'AIREP / ARP / ARS', fa: 'گزارش‌های هواشناسی هواپیما', fir: true },
+  { key: 'swx', label: 'SWX', fa: 'هشدار آب‌وهوای فضایی' },
+  { key: 'tc', label: 'TC ADVISORY', fa: 'هشدار طوفان حاره‌ای' },
+  { key: 'va', label: 'VA ADVISORY', fa: 'هشدار خاکستر آتشفشانی' },
+  { key: 'vona', label: 'VONA', fa: 'اطلاعیه فعالیت آتشفشان برای هوانوردی' }
+];
+let ibonavAdvisoryCache = { key: '', fetchedAt: 0, products: [], snowtams: [], errors: [] };
+
+function getAdvisoryRaw(item) {
+  if (typeof item === 'string') return item.trim();
+  if (!item || typeof item !== 'object') return '';
+  const raw = extractIbonavRaw(item);
+  if (raw) return raw;
+  try { return JSON.stringify(item, null, 2); } catch (_) { return String(item); }
+}
+
+async function loadIbonavAdditionalProducts(icao, fir, force = false) {
+  const cacheKey = String(icao).toUpperCase() + '|' + String(fir || '').toUpperCase();
+  const cachedAt = Number(ibonavAdvisoryCache.fetchedAt || 0);
+  if (!force && ibonavAdvisoryCache.key === cacheKey && Date.now() - cachedAt < 5 * 60 * 1000) {
+    renderIbonavAdditionalProducts();
+    return;
+  }
+  const tasks = IBONAV_ADVISORY_PRODUCTS.map(async product => {
+    try {
+      const extra = product.fir && fir ? { fir: String(fir).toUpperCase() } : {};
+      const result = await fetchIbonavOpmet(product.key, product.icao ? icao : '', extra);
+      return { ...product, messages: result.messages, fetchedAt: result.envelope.fetchedAt, attribution: result.envelope.attribution };
+    } catch (error) {
+      return { ...product, messages: [], error: error && error.message ? error.message : String(error) };
+    }
+  });
+  const snowtamTask = (async () => {
+    try {
+      const result = await fetchIbonavOpmet('snowtam', icao);
+      return result.messages;
+    } catch (error) {
+      ibonavAdvisoryCache.errors.push('SNOWTAM: ' + (error && error.message ? error.message : String(error)));
+      return [];
+    }
+  })();
+  const [products, snowtams] = await Promise.all([Promise.all(tasks), snowtamTask]);
+  ibonavAdvisoryCache = {
+    key: cacheKey,
+    fetchedAt: Date.now(),
+    products,
+    snowtams,
+    errors: products.filter(p => p.error).map(p => p.label + ': ' + p.error)
+  };
+  renderIbonavAdditionalProducts();
+}
+
+function renderIbonavAdditionalProducts() {
+  const host = document.getElementById('ibonav-additional-products');
+  if (!host) return;
+  host.textContent = '';
+  const heading = document.createElement('div');
+  heading.className = 'd-flex justify-content-between align-items-center gap-2 flex-wrap mb-2';
+  const title = document.createElement('strong');
+  title.textContent = 'IBONAV • OPMET ADVISORIES & SNOWTAM';
+  title.style.color = 'var(--ocean-blue)';
+  const meta = document.createElement('small');
+  meta.textContent = ibonavAdvisoryCache.fetchedAt
+    ? 'Updated ' + new Date(ibonavAdvisoryCache.fetchedAt).toISOString().substring(11, 19) + ' UTC'
+    : 'در انتظار دریافت داده';
+  heading.append(title, meta);
+  host.appendChild(heading);
+
+  const products = ibonavAdvisoryCache.products || [];
+  products.forEach(product => {
+    const card = document.createElement('article');
+    card.className = 'border rounded-3 p-3 mb-2 bg-white';
+    const label = document.createElement('div');
+    label.className = 'd-flex justify-content-between align-items-center gap-2 mb-2';
+    const name = document.createElement('strong');
+    name.textContent = product.label + ' • ' + product.fa;
+    const count = document.createElement('span');
+    count.className = 'badge ' + (product.error ? 'bg-warning text-dark' : product.messages.length ? 'bg-success' : 'bg-secondary');
+    count.textContent = product.error ? 'Unavailable' : String(product.messages.length) + ' messages';
+    label.append(name, count);
+    card.appendChild(label);
+    if (product.error) {
+      const err = document.createElement('small');
+      err.className = 'text-muted';
+      err.textContent = 'این محصول در این نوبت دریافت نشد؛ مسیرهای دیگر برنامه بدون تغییر فعال‌اند.';
+      card.appendChild(err);
+    } else if (!product.messages.length) {
+      const empty = document.createElement('small');
+      empty.className = 'text-muted';
+      empty.textContent = 'در پاسخ فعلی پیام فعالی برای این محصول گزارش نشده است.';
+      card.appendChild(empty);
+    } else {
+      product.messages.slice(0, 20).forEach(message => {
+        const raw = document.createElement('pre');
+        raw.className = 'small mb-2 p-2 rounded';
+        raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#F8FAFC;color:#0F172A;direction:ltr;text-align:left;';
+        raw.textContent = getAdvisoryRaw(message);
+        card.appendChild(raw);
+        const source = message && typeof message === 'object' ? (message.source_name || message.source || '') : '';
+        if (source) {
+          const src = document.createElement('small');
+          src.className = 'text-muted d-block';
+          src.textContent = 'Original source: ' + source + ' • Data provided by ibonav.aero';
+          card.appendChild(src);
+        }
+      });
+    }
+    host.appendChild(card);
+  });
+
+  const snowCard = document.createElement('article');
+  snowCard.className = 'border rounded-3 p-3 mb-2 bg-white';
+  const snowTitle = document.createElement('strong');
+  snowTitle.textContent = 'SNOWTAM • پیام وضعیت سطح باند';
+  snowCard.appendChild(snowTitle);
+  const snow = ibonavAdvisoryCache.snowtams || [];
+  if (!snow.length) {
+    const note = document.createElement('div');
+    note.className = 'small text-muted mt-2';
+    note.textContent = 'پیام SNOWTAM فعالی در پاسخ دریافت نشد یا دسترسی این محصول برای توکن فعال نیست.';
+    snowCard.appendChild(note);
+  } else {
+    snow.slice(0, 20).forEach(item => {
+      const raw = document.createElement('pre');
+      raw.className = 'small mt-2 mb-2 p-2 rounded';
+      raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#F8FAFC;color:#0F172A;direction:ltr;text-align:left;';
+      raw.textContent = getAdvisoryRaw(item);
+      snowCard.appendChild(raw);
+    });
+  }
+  host.appendChild(snowCard);
+
+  const attribution = document.createElement('small');
+  attribution.className = 'text-muted d-block mt-2';
+  attribution.textContent = 'Data provided by ibonav.aero. Original data-source attribution is retained when supplied.';
+  host.appendChild(attribution);
 }
 
 function opmetIssueTimestamp(raw) {
