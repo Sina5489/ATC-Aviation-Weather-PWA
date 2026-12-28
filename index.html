@@ -1559,6 +1559,20 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
       <div class="d-flex flex-column gap-2" id="atc-board-grid">
         <!-- Rendered dynamically matching AtcBoardRowCard -->
       </div>
+
+      <section class="atc-card mt-3" style="background:#EAF6FF;border:1.5px solid #38A3D5;border-radius:14px;" aria-labelledby="opmet-bulletins-title">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2" dir="rtl">
+          <div>
+            <div id="opmet-bulletins-title" class="fw-bold" style="font-size:14px;color:#075985;">پیام‌های عملیاتی OPMET</div>
+            <div style="font-size:10px;color:#475569;">SIGMET / GAMET / AD WRNG / AIR-REP • Ibonav</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadIbonavOperationalBulletins(true)" aria-label="تازه‌سازی پیام‌های عملیاتی"><i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+        <div id="ibonav-operational-bulletins" class="d-flex flex-column gap-2" aria-live="polite">
+          <div class="small text-muted text-center py-2">برای دریافت پیام‌ها، تابلو را تازه‌سازی کنید.</div>
+        </div>
+        <div class="mt-2 text-end" style="font-size:10px;color:#64748B;">Data provided by ibonav.aero • زمان‌ها بر اساس UTC</div>
+      </section>
     </section>
 
     <!-- ================= PAGE 5: WIND ALOFT (WindAloftScreen.kt) ================= -->
@@ -2133,6 +2147,8 @@ let isOffline = false;
 let chipFilter = 'iran';
 let lastDataRefreshMs = 0;
 let lastBoardFetchMs = 0;
+let lastIbonavBulletinFetchMs = 0;
+let ibonavBulletinFetchInProgress = false;
 
 // Startup Lifecycle
 document.addEventListener('DOMContentLoaded', () => {
@@ -2800,7 +2816,9 @@ function extractIbonavRaw(message) {
   if (!message || typeof message !== 'object') return '';
   const candidates = [
     message.raw, message.raw_message, message.rawMessage, message.rawOb,
-    message.rawTAF, message.rawTaf, message.message, message.text,
+    message.rawTAF, message.rawTaf, message.rawSigmet, message.rawGamet,
+    message.rawText, message.raw_text, message.message_text, message.messageText,
+    message.bulletin, message.content, message.reportText, message.message, message.text,
     message.report, typeof message.taf === 'string' ? message.taf : ''
   ];
   for (const value of candidates) {
@@ -4214,9 +4232,92 @@ function selectWindRegion(icao, name, lat, lon) {
 
 const boardMetarCache = {};
 
+function getIbonavBulletinTimestamp(message) {
+  if (!message || typeof message !== 'object') return '';
+  return message.issue_time || message.issued_at || message.issueTime || message.valid_from || message.validFrom || message.time || message.datetime || '';
+}
+
+async function loadIbonavOperationalBulletins(forceRefresh = false) {
+  const container = document.getElementById('ibonav-operational-bulletins');
+  if (!container || ibonavBulletinFetchInProgress) return;
+  if (!forceRefresh && Date.now() - lastIbonavBulletinFetchMs < 120000) return;
+  const icao = String(currentAirport && currentAirport.icao || '').toUpperCase();
+  const fir = String(currentAirport && currentAirport.fir || '').toUpperCase();
+  if (!/^[A-Z0-9]{4}$/.test(icao)) return;
+  ibonavBulletinFetchInProgress = true;
+  container.textContent = 'در حال دریافت پیام‌های عملیاتی از Ibonav…';
+  const specs = [
+    { key: 'sigmet', label: 'SIGMET / AIRMET', run: () => /^[A-Z0-9]{4}$/.test(fir) ? fetchIbonavOpmet('sigmet', null, { fir, view: 'last', hours: 24 }) : Promise.resolve(null) },
+    { key: 'gamet', label: 'GAMET', run: () => /^[A-Z0-9]{4}$/.test(fir) ? fetchIbonavOpmet('gamet', null, { fir, view: 'last', hours: 24 }) : Promise.resolve(null) },
+    { key: 'adwrng', label: 'AD WRNG', run: () => fetchIbonavOpmet('adwrng', icao, { view: 'last', hours: 24 }) },
+    { key: 'airrep', label: 'AIR-REP / ARP-ARS', run: () => fetchIbonavOpmet('airrep', null, { view: 'last', hours: 6 }) }
+  ];
+  try {
+    const results = await Promise.allSettled(specs.map(spec => spec.run()));
+    container.replaceChildren();
+    let total = 0;
+    results.forEach((result, index) => {
+      const spec = specs[index];
+      const card = document.createElement('article');
+      card.style.cssText = 'background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:10px;';
+      const heading = document.createElement('div');
+      heading.style.cssText = 'font-weight:700;font-size:12px;color:#075985;margin-bottom:5px;';
+      heading.textContent = spec.label;
+      card.appendChild(heading);
+      if (result.status === 'rejected') {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:11px;color:#B45309;';
+        msg.textContent = 'دریافت این محصول در حال حاضر ناموفق بود؛ سایر منابع اپلیکیشن فعال هستند.';
+        card.appendChild(msg);
+      } else if (!result.value) {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'font-size:11px;color:#64748B;';
+        msg.textContent = 'کد FIR برای این فرودگاه موجود نیست؛ این محصول درخواست نشد.';
+        card.appendChild(msg);
+      } else {
+        const messages = result.value.messages || [];
+        total += messages.length;
+        if (!messages.length) {
+          const msg = document.createElement('div');
+          msg.style.cssText = 'font-size:11px;color:#64748B;';
+          msg.textContent = 'در بازه درخواست‌شده پیام فعالی دریافت نشد.';
+          card.appendChild(msg);
+        }
+        messages.slice(0, 8).forEach(message => {
+          const raw = extractIbonavRaw(message) || (typeof message === 'object' ? JSON.stringify(message) : String(message || ''));
+          const body = document.createElement('pre');
+          body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#1E293B;margin:0;';
+          body.textContent = raw || 'محتوای خام پیام در پاسخ موجود نبود.';
+          card.appendChild(body);
+          const meta = document.createElement('div');
+          meta.style.cssText = 'font-size:10px;color:#64748B;margin-top:5px;';
+          const issue = getIbonavBulletinTimestamp(message);
+          const source = message && typeof message === 'object' ? (message.source_name || message.source || 'ibonav.aero') : 'ibonav.aero';
+          meta.textContent = (issue ? 'Issue/Valid: ' + issue + ' • ' : '') + 'Source: ' + source;
+          card.appendChild(meta);
+        });
+      }
+      container.appendChild(card);
+    });
+    if (!total) {
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:10px;color:#64748B;text-align:center;';
+      note.textContent = 'تعداد پیام‌های دریافتی در این نوبت: ۰';
+      container.appendChild(note);
+    }
+    lastIbonavBulletinFetchMs = Date.now();
+  } catch (error) {
+    container.textContent = 'دریافت پیام‌های عملیاتی با خطا مواجه شد؛ METAR/TAF و سایر منابع بدون تغییر فعال می‌مانند.';
+    console.warn('[Ibonav] Operational bulletin fetch failed:', error);
+  } finally {
+    ibonavBulletinFetchInProgress = false;
+  }
+}
+
 async function renderAtcBoard(forceRefresh = false) {
   const container = document.getElementById('atc-board-grid');
   if (!container) return;
+  loadIbonavOperationalBulletins(forceRefresh);
 
   const hubs = AIRPORTS.slice(0, 10);
   const drawCards = () => {
