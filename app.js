@@ -511,6 +511,7 @@ function renderIbonavAdditionalProducts() {
   const heading = document.createElement('div');
   heading.className = 'd-flex justify-content-between align-items-center gap-2 flex-wrap mb-2';
   const title = document.createElement('strong');
+  title.className = 'advisories-section-title';
   title.textContent = 'IBONAV • OPMET ADVISORIES & SNOWTAM';
   title.style.color = 'var(--ocean-blue)';
   const meta = document.createElement('small');
@@ -523,13 +524,14 @@ function renderIbonavAdditionalProducts() {
   const products = ibonavAdvisoryCache.products || [];
   products.forEach(product => {
     const card = document.createElement('article');
-    card.className = 'border rounded-3 p-3 mb-2 bg-white';
+    card.className = 'advisory-product-card border rounded-3 p-3 mb-2';
     const label = document.createElement('div');
     label.className = 'd-flex justify-content-between align-items-center gap-2 mb-2';
     const name = document.createElement('strong');
+    name.className = 'advisory-product-name';
     name.textContent = product.label + ' • ' + product.fa;
     const count = document.createElement('span');
-    count.className = 'badge ' + (product.error ? 'bg-warning text-dark' : product.messages.length ? 'bg-success' : 'bg-secondary');
+    count.className = 'badge advisory-count' + (product.error ? ' is-error' : product.messages.length ? ' has-data' : '');
     count.textContent = product.error ? 'Unavailable' : String(product.messages.length) + ' messages';
     label.append(name, count);
     card.appendChild(label);
@@ -546,8 +548,8 @@ function renderIbonavAdditionalProducts() {
     } else {
       product.messages.slice(0, 20).forEach(message => {
         const raw = document.createElement('pre');
-        raw.className = 'small mb-2 p-2 rounded';
-        raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#F8FAFC;color:#0F172A;direction:ltr;text-align:left;';
+        raw.className = 'small mb-2 p-2 advisory-raw';
+        raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;';
         raw.textContent = getAdvisoryRaw(message);
         card.appendChild(raw);
         const source = message && typeof message === 'object' ? (message.source_name || message.source || '') : '';
@@ -563,8 +565,9 @@ function renderIbonavAdditionalProducts() {
   });
 
   const snowCard = document.createElement('article');
-  snowCard.className = 'border rounded-3 p-3 mb-2 bg-white';
+  snowCard.className = 'advisory-product-card border rounded-3 p-3 mb-2';
   const snowTitle = document.createElement('strong');
+  snowTitle.className = 'advisory-product-name';
   snowTitle.textContent = 'SNOWTAM • پیام وضعیت سطح باند';
   snowCard.appendChild(snowTitle);
   const snow = ibonavAdvisoryCache.snowtams || [];
@@ -576,7 +579,7 @@ function renderIbonavAdditionalProducts() {
   } else {
     snow.slice(0, 20).forEach(item => {
       const raw = document.createElement('pre');
-      raw.className = 'small mt-2 mb-2 p-2 rounded';
+      raw.className = 'small mt-2 mb-2 p-2 advisory-raw';
       raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#F8FAFC;color:#0F172A;direction:ltr;text-align:left;';
       raw.textContent = getAdvisoryRaw(item);
       snowCard.appendChild(raw);
@@ -585,7 +588,7 @@ function renderIbonavAdditionalProducts() {
   host.appendChild(snowCard);
 
   const attribution = document.createElement('small');
-  attribution.className = 'text-muted d-block mt-2';
+  attribution.className = 'advisory-source d-block mt-2 small';
   attribution.textContent = 'Data provided by ibonav.aero. Original data-source attribution is retained when supplied.';
   host.appendChild(attribution);
 }
