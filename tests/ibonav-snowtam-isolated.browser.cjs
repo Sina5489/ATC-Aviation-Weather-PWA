@@ -39,8 +39,10 @@ function extractFunction(source, name) {
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
       const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-      const functions = ['extractIbonavSnowtamMessages', 'extractIbonavSnowtamRaw', 'loadIbonavSnowtam']
-        .map(name => extractFunction(source, name)).join('\n\n');
+      const functionStart = source.indexOf('function isValidIcaoSnowtam(');
+      const functionEnd = source.indexOf('function renderSnowtamView(', functionStart);
+      assert.ok(functionStart >= 0 && functionEnd > functionStart, file + ': SNOWTAM functions located');
+      const functions = source.slice(functionStart, functionEnd) + '\nwindow.loadIbonavSnowtam = loadIbonavSnowtam;';
       const context = await browser.newContext({ serviceWorkers: 'block' });
       const page = await context.newPage();
       await page.setContent('<!doctype html><html><body><div id="ibonav-snowtam-live-meta"></div><div id="ibonav-snowtam-live-content"></div></body></html>');
@@ -56,7 +58,7 @@ function extractFunction(source, name) {
         body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: 'OIIE', data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } })
       }));
       await page.addScriptTag({ content: functions });
-      await page.evaluate(() => window.loadIbonavSnowtam = loadIbonavSnowtam);
+      assert.equal(typeof await page.evaluate(() => window.loadIbonavSnowtam), 'function', file + ': real SNOWTAM loader installed');
       await page.evaluate(async () => { await loadIbonavSnowtam(true); });
       const rendered = await page.locator('#ibonav-snowtam-live-content').innerText();
       assert.match(rendered, /SNOWTAM TEST OIIE RWY 29R 5\/5\/5/, file + ': raw SNOWTAM rendered');
