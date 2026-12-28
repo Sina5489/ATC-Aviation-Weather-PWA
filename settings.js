@@ -1,5 +1,4 @@
-/* ATC Aviation Weather - language, direction, regional airport settings */
-/* Automated syntax validation is configured in .github/workflows/validate-settings.yml. */
+/* ATC Aviation Weather - language settings; translate interpretation text only. */
 (() => {
   'use strict';
   const LANGUAGES = [
@@ -43,12 +42,25 @@
     'America/New_York':['KJFK','EGLL','LFPG','EDDF'],
     'America/Los_Angeles':['KLAX','KJFK','RJTT']
   };
+  // Strict allowlist: no page-wide/body-wide translation.
+  const INTERPRETATION_SELECTORS = [
+    '#home-wx-phenom-box',
+    '#metar-persian-interpretation',
+    '#taf-persian-interpretation',
+    '#snowtam-persian-interpretation',
+    '#cloud-top-advisory',
+    '#cloud-persian-interpretation-text',
+    '.card-metar-interp h6', '.card-metar-interp > span',
+    '.card-taf-interp h6', '.card-taf-interp > span',
+    '.card-snowtam-interp h6', '.card-snowtam-interp > span'
+  ];
+  const RAW_EXCLUSIONS = 'script,style,noscript,textarea,input,select,option,pre,code,.raw-message-box,.apk-home-raw-metar,.chip-codes,.icao-code,[data-no-translate]';
   let language = localStorage.getItem('atc_language') || 'en';
   let translationCache = {};
   try { translationCache = JSON.parse(localStorage.getItem('atc_translation_cache') || '{}'); } catch (_) {}
-  let observer = null;
-  let translationRun = false;
-  let rerunRequested = false;
+  const pending = new Map();
+  let observer = null, scheduled = false, applying = false;
+  const MAX_CACHE = 1200;
 
   function getRegionalAirportIcaos() {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -68,83 +80,126 @@
   }
   window.getRegionalAirportIcaos = getRegionalAirportIcaos;
 
-  function isRawOrProtected(node) {
-    const el = node.parentElement;
-    if (!el) return true;
-    if (el.closest('script,style,noscript,textarea,input,select,option,pre,code,.raw-message-box,.apk-home-raw-metar,.chip-codes,.icao-code,#live-utc-clock,.header-title,.header-airport-pill,[data-no-translate]')) return true;
-    const value = (node.nodeValue || '').trim();
-    if (!value || /^[A-Z0-9\s./:+\-•]+$/.test(value)) return true;
+  function roots() {
+    return INTERPRETATION_SELECTORS.flatMap(selector => Array.from(document.querySelectorAll(selector)));
+  }
+  function isProtected(node) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(RAW_EXCLUSIONS)) return true;
+    const value = node.nodeValue || '';
+    if (!value.trim() || !/[\p{L}]/u.test(value)) return true;
+    // Do not translate strings that consist only of aviation codes/tokens.
+    if (/^[A-Z0-9\s./:+_\-=(),]+$/.test(value.trim())) return true;
     return false;
   }
   function saveCache() {
     try {
       const keys = Object.keys(translationCache);
-      if (keys.length > 1200) keys.slice(0, keys.length - 1200).forEach(k => delete translationCache[k]);
+      if (keys.length > MAX_CACHE) keys.slice(0, keys.length - MAX_CACHE).forEach(key => delete translationCache[key]);
       localStorage.setItem('atc_translation_cache', JSON.stringify(translationCache));
     } catch (_) {}
   }
+  // Preserve operational identifiers, coded groups, levels, times, numbers and units.
+  const TOKEN_RE = /\b(?:[A-Z]{4}\b|(?:METAR|SPECI|TAF|SNOWTAM|SIGMET|AIRMET|CAVOK|NSW|NOSIG|BECMG|TEMPO|PROB\d{2}|FM\d{6}|TL\d{4}|VFR|MVFR|IFR|LIFR|ILS|RNP|VOR|NDB|AGL|MSL|UTC|CB|TCU|FEW|SCT|BKN|OVC|VV|SKC|CLR|NSC|FG|BR|RA|SN|TS|DZ|HZ|FU|DU|SA|SQ|FC|GR|GS|UP|VA|IC)\b|\bFL\d{2,3}\b|\b\d{1,4}(?:,\d{3})*(?:\.\d+)?\s?(?:FT|KT|NM|SM|M|KM|°C|C|%|hPa|mb)\b|\b\d{1,2}:\d{2}(?:Z|\s?UTC)?\b|\b\d{6}Z\b|\b\d{1,4}\/\d{1,4}\b)/g;
+  function maskTokens(source) {
+    const tokens = [];
+    const masked = source.replace(TOKEN_RE, token => {
+      const key = 'ZXQ' + tokens.length + 'QXZ';
+      tokens.push([key, token]);
+      return key;
+    });
+    return {masked, tokens};
+  }
+  function restoreTokens(value, tokens) {
+    let output = value;
+    for (const [key, token] of tokens) output = output.split(key).join(token);
+    return output;
+  }
   async function translateText(source, target) {
-    const key = target + '|' + source;
-    if (translationCache[key]) return translationCache[key];
-    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' +
-      encodeURIComponent(target) + '&dt=t&q=' + encodeURIComponent(source);
-    const response = await fetch(url, {cache:'force-cache'});
-    if (!response.ok) throw new Error('Translation service HTTP ' + response.status);
-    const data = await response.json();
-    const result = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
-    if (!result) throw new Error('Empty translation');
-    translationCache[key] = result;
-    return result;
+    const cacheKey = target + '|' + source;
+    if (Object.prototype.hasOwnProperty.call(translationCache, cacheKey)) return translationCache[cacheKey];
+    if (pending.has(cacheKey)) return pending.get(cacheKey);
+    const task = (async () => {
+      const protectedText = maskTokens(source);
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' +
+        encodeURIComponent(target) + '&dt=t&q=' + encodeURIComponent(protectedText.masked);
+      const response = await fetch(url, {cache:'force-cache'});
+      if (!response.ok) throw new Error('Translation service HTTP ' + response.status);
+      const data = await response.json();
+      const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
+      if (!translated) throw new Error('Empty translation');
+      const restored = restoreTokens(translated, protectedText.tokens);
+      translationCache[cacheKey] = restored;
+      return restored;
+    })();
+    pending.set(cacheKey, task);
+    try { return await task; } finally { pending.delete(cacheKey); }
   }
   function setStatus(message, isError=false) {
     const el = document.getElementById('atc-translation-status');
     if (el) { el.textContent = message; el.style.color = isError ? '#b91c1c' : '#475569'; }
   }
-  async function applyTranslations() {
-    if (translationRun) { rerunRequested = true; return; }
-    translationRun = true;
-    try {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      const nodes = [];
+  function collectTextNodes() {
+    const found = new Set();
+    roots().forEach(root => {
+      if (root.matches(RAW_EXCLUSIONS) || root.closest(RAW_EXCLUSIONS)) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const node = walker.currentNode;
-        if (isRawOrProtected(node)) continue;
-        if (node.__atcAppliedLanguage === language) continue;
-        if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
-        const source = node.__atcOriginalText;
-        if (!source.trim()) continue;
-        const hasPersianScript = /[\u0600-\u06FF]/.test(source);
-        if ((language === 'fa' && hasPersianScript) || (language === 'en' && !hasPersianScript)) {
-          node.nodeValue = source;
-          node.__atcAppliedLanguage = language;
-          node.__atcLastTranslatedText = source;
-          continue;
-        }
-        nodes.push(node);
+        if (!isProtected(node)) found.add(node);
       }
-      let failed = 0;
-      for (let i=0; i<nodes.length; i+=5) {
-        const batch = nodes.slice(i,i+5);
+    });
+    return Array.from(found);
+  }
+  async function applyTranslations() {
+    if (applying) return;
+    applying = true;
+    let failed = 0;
+    try {
+      const nodes = collectTextNodes();
+      for (let i=0; i<nodes.length; i+=3) {
+        const batch = nodes.slice(i,i+3);
         await Promise.all(batch.map(async node => {
+          if (node.__atcLastTranslatedText !== undefined &&
+              node.nodeValue !== node.__atcLastTranslatedText) {
+            node.__atcOriginalText = node.nodeValue;
+            node.__atcAppliedLanguage = null;
+          }
+          if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
+          const original = node.__atcOriginalText;
+          if (language === 'en') {
+            node.nodeValue = original;
+            node.__atcAppliedLanguage = 'en';
+            node.__atcLastTranslatedText = original;
+            return;
+          }
+          if (node.__atcAppliedLanguage === language) return;
           try {
-            const translated = await translateText(node.__atcOriginalText, language);
-            node.nodeValue = translated;
+            const result = await translateText(original, language);
+            node.nodeValue = result;
             node.__atcAppliedLanguage = language;
-            node.__atcLastTranslatedText = translated;
-          } catch (error) {
+            node.__atcLastTranslatedText = result;
+          } catch (_) {
             failed++;
-            node.nodeValue = node.__atcOriginalText;
+            node.nodeValue = original;
             node.__atcAppliedLanguage = language;
-            node.__atcLastTranslatedText = node.__atcOriginalText;
+            node.__atcLastTranslatedText = original;
           }
         }));
       }
       saveCache();
-      setStatus(failed ? 'Some text could not be translated. Check your internet connection.' : 'Language updated.', failed > 0);
+      setStatus(failed ? 'Some interpretation text could not be translated; original text was kept.' : 'Interpretation language updated.', failed > 0);
     } finally {
-      translationRun = false;
-      if (rerunRequested) { rerunRequested = false; applyTranslations(); }
+      applying = false;
     }
+  }
+  function scheduleTranslations() {
+    if (scheduled) return;
+    scheduled = true;
+    setTimeout(() => {
+      scheduled = false;
+      if (!applying) applyTranslations();
+    }, 120);
   }
   function applyDirection() {
     const dir = RTL.has(language) ? 'rtl' : 'ltr';
@@ -179,18 +234,16 @@
     localStorage.setItem('atc_language', code);
     applyDirection();
     renderLanguageOptions(document.getElementById('atc-language-search')?.value || '');
-    setStatus('Updating language…');
+    setStatus('Updating interpretation language…');
     await applyTranslations();
   }
   function init() {
     const settingsButton = document.getElementById('btn-open-settings');
-    if (settingsButton) {
-      settingsButton.addEventListener('click', () => {
-        renderLanguageOptions(document.getElementById('atc-language-search')?.value || '');
-        const modal = document.getElementById('atc-settings-modal');
-        if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
-      });
-    }
+    if (settingsButton) settingsButton.addEventListener('click', () => {
+      renderLanguageOptions(document.getElementById('atc-language-search')?.value || '');
+      const modal = document.getElementById('atc-settings-modal');
+      if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
     const search = document.getElementById('atc-language-search');
     if (search) search.addEventListener('input', () => renderLanguageOptions(search.value));
     renderLanguageOptions();
@@ -203,7 +256,6 @@
           const regionList = codes.filter(code => Array.isArray(AIRPORTS) && AIRPORTS.some(a => a.icao === code));
           if (regionList.length && document.getElementById('quick-chips-wrapper')) {
             const host = document.getElementById('quick-chips-wrapper');
-            const oldFilter = window.chipFilter;
             chipFilter = filter;
             ['iran','intl','all'].forEach(f => document.getElementById('filter-btn-'+f)?.classList.toggle('active',f===filter));
             host.innerHTML = '';
@@ -221,30 +273,29 @@
         }
         return originalRender(filter,searchQuery);
       };
+      if (typeof renderQuickChips === 'function') renderQuickChips('iran');
     }
-    if (typeof renderQuickChips === 'function') renderQuickChips('iran');
     const currentFilterLabel = document.getElementById('filter-btn-iran');
     if (currentFilterLabel) currentFilterLabel.textContent = 'My region';
     applyTranslations();
     observer = new MutationObserver(records => {
-      let needsTranslation = false;
-      for (const record of records) {
-        if (record.type === 'characterData') {
-          const node = record.target;
-          if (node.__atcLastTranslatedText !== undefined &&
-              node.nodeValue !== node.__atcLastTranslatedText) {
-            node.__atcOriginalText = node.nodeValue;
-            node.__atcAppliedLanguage = null;
-            node.__atcLastTranslatedText = undefined;
-            needsTranslation = true;
-          }
-        } else if (record.addedNodes && record.addedNodes.length) {
-          needsTranslation = true;
-        }
-      }
-      if (needsTranslation && !translationRun) applyTranslations();
+      const allowed = roots();
+      const changed = records.some(record => {
+        const target = record.target.nodeType === Node.TEXT_NODE ? record.target.parentElement : record.target;
+        return target && allowed.some(root => root === target || root.contains(target));
+      });
+      if (changed) scheduleTranslations();
     });
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    roots().forEach(root => observer.observe(root,{subtree:true,childList:true,characterData:true}));
+    // Re-observe interpretation panels created later by the weather renderer.
+    const panelObserver = new MutationObserver(() => {
+      if (!observer) return;
+      roots().forEach(root => {
+        try { observer.observe(root,{subtree:true,childList:true,characterData:true}); } catch (_) {}
+      });
+      scheduleTranslations();
+    });
+    panelObserver.observe(document.body,{subtree:true,childList:true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
