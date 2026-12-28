@@ -50,6 +50,8 @@ const assert = require('node:assert/strict');
       await page.evaluate(() => window.loadIbonavSnowtam(true));
       await page.waitForFunction(() => document.querySelector('#ibonav-snowtam-live-content')?.innerText.includes('SNOWTAM TEST OIIE'));
       assert.match(await page.locator('#ibonav-snowtam-live-meta').innerText(), /OIIE/);
+      assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
+      assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
       await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
       await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
       const bulletinText = await page.locator('#ibonav-operational-bulletins').innerText();
