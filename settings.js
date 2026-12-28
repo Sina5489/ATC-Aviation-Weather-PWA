@@ -77,8 +77,11 @@
     if (!parent || parent.closest(RAW_EXCLUSIONS)) return true;
     const value = node.nodeValue || '';
     if (!value.trim() || !/[\p{L}]/u.test(value)) return true;
-    // Translate Persian-script text only; preserve existing English and other languages.
-    if (!/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(value)) return true;
+    const isInterpretation = !!parent.closest('#metar-persian-interpretation, #taf-persian-interpretation');
+    const hasPersianScript = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(value);
+    // Translate Persian UI text everywhere. Also translate English interpretation prose
+    // when Persian is selected; leave all other English UI and aviation data unchanged.
+    if (!hasPersianScript && !(language === 'fa' && isInterpretation && /[A-Za-z]/.test(value))) return true;
     // Do not translate strings that consist only of aviation codes/tokens.
     if (/^[A-Z0-9\s./:+_\-=(),]+$/.test(value.trim())) return true;
     return false;
@@ -158,9 +161,9 @@
           }
           if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
           const original = node.__atcOriginalText;
-          // Persian is the source language of the interpretation cards.
-          // Keep it unchanged for Persian; translate it for English and every other target.
-          if (language === 'fa') {
+          // Persian source text remains unchanged in Persian; English interpretation prose
+          // is translated to Persian, while protected aviation tokens are masked/restored.
+          if (language === 'fa' && /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(original)) {
             node.nodeValue = original;
             node.__atcAppliedLanguage = 'fa';
             node.__atcLastTranslatedText = original;
