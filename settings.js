@@ -112,9 +112,11 @@
         if (node.__atcOriginalText === undefined) node.__atcOriginalText = node.nodeValue;
         const source = node.__atcOriginalText;
         if (!source.trim()) continue;
-        if (language === 'fa' || (language === 'en' && !/[\\u0600-\\u06FF]/.test(source))) {
+        const hasPersianScript = /[\\u0600-\\u06FF]/.test(source);
+        if ((language === 'fa' && hasPersianScript) || (language === 'en' && !hasPersianScript)) {
           node.nodeValue = source;
           node.__atcAppliedLanguage = language;
+          node.__atcLastTranslatedText = source;
           continue;
         }
         nodes.push(node);
@@ -127,10 +129,12 @@
             const translated = await translateText(node.__atcOriginalText, language);
             node.nodeValue = translated;
             node.__atcAppliedLanguage = language;
+            node.__atcLastTranslatedText = translated;
           } catch (error) {
             failed++;
             node.nodeValue = node.__atcOriginalText;
             node.__atcAppliedLanguage = language;
+            node.__atcLastTranslatedText = node.__atcOriginalText;
           }
         }));
       }
@@ -221,8 +225,23 @@
     const currentFilterLabel = document.getElementById('filter-btn-iran');
     if (currentFilterLabel) currentFilterLabel.textContent = 'My region';
     applyTranslations();
-    observer = new MutationObserver(() => {
-      if (!translationRun) applyTranslations();
+    observer = new MutationObserver(records => {
+      let needsTranslation = false;
+      for (const record of records) {
+        if (record.type === 'characterData') {
+          const node = record.target;
+          if (node.__atcLastTranslatedText !== undefined &&
+              node.nodeValue !== node.__atcLastTranslatedText) {
+            node.__atcOriginalText = node.nodeValue;
+            node.__atcAppliedLanguage = null;
+            node.__atcLastTranslatedText = undefined;
+            needsTranslation = true;
+          }
+        } else if (record.addedNodes && record.addedNodes.length) {
+          needsTranslation = true;
+        }
+      }
+      if (needsTranslation && !translationRun) applyTranslations();
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true});
   }
