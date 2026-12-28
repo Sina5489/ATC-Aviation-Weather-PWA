@@ -2423,6 +2423,8 @@ async function fetchAviationData(endpoint, queryParams) {
   const bustedQuery = queryParams + sep + '_=' + Date.now();
   const isHttp = window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
 
+
+
   // TAF must use the existing Railway proxy: GitHub Pages is static and the
   // AviationWeather.gov API does not permit browser CORS requests.
   // Cache bypass is handled by fetch({cache:'no-store'}), not an undocumented _= query.

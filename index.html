@@ -2422,6 +2422,8 @@ async function fetchAviationData(endpoint, queryParams) {
   const bustedQuery = queryParams + sep + '_=' + Date.now();
   const isHttp = window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
 
+
+
   // GitHub Pages is static: route TAF through the configured Railway proxy.
   // AviationWeather.gov explicitly disallows browser CORS and undocumented query parameters.
   // TAF uses the project's existing Supabase Edge Function (not Railway).
