@@ -10,8 +10,16 @@ const cors = {
   "Cache-Control": "no-store",
 };
 const PRODUCTS: Record<string, string> = {
-  metar: "metar-speci", taf: "taf", sigmet: "sigmet-airmet",
-  gamet: "gamet", adwrng: "ad-wrng", airrep: "arp-ars",
+  metar: "metar-speci",
+  taf: "taf",
+  sigmet: "sigmet-airmet",
+  gamet: "gamet",
+  adwrng: "ad-wrng",
+  airrep: "arp-ars",
+  swx: "swx",
+  tc: "tc",
+  va: "va",
+  vona: "vona",
 };
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: cors });
