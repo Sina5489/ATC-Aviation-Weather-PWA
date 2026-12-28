@@ -19,13 +19,14 @@ const assert = require('node:assert/strict');
         window.addEventListener('unload', () => console.error('[browser-test] unload fired'));
         window.__originalWindowClose = originalClose;
       });
+      context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
       const page = await context.newPage();
       page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
       page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
       page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
       page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('[browser-test] main-frame navigated:', frame.url()); });
       page.on('popup', popup => { console.error('[browser-test] unexpected popup:', popup.url()); popup.on('close', () => console.error('[browser-test] popup closed:', popup.url())); });
-      page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
+      page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url() + '; contextPages=' + context.pages().length + '; browserConnected=' + browser.isConnected()));
       page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
       browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
       page.on('request', request => {
