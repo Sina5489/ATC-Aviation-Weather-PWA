@@ -1,9 +1,6 @@
 name: Validate settings feature
 
 on:
-  push:
-    branches:
-      - feature/settings-language-region
   pull_request:
     branches:
       - main
