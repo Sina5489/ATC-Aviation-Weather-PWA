@@ -1,4 +1,5 @@
 /* ATC Aviation Weather - language, direction, regional airport settings */
+/* Automated syntax validation is configured in .github/workflows/validate-settings.yml. */
 (() => {
   'use strict';
   const LANGUAGES = [
