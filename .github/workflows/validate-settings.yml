@@ -38,6 +38,7 @@ jobs:
             cat /tmp/atc-weather-http.log
             exit 1
           fi
+          node tests/ibonav-snowtam-isolated.browser.cjs
           node tests/settings.browser.cjs
       - name: Check settings and service worker syntax
         run: |
