@@ -1,4 +1,4 @@
-/* ATC Aviation Weather - language settings; translate interpretation text only. */
+/* ATC Aviation Weather - translate Persian UI and interpretation text to the selected language. */
 (() => {
   'use strict';
   const LANGUAGES = [
@@ -42,19 +42,8 @@
     'America/New_York':['KJFK','EGLL','LFPG','EDDF'],
     'America/Los_Angeles':['KLAX','KJFK','RJTT']
   };
-  // Strict allowlist: no page-wide/body-wide translation.
-  const INTERPRETATION_SELECTORS = [
-    '#home-wx-phenom-box',
-    '#metar-persian-interpretation',
-    '#taf-persian-interpretation',
-    '#snowtam-persian-interpretation',
-    '#cloud-top-advisory',
-    '#cloud-persian-interpretation-text',
-    '.card-metar-interp h6', '.card-metar-interp > span',
-    '.card-taf-interp h6', '.card-taf-interp > span',
-    '.card-snowtam-interp h6', '.card-snowtam-interp > span'
-  ];
-  const RAW_EXCLUSIONS = 'script,style,noscript,textarea,input,select,option,pre,code,.raw-message-box,.apk-home-raw-metar,.chip-codes,.icao-code,[data-no-translate]';
+  // Translate Persian text throughout the visible app, while preserving raw aviation data and controls.
+  const RAW_EXCLUSIONS = 'script,style,noscript,textarea,input,select,option,pre,code,.raw-message-box,.apk-home-raw-metar,.chip-codes,.icao-code,.atc-language-option,#atc-current-language,[data-no-translate]';
   let language = localStorage.getItem('atc_language') || 'en';
   let translationCache = {};
   try { translationCache = JSON.parse(localStorage.getItem('atc_translation_cache') || '{}'); } catch (_) {}
@@ -81,13 +70,15 @@
   window.getRegionalAirportIcaos = getRegionalAirportIcaos;
 
   function roots() {
-    return INTERPRETATION_SELECTORS.flatMap(selector => Array.from(document.querySelectorAll(selector)));
+    return document.body ? [document.body] : [];
   }
   function isProtected(node) {
     const parent = node.parentElement;
     if (!parent || parent.closest(RAW_EXCLUSIONS)) return true;
     const value = node.nodeValue || '';
     if (!value.trim() || !/[\p{L}]/u.test(value)) return true;
+    // Translate Persian-script text only; preserve existing English and other languages.
+    if (!/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(value)) return true;
     // Do not translate strings that consist only of aviation codes/tokens.
     if (/^[A-Z0-9\s./:+_\-=(),]+$/.test(value.trim())) return true;
     return false;
