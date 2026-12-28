@@ -2835,7 +2835,7 @@ async function fetchIbonavOpmet(product, icao, extra = {}) {
 }
 
 function opmetIssueTimestamp(raw) {
-  const match = String(raw || '').match(/\\b(\\d{2})(\\d{2})(\\d{2})Z\\b/);
+  const match = String(raw || '').match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
   if (!match) return 0;
   const now = new Date();
   const day = Number(match[1]), hour = Number(match[2]), minute = Number(match[3]);
