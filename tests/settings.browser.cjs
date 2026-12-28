@@ -6,30 +6,110 @@ const assert = require('node:assert/strict');
   const errors = [];
   const translationRequests = [];
   try {
-    const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
-    const page = await context.newPage();
-    page.on('pageerror', error => errors.push(error.message));
-    page.on('request', request => {
-      const url = request.url();
-      if (url.startsWith('https://translate.googleapis.com/')) {
-        const parsed = new URL(url);
-        translationRequests.push({ target: parsed.searchParams.get('tl'), source: parsed.searchParams.get('q') || '' });
-      }
-    });
-    await page.route('**/*', async route => {
-      const url = route.request().url();
-      if (url.startsWith('https://translate.googleapis.com/')) {
-        const parsed = new URL(url);
-        const source = parsed.searchParams.get('q') || '';
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
-      }
-      if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
-      return route.abort();
-    });
     for (const file of ['atc-weather-app.html', 'index.html']) {
+      const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+      await context.addInitScript(() => {
+        const originalClose = window.close.bind(window);
+        window.close = function (...args) {
+          console.error('[browser-test] window.close intercepted', new Error().stack);
+          return undefined;
+        };
+        window.addEventListener('beforeunload', () => console.error('[browser-test] beforeunload fired'));
+        window.addEventListener('pagehide', event => console.error('[browser-test] pagehide fired; persisted=' + event.persisted));
+        window.addEventListener('unload', () => console.error('[browser-test] unload fired'));
+        window.__originalWindowClose = originalClose;
+      });
+      context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
+      const page = await context.newPage();
+      const checkpoint = async label => {
+        console.error('[browser-test] checkpoint ' + file + ': ' + label + '; closed=' + page.isClosed() + '; pages=' + context.pages().length);
+        if (page.isClosed()) throw new Error('Page closed at checkpoint: ' + label + ' (' + file + ')');
+      };
+      page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
+      page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
+      page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
+      page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('[browser-test] main-frame navigated:', frame.url()); });
+      page.on('popup', popup => { console.error('[browser-test] unexpected popup:', popup.url()); popup.on('close', () => console.error('[browser-test] popup closed:', popup.url())); });
+      page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url() + '; contextPages=' + context.pages().length + '; browserConnected=' + browser.isConnected()));
+      page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
+      browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
+      page.on('request', request => {
+        const url = request.url();
+        if (url.startsWith('https://translate.googleapis.com/')) {
+          const parsed = new URL(url);
+          translationRequests.push({ target: parsed.searchParams.get('tl'), source: parsed.searchParams.get('q') || '' });
+        }
+      });
+      await page.route('**/*', async route => {
+        const url = route.request().url();
+        if (url.startsWith('https://translate.googleapis.com/')) {
+          const parsed = new URL(url);
+          const source = parsed.searchParams.get('q') || '';
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
+        }
+        if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-snowtam') {
+          const body = route.request().postDataJSON();
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: body.ad, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), count: 1, data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } }) });
+        }
+        if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
+          const body = route.request().postDataJSON();
+          const rawByProduct = {
+            sigmet: 'SIGMET TEST FIR VALID 281200/281600',
+            gamet: 'GAMET TEST FIR VALID 281200/281800',
+            adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
+            airrep: 'ARP TEST OIIE 281230Z'
+          };
+          const raw = rawByProduct[body.product] || 'TEST OPMET';
+          const message = {
+            type: ({ sigmet: 'SIGMET', gamet: 'GAMET', adwrng: 'AD_WRNG', airrep: 'ARP' })[body.product] || 'OPMET',
+            raw,
+            issue_time: '2026-12-28T12:00:00Z',
+            source: 'Ibonav test fixture',
+            source_name: 'Ibonav test fixture',
+            ...(body.product === 'adwrng' ? { icao: 'OIIE' } : {})
+          };
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: { count: 1, messages: [message] } }) });
+        }
+        if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
+        return route.abort();
+      });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
+      await checkpoint('after goto');
+      console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
+      await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
+      await checkpoint('airport function');
+      await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
+      await checkpoint('bulletin function');
+      await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
+      await checkpoint('snowtam function');
+      await page.locator('#ibonav-snowtam-live-content').waitFor({ state: 'attached' });
+      await checkpoint('snowtam node attached');
+      // renderSnowtamView() starts the live fetch during DOMContentLoaded.
+      // Wait for that real startup request instead of issuing a competing forced request.
+      await page.waitForFunction(() => {
+        const node = document.querySelector('#ibonav-snowtam-live-content');
+        return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
+      }, null, { timeout: 15000 });
+      await checkpoint('snowtam fixture rendered');
+      const snowtamRendered = await page.evaluate(() => ({
+        meta: document.querySelector('#ibonav-snowtam-live-meta')?.innerText || '',
+        content: document.querySelector('#ibonav-snowtam-live-content')?.innerText || ''
+      }));
+      assert.match(snowtamRendered.meta, /OIIE/);
+      assert.ok(snowtamRendered.content.includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
+      assert.ok(snowtamRendered.content.includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
+      await checkpoint('SNOWTAM metadata and content verified in one browser evaluation');
+      await checkpoint('before bulletin loader');
+      await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
+      await checkpoint('bulletin loader invoked');
+      await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
+      await checkpoint('bulletins rendered');
+      const bulletinText = await page.locator('#ibonav-operational-bulletins').innerText();
+      for (const productText of ['SIGMET / AIRMET', 'GAMET', 'AD WRNG', 'AIR-REP / ARP-ARS', 'SIGMET TEST FIR VALID', 'GAMET TEST FIR VALID', 'AD WRNG TEST OIIE', 'ARP TEST OIIE', 'Ibonav test fixture']) {
+        assert.ok(bulletinText.includes(productText), file + ': Ibonav operational bulletin UI includes ' + productText);
+      }
       assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': settings gear exists');
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', file + ': English default');
       const airports = await page.locator('#quick-chips-wrapper').innerText();
@@ -58,9 +138,13 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => document.querySelector('#test-persian-ui')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
       assert.ok(translationRequests.some(item => item.target === 'en' && item.source.includes('وضعیت')), file + ': Persian UI text is translated to English');
       await page.locator('#btn-open-settings').click();
+      await checkpoint('settings opened');
       await page.waitForSelector('#atc-settings-modal.show');
+      await checkpoint('settings modal visible');
       await page.locator('#atc-language-search').fill('Persian');
+      await checkpoint('language search filled');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
+      await checkpoint('Persian selected');
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       await page.waitForFunction(() => document.querySelector('#metar-persian-interpretation')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
       assert.equal(await page.locator('#test-raw-metar').textContent(), rawSample, file + ': raw METAR remains byte-for-byte unchanged');
@@ -73,15 +157,20 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
 
       await page.locator('#atc-language-search').fill('Dutch');
+      await checkpoint('Dutch search filled');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
+      await checkpoint('Dutch selected');
       await page.waitForFunction(() => document.documentElement.lang === 'nl' && document.documentElement.dir === 'ltr');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'ltr');
       assert.equal(await page.evaluate(() => localStorage.getItem('atc_language')), 'nl');
       await page.reload({ waitUntil: 'domcontentloaded' });
+      await checkpoint('after reload');
       await page.waitForFunction(() => document.documentElement.lang === 'nl');
       assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
+      await context.close();
+
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
     else console.log('PASS: no uncaught browser JavaScript errors');
