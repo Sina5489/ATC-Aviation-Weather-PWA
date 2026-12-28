@@ -1854,10 +1854,32 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
         </div>
       </div>
  
-      <div id="ibonav-additional-products" class="mt-3 p-3 rounded-3 border" style="background:#F8FAFC;" dir="rtl">
-        <div class="small text-muted">دریافت پیام‌های تکمیلی OPMET و SNOWTAM از Ibonav...</div>
-      </div>
    </section>
+
+    <!-- ================= PAGE: AVIATION ADVISORIES ================= -->
+    <section id="page-advisories" class="content-tab-page d-none">
+      <div class="mb-3" dir="ltr">
+        <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
+          <i class="bi bi-arrow-left"></i>
+          <span>بازگشت به داشبورد</span>
+        </button>
+      </div>
+      <div class="atc-card p-3 mb-3" style="background:#EAF5FF;border:1px solid #60A5FA;border-radius:16px;" dir="rtl">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-exclamation-triangle-fill" style="font-size:22px;color:#1D4ED8;"></i>
+          <div>
+            <h5 class="mb-0" style="color:#174A78;font-weight:800;">AVIATION ADVISORIES</h5>
+            <small class="text-muted">پیام‌ها و هشدارهای تکمیلی هوانوردی</small>
+          </div>
+        </div>
+        <p class="mb-0 small" style="line-height:1.9;color:#334155;">
+          پیام‌های SIGMET/AIRMET، GAMET، هشدارهای فرودگاهی، گزارش‌های هواپیما، هشدارهای آب‌وهوای فضایی، طوفان حاره‌ای، خاکستر آتشفشانی، VONA و SNOWTAM برای فرودگاه انتخاب‌شده یا FIR مربوطه.
+        </p>
+      </div>
+      <div id="ibonav-additional-products" class="p-3 rounded-3 border" style="background:#F8FAFC;" dir="rtl">
+        <div class="small text-muted">برای دریافت پیام‌ها، ابتدا فرودگاه موردنظر را از داشبورد انتخاب کنید.</div>
+      </div>
+    </section>
 
     <!-- ================= PAGE 6: SNOWTAM & RCR (SnowtamScreen.kt) ================= -->
     <section id="page-snowtam" class="content-tab-page d-none">
@@ -2019,6 +2041,10 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
       <span class="nav-icon-pill"><i class="bi bi-clouds"></i></span>
       <span>CLOUD</span>
     </button>
+    <button class="nav-tab-btn" id="bot-btn-advisories" onclick="switchNavTab('advisories')">
+      <span class="nav-icon-pill"><i class="bi bi-exclamation-triangle"></i></span>
+      <span>ADVIS</span>
+    </button>
     <button class="nav-tab-btn" id="bot-btn-snowtam" onclick="switchNavTab('snowtam')">
       <span class="nav-icon-pill"><i class="bi bi-snow"></i></span>
       <span>SNOW</span>
@@ -2111,7 +2137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   try {
     const tabParam = new URLSearchParams(window.location.search).get('tab');
-    const validTabs = ['home', 'metar', 'taf', 'snowtam', 'board', 'upper-wind', 'cloud', 'guide'];
+    const validTabs = ['home', 'metar', 'taf', 'snowtam', 'board', 'upper-wind', 'cloud', 'advisories', 'guide'];
     if (tabParam && validTabs.includes(tabParam)) {
       switchNavTab(tabParam);
     }
