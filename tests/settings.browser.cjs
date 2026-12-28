@@ -20,6 +20,10 @@ const assert = require('node:assert/strict');
         window.__originalWindowClose = originalClose;
       });
       context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
+      const browserCdp = await browser.newBrowserCDPSession();
+      await browserCdp.send('Target.setDiscoverTargets', { discover: true });
+      browserCdp.on('Target.targetDestroyed', event => console.error('[browser-test] CDP target destroyed:', JSON.stringify(event)));
+      browserCdp.on('Target.targetInfoChanged', event => console.error('[browser-test] CDP target changed:', JSON.stringify(event.targetInfo)));
       const page = await context.newPage();
       page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
       page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
@@ -62,6 +66,7 @@ const assert = require('node:assert/strict');
         return route.abort();
       });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
+      console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
@@ -135,6 +140,7 @@ const assert = require('node:assert/strict');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
       await context.close();
+      await browserCdp.detach();
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
     else console.log('PASS: no uncaught browser JavaScript errors');
