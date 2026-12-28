@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
   const cases = [
     { product: 'metar', view: 'current', format: 'json', icao: 'OIIE' },
     { product: 'taf', view: 'current', format: 'json', icao: 'OIIE' },
-    { product: 'sigmet', view: 'last', format: 'json', hours: 24, fir: 'OIIX' },
+    { product: 'sigmet', view: 'last', format: 'json', hours: 24 },
     { product: 'gamet', view: 'last', format: 'json', hours: 24 },
     { product: 'adwrng', view: 'last', format: 'json', hours: 24 },
     { product: 'airrep', view: 'last', format: 'json', hours: 6 }
