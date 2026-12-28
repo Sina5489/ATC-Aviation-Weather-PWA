@@ -1268,6 +1268,22 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
         </div>
       </div>
 
+
+      <!-- Selected-airport operational OPMET card (Dashboard) -->
+      <section class="atc-card mb-3" id="home-opmet-card" style="background:#DDF7F1;border:1.5px solid #0F9D8A;border-radius:14px;" aria-labelledby="home-opmet-title">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2" dir="rtl">
+          <div>
+            <div id="home-opmet-title" class="fw-bold" style="font-size:14px;color:#075E54;">OPMET operational messages</div>
+            <div style="font-size:10px;color:#246B63;">فرودگاه: <strong id="home-opmet-airport">OIIE</strong> • SIGMET / GAMET / AD WRNG / AIR-REP</div>
+          </div>
+          <button type="button" class="btn btn-sm" style="background:#0F9D8A;color:#fff;" onclick="loadIbonavOperationalBulletins(true)" aria-label="تازه‌سازی پیام‌های عملیاتی"><i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+        <div id="ibonav-operational-bulletins" class="d-flex flex-column gap-2" aria-live="polite">
+          <div class="small text-muted text-center py-2">در حال آماده‌سازی پیام‌های فرودگاه انتخاب‌شده…</div>
+        </div>
+        <div class="mt-2 text-end" style="font-size:10px;color:#246B63;">Data provided by ibonav.aero • زمان‌ها بر اساس UTC</div>
+      </section>
+
       <!-- Full-width Shortcut Card: CLOUD COVERAGE -->
       <div class="apk-full-shortcut-card" style="background: #E0F2FE; border: 1.5px solid #0284C7;" onclick="switchNavTab('cloud')">
         <div class="d-flex align-items-center gap-3">
@@ -1561,19 +1577,6 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
         <!-- Rendered dynamically matching AtcBoardRowCard -->
       </div>
 
-      <section class="atc-card mt-3" style="background:#EAF6FF;border:1.5px solid #38A3D5;border-radius:14px;" aria-labelledby="opmet-bulletins-title">
-        <div class="d-flex justify-content-between align-items-center gap-2 mb-2" dir="rtl">
-          <div>
-            <div id="opmet-bulletins-title" class="fw-bold" style="font-size:14px;color:#075985;">پیام‌های عملیاتی OPMET</div>
-            <div style="font-size:10px;color:#475569;">SIGMET / GAMET / AD WRNG / AIR-REP • Ibonav</div>
-          </div>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadIbonavOperationalBulletins(true)" aria-label="تازه‌سازی پیام‌های عملیاتی"><i class="bi bi-arrow-clockwise"></i></button>
-        </div>
-        <div id="ibonav-operational-bulletins" class="d-flex flex-column gap-2" aria-live="polite">
-          <div class="small text-muted text-center py-2">برای دریافت پیام‌ها، تابلو را تازه‌سازی کنید.</div>
-        </div>
-        <div class="mt-2 text-end" style="font-size:10px;color:#64748B;">Data provided by ibonav.aero • زمان‌ها بر اساس UTC</div>
-      </section>
     </section>
 
     <!-- ================= PAGE 5: WIND ALOFT (WindAloftScreen.kt) ================= -->
@@ -2162,6 +2165,7 @@ let lastDataRefreshMs = 0;
 let lastBoardFetchMs = 0;
 let lastIbonavBulletinFetchMs = 0;
 let ibonavBulletinFetchInProgress = false;
+let lastIbonavBulletinAirport = '';
 let lastIbonavSnowtamFetchMs = 0;
 let ibonavSnowtamFetchInProgress = false;
 
@@ -2172,6 +2176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderQuickChips(chipFilter);
   updateActiveAirportBanner();
   loadAllDataForAirport(currentAirport.icao);
+  loadIbonavOperationalBulletins(true);
   renderSnowtamView();
   renderAtcBoard(true);
   renderWindAloftView();
@@ -2420,6 +2425,7 @@ function selectAirport(apt) {
   renderQuickChips(chipFilter);
   updateActiveAirportBanner();
   loadAllDataForAirport(apt.icao);
+  loadIbonavOperationalBulletins(true);
 }
 
 function updateActiveAirportBanner() {
@@ -4317,6 +4323,7 @@ function selectWindRegion(icao, name, lat, lon) {
   currentAirport = AIRPORTS.find(a => a.icao === icao) || currentAirport;
   updateActiveAirportBanner();
   loadAllDataForAirport(icao);
+  loadIbonavOperationalBulletins(true);
   const badge = document.getElementById('wind-region-badge');
   if (badge) badge.textContent = `${icao} • ${name}`;
 }
@@ -4331,65 +4338,60 @@ function getIbonavBulletinTimestamp(message) {
 async function loadIbonavOperationalBulletins(forceRefresh = false) {
   const container = document.getElementById('ibonav-operational-bulletins');
   if (!container || ibonavBulletinFetchInProgress) return;
-  if (!forceRefresh && Date.now() - lastIbonavBulletinFetchMs < 120000) return;
   const icao = String(currentAirport && currentAirport.icao || '').toUpperCase();
   const fir = String(currentAirport && currentAirport.fir || '').toUpperCase();
   if (!/^[A-Z0-9]{4}$/.test(icao)) return;
+  if (!forceRefresh && lastIbonavBulletinAirport === icao && Date.now() - lastIbonavBulletinFetchMs < 120000) return;
+  const airportLabel = document.getElementById('home-opmet-airport');
+  if (airportLabel) airportLabel.textContent = icao + (fir ? ' • FIR ' + fir : '');
   ibonavBulletinFetchInProgress = true;
-  container.textContent = 'در حال دریافت پیام‌های عملیاتی از Ibonav…';
+  container.textContent = 'در حال دریافت پیام‌های عملیاتی مربوط به ' + icao + ' از Ibonav…';
   const specs = [
-    { key: 'sigmet', label: 'SIGMET / AIRMET • مناطق تحت پوشش Ibonav', run: () => fetchIbonavOpmet('sigmet', null, { view: 'last', hours: 24 }) },
-    { key: 'gamet', label: 'GAMET • مناطق تحت پوشش Ibonav', run: () => fetchIbonavOpmet('gamet', null, { view: 'last', hours: 24 }) },
+    { key: 'sigmet', label: 'SIGMET / AIRMET', run: () => fetchIbonavOpmet('sigmet', null, { view: 'last', hours: 24 }) },
+    { key: 'gamet', label: 'GAMET', run: () => fetchIbonavOpmet('gamet', null, { view: 'last', hours: 24 }) },
     { key: 'adwrng', label: 'AD WRNG', run: () => fetchIbonavOpmet('adwrng', null, { view: 'last', hours: 24 }) },
     { key: 'airrep', label: 'AIR-REP / ARP-ARS', run: () => fetchIbonavOpmet('airrep', null, { view: 'last', hours: 6 }) }
   ];
   try {
     const results = await Promise.allSettled(specs.map(spec => spec.run()));
+    if (String(currentAirport && currentAirport.icao || '').toUpperCase() !== icao) return;
     container.replaceChildren();
-    let total = 0;
+    let total = 0, failures = 0;
     results.forEach((result, index) => {
       const spec = specs[index];
       const card = document.createElement('article');
-      card.style.cssText = 'background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:10px;';
+      card.style.cssText = 'background:#F4FFFC;border:1px solid #8DD8CA;border-radius:10px;padding:10px;';
       const heading = document.createElement('div');
-      heading.style.cssText = 'font-weight:700;font-size:12px;color:#075985;margin-bottom:5px;';
+      heading.style.cssText = 'font-weight:700;font-size:12px;color:#087568;margin-bottom:5px;';
       heading.textContent = spec.label;
       card.appendChild(heading);
       if (result.status === 'rejected') {
+        failures++;
         const msg = document.createElement('div');
         msg.style.cssText = 'font-size:11px;color:#B45309;';
-        msg.textContent = 'دریافت این محصول در حال حاضر ناموفق بود؛ سایر منابع اپلیکیشن فعال هستند.';
-        card.appendChild(msg);
-      } else if (!result.value) {
-        const msg = document.createElement('div');
-        msg.style.cssText = 'font-size:11px;color:#64748B;';
-        msg.textContent = 'کد FIR برای این فرودگاه موجود نیست؛ این محصول درخواست نشد.';
+        msg.textContent = 'دریافت این محصول ناموفق بود؛ سایر محصولات جداگانه بررسی شده‌اند.';
         card.appendChild(msg);
       } else {
-        let messages = result.value.messages || [];
-        // AD WRNG currently comes from TSMS and its coverage is not global.
-        // Query the supported feed without an unsupported airport filter, then
-        // show only warnings for the selected aerodrome.
-        if (spec.key === 'adwrng') {
-          const providerCount = messages.length;
-          messages = messages.filter(message =>
-            message && String(message.icao || '').toUpperCase() === icao
-          );
-          if (!messages.length && providerCount) {
-            const msg = document.createElement('div');
-            msg.style.cssText = 'font-size:11px;color:#64748B;';
-            msg.textContent = 'در پوشش فعلی منبع Ibonav برای این فرودگاه پیام AD WRNG موجود نیست.';
-            card.appendChild(msg);
-          }
-        }
+        const messages = (result.value && result.value.messages || []).filter(message => {
+          const obj = message && typeof message === 'object' ? message : {};
+          const raw = extractIbonavRaw(message) || (typeof message === 'string' ? message : '');
+          const rawText = String(raw || '').toUpperCase();
+          const fields = [obj.icao,obj.icaoId,obj.station,obj.station_id,obj.airport,obj.aerodrome,obj.ad,obj.fir,obj.fir_code,obj.firCode,obj.location,obj.area,obj.region]
+            .filter(Boolean).map(value => String(value).toUpperCase());
+          const hasIcao = fields.some(value => value.split(/[^A-Z0-9]+/).includes(icao)) ||
+            new RegExp('(^|[^A-Z0-9])' + icao + '([^A-Z0-9]|$)').test(rawText);
+          const hasFir = !!fir && (fields.some(value => value.split(/[^A-Z0-9]+/).includes(fir)) ||
+            new RegExp('(^|[^A-Z0-9])' + fir + '([^A-Z0-9]|$)').test(rawText));
+          return (spec.key === 'sigmet' || spec.key === 'gamet') ? (hasFir || (!fir && hasIcao)) : hasIcao;
+        });
         total += messages.length;
         if (!messages.length) {
           const msg = document.createElement('div');
           msg.style.cssText = 'font-size:11px;color:#64748B;';
-          msg.textContent = 'در بازه درخواست‌شده پیام فعالی دریافت نشد.';
+          msg.textContent = 'پیام فعالی برای ' + icao + (fir ? ' / FIR ' + fir : '') + ' در بازه درخواست‌شده یافت نشد.';
           card.appendChild(msg);
         }
-        messages.slice(0, 8).forEach(message => {
+        messages.slice(0,8).forEach(message => {
           const raw = extractIbonavRaw(message) || (typeof message === 'object' ? JSON.stringify(message) : String(message || ''));
           const body = document.createElement('pre');
           body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#1E293B;margin:0;';
@@ -4405,26 +4407,26 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
       }
       container.appendChild(card);
     });
-    if (!total) {
+    if (!total && !failures) {
       const note = document.createElement('div');
-      note.style.cssText = 'font-size:10px;color:#64748B;text-align:center;';
-      note.textContent = 'تعداد پیام‌های دریافتی در این نوبت: ۰';
+      note.style.cssText = 'font-size:11px;color:#64748B;text-align:center;';
+      note.textContent = 'در حال حاضر پیام عملیاتی منطبق با فرودگاه انتخاب‌شده دریافت نشد.';
       container.appendChild(note);
     }
     lastIbonavBulletinFetchMs = Date.now();
+    lastIbonavBulletinAirport = icao;
   } catch (error) {
     container.textContent = 'دریافت پیام‌های عملیاتی با خطا مواجه شد؛ METAR/TAF و سایر منابع بدون تغییر فعال می‌مانند.';
     console.warn('[Ibonav] Operational bulletin fetch failed:', error);
   } finally {
     ibonavBulletinFetchInProgress = false;
+    if (String(currentAirport && currentAirport.icao || '').toUpperCase() !== icao) loadIbonavOperationalBulletins(true);
   }
 }
 
 async function renderAtcBoard(forceRefresh = false) {
   const container = document.getElementById('atc-board-grid');
   if (!container) return;
-  loadIbonavOperationalBulletins(forceRefresh);
-
   const hubs = AIRPORTS.slice(0, 10);
   const drawCards = () => {
     container.innerHTML = '';
@@ -4521,6 +4523,7 @@ function copyRawMessage(elementId) {
 
 function refreshCurrentPageData() {
   loadAllDataForAirport(currentAirport.icao);
+  if (activeNavTab === 'home') loadIbonavOperationalBulletins(true);
   initOnlineAds();
   if (activeNavTab === 'board') {
     renderAtcBoard(true);
