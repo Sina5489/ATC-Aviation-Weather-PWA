@@ -40,6 +40,7 @@ jobs:
           fi
           node tests/ibonav-snowtam-isolated.browser.cjs
           node tests/app-startup-lifecycle.browser.cjs
+          node tests/settings-lifecycle-replica.browser.cjs
           node tests/settings.browser.cjs
       - name: Check settings and service worker syntax
         run: |
