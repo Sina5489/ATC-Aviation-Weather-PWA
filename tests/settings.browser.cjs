@@ -8,14 +8,14 @@ const assert = require('node:assert/strict');
     const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL' });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('https://translate.googleapis.com/**', async route => {
-      const url = new URL(route.request().url());
-      const source = url.searchParams.get('q') || '';
-      await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
-    });
     await page.route('**/*', async route => {
       const url = route.request().url();
-      if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/') || url.startsWith('https://translate.googleapis.com/')) return route.continue();
+      if (url.startsWith('https://translate.googleapis.com/')) {
+        const parsed = new URL(url);
+        const source = parsed.searchParams.get('q') || '';
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
+      }
+      if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
       return route.abort();
     });
     for (const file of ['atc-weather-app.html', 'index.html']) {
@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
       await page.waitForTimeout(1200);
       assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': settings gear exists');
+      assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', file + ': English is the default language');
       const airports = await page.locator('#quick-chips-wrapper').innerText();
       assert.match(airports, /EHAM/, file + ': Amsterdam airport is suggested');
       assert.match(airports, /EHRD/, file + ': Rotterdam airport is suggested');
@@ -36,6 +37,7 @@ const assert = require('node:assert/strict');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
+      await page.waitForFunction(() => document.getElementById('atc-settings-title').textContent.includes('translated:Settings'));
       await page.locator('#atc-language-search').fill('Dutch');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'nl' && document.documentElement.dir === 'ltr');
