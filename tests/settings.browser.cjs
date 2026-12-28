@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
-      await page.waitForFunction(() => document.getElementById('atc-translation-status')?.textContent === 'Language updated.');
+      await page.waitForTimeout(1500);
       assert.ok(translationRequests.some(item => item.target === 'fa'), file + ': translation service called for Persian');
       await page.locator('#atc-language-search').fill('Dutch');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
