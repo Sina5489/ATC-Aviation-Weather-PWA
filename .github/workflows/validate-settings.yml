@@ -8,6 +8,7 @@ on:
 jobs:
   browser-validation:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,6 +30,7 @@ jobs:
           cat /tmp/atc-weather-http.log
           exit 1
       - name: Test settings in both app entry points
+        timeout-minutes: 2
         run: node tests/settings.browser.cjs
       - name: Check settings and service worker syntax
         run: |
