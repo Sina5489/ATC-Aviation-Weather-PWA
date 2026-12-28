@@ -85,12 +85,14 @@ const assert = require('node:assert/strict');
         return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
       }, null, { timeout: 15000 });
       await checkpoint('snowtam fixture rendered');
-      assert.match(await page.locator('#ibonav-snowtam-live-meta').innerText(), /OIIE/);
-      await checkpoint('SNOWTAM meta assertion passed');
-      assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
-      await checkpoint('SNOWTAM content assertion passed');
-      assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
-      await checkpoint('SNOWTAM timestamp assertion passed');
+      const snowtamRendered = await page.evaluate(() => ({
+        meta: document.querySelector('#ibonav-snowtam-live-meta')?.innerText || '',
+        content: document.querySelector('#ibonav-snowtam-live-content')?.innerText || ''
+      }));
+      assert.match(snowtamRendered.meta, /OIIE/);
+      assert.ok(snowtamRendered.content.includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
+      assert.ok(snowtamRendered.content.includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
+      await checkpoint('SNOWTAM metadata and content verified in one browser evaluation');
       await checkpoint('before bulletin loader');
       await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
       await checkpoint('bulletin loader invoked');
