@@ -1055,49 +1055,6 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
   margin-bottom: 8px;
 }
 
-/* ADVISORIES — aligned with the ATC Weather ocean-blue visual system */
-#page-advisories { color: var(--text-main, #17324D); }
-#page-advisories .advisories-hero {
-  background: linear-gradient(135deg, var(--ocean-blue-subtle, #E0F2FE), #F4FAFF) !important;
-  border: 1.5px solid rgba(2,106,167,.28) !important;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px rgba(1,78,125,.07);
-}
-#page-advisories .advisories-hero-icon { color: var(--ocean-blue, #026AA7) !important; }
-#page-advisories .advisories-hero-title { color: var(--ocean-blue-dark, #014E7D) !important; }
-#page-advisories #ibonav-additional-products {
-  background: #F2F8FC !important;
-  border: 1px solid #C9DFEF !important;
-  border-radius: 16px;
-}
-#page-advisories .advisories-section-title { color: var(--ocean-blue-dark, #014E7D) !important; }
-#page-advisories .advisory-product-card {
-  background: var(--card-bg, #FFFFFF);
-  border: 1.5px solid #C8DDEB !important;
-  border-left: 4px solid var(--ocean-blue, #026AA7) !important;
-  border-radius: 13px !important;
-  box-shadow: 0 2px 8px rgba(1,78,125,.055);
-}
-#page-advisories .advisory-product-card:nth-of-type(4n+2) { border-left-color: #159A85 !important; }
-#page-advisories .advisory-product-card:nth-of-type(4n+3) { border-left-color: #7861C9 !important; }
-#page-advisories .advisory-product-card:nth-of-type(4n+4) { border-left-color: #D98A24 !important; }
-#page-advisories .advisory-product-name { color: var(--ocean-blue-dark, #014E7D); }
-#page-advisories .advisory-count {
-  background: var(--ocean-blue-subtle, #E0F2FE);
-  color: var(--ocean-blue-dark, #014E7D);
-  border: 1px solid rgba(2,106,167,.18);
-  font-weight: 700;
-}
-#page-advisories .advisory-count.is-error { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
-#page-advisories .advisory-count.has-data { background: #DDF5EC; color: #12675D; border-color: #A7E4CF; }
-#page-advisories .advisory-raw {
-  background: #EFF6FB !important;
-  border: 1px solid #D5E5F0;
-  color: #17324D !important;
-  border-radius: 9px;
-}
-#page-advisories .advisory-muted { color: var(--text-muted, #64748B); }
-#page-advisories .advisory-source { color: #52738A; }
 </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#026AA7">
@@ -1900,31 +1857,6 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
       </div>
     </section>
 
-    <!-- ================= PAGE: AVIATION ADVISORIES ================= -->
-    <section id="page-advisories" class="content-tab-page d-none">
-      <div class="mb-3" dir="ltr">
-        <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
-          <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
-        </button>
-      </div>
-      <div class="atc-card advisories-hero p-3 mb-3" dir="rtl">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <i class="bi bi-exclamation-triangle-fill advisories-hero-icon" style="font-size:22px;"></i>
-          <div>
-            <h5 class="mb-0 advisories-hero-title" style="font-weight:800;">AVIATION ADVISORIES</h5>
-            <small class="text-muted">پیام‌ها و هشدارهای تکمیلی هوانوردی</small>
-          </div>
-        </div>
-        <p class="mb-0 small" style="line-height:1.9;color:#334155;">
-          پیام‌های SIGMET/AIRMET، GAMET، هشدارهای فرودگاهی، گزارش‌های هواپیما، هشدارهای آب‌وهوای فضایی، طوفان حاره‌ای، خاکستر آتشفشانی، VONA و SNOWTAM برای فرودگاه انتخاب‌شده یا FIR مربوطه.
-        </p>
-      </div>
-      <div id="ibonav-additional-products" class="p-3 rounded-3 border" dir="rtl">
-        <div class="small text-muted">برای دریافت پیام‌ها، ابتدا فرودگاه موردنظر را از داشبورد انتخاب کنید.</div>
-      </div>
-    </section>
-
     <!-- ================= PAGE 6: SNOWTAM & RCR (SnowtamScreen.kt) ================= -->
     <section id="page-snowtam" class="content-tab-page d-none">
       <div class="mb-3" dir="ltr">
@@ -2085,11 +2017,7 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
       <span class="nav-icon-pill"><i class="bi bi-clouds"></i></span>
       <span>CLOUD</span>
     </button>
-    <button class="nav-tab-btn" id="bot-btn-advisories" onclick="switchNavTab('advisories')">
-      <span class="nav-icon-pill"><i class="bi bi-exclamation-triangle"></i></span>
-      <span>ADVIS</span>
-    </button>
-    <button class="nav-tab-btn" id="bot-btn-snowtam" onclick="switchNavTab('snowtam')">
+<button class="nav-tab-btn" id="bot-btn-snowtam" onclick="switchNavTab('snowtam')">
       <span class="nav-icon-pill"><i class="bi bi-snow"></i></span>
       <span>SNOW</span>
     </button>
@@ -2221,7 +2149,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   try {
     const tabParam = new URLSearchParams(window.location.search).get('tab');
-    const validTabs = ['home', 'metar', 'taf', 'snowtam', 'board', 'upper-wind', 'cloud', 'advisories', 'guide'];
+    const validTabs = ['home', 'metar', 'taf', 'snowtam', 'board', 'upper-wind', 'cloud', 'guide'];
     if (tabParam && validTabs.includes(tabParam)) {
       switchNavTab(tabParam);
     }
@@ -2288,9 +2216,7 @@ function switchNavTab(tabName) {
     renderCloudCoverageView();
   } else if (tabName === 'airport-weather') {
     renderAirportWeatherScreen();
-  } else if (tabName === 'advisories') {
-    loadIbonavAdditionalProducts(currentAirport.icao, currentAirport.fir || 'OIIX').catch(error => console.warn('[Advisories] refresh failed:', error));
-  } else if (tabName === 'snowtam') {
+} else if (tabName === 'snowtam') {
     renderSnowtamView();
   }
 
@@ -2783,8 +2709,7 @@ async function loadAllDataForAirport(icao) {
     }
   })();
 
-  const advisoryTask = loadIbonavAdditionalProducts(icao, currentAirport.fir || resolved.fir || 'OIIX');
-  await Promise.allSettled([metarTask, tafTask, surfaceTask, upperWindTask, advisoryTask]);
+  await Promise.allSettled([metarTask, tafTask, surfaceTask, upperWindTask]);
 
   setLoadingState(false);
   renderAllViews();
@@ -2900,151 +2825,6 @@ async function fetchIbonavOpmet(product, icao, extra = {}) {
     throw new Error((envelope && envelope.error) ? JSON.stringify(envelope.error) : 'Ibonav returned an unsuccessful response');
   }
   return { envelope, messages: extractIbonavMessages(envelope) };
-}
-
-const IBONAV_ADVISORY_PRODUCTS = [
-  { key: 'sigmet', label: 'SIGMET / AIRMET', fa: 'هشدارهای مخاطرات جوی', fir: true },
-  { key: 'gamet', label: 'GAMET', fa: 'پیش‌بینی منطقه‌ای پرواز در سطوح پایین', fir: true },
-  { key: 'adwrng', label: 'AD WRNG', fa: 'هشدار فرودگاهی', icao: true },
-  { key: 'airrep', label: 'AIREP / ARP / ARS', fa: 'گزارش‌های هواشناسی هواپیما', fir: true },
-  { key: 'swx', label: 'SWX', fa: 'هشدار آب‌وهوای فضایی' },
-  { key: 'tc', label: 'TC ADVISORY', fa: 'هشدار طوفان حاره‌ای' },
-  { key: 'va', label: 'VA ADVISORY', fa: 'هشدار خاکستر آتشفشانی' },
-  { key: 'vona', label: 'VONA', fa: 'اطلاعیه فعالیت آتشفشان برای هوانوردی' }
-];
-let ibonavAdvisoryCache = { key: '', fetchedAt: 0, products: [], snowtams: [], errors: [] };
-
-function getAdvisoryRaw(item) {
-  if (typeof item === 'string') return item.trim();
-  if (!item || typeof item !== 'object') return '';
-  const raw = extractIbonavRaw(item);
-  if (raw) return raw;
-  try { return JSON.stringify(item, null, 2); } catch (_) { return String(item); }
-}
-
-async function loadIbonavAdditionalProducts(icao, fir, force = false) {
-  const cacheKey = String(icao).toUpperCase() + '|' + String(fir || '').toUpperCase();
-  const cachedAt = Number(ibonavAdvisoryCache.fetchedAt || 0);
-  if (!force && ibonavAdvisoryCache.key === cacheKey && Date.now() - cachedAt < 5 * 60 * 1000) {
-    renderIbonavAdditionalProducts();
-    return;
-  }
-  const tasks = IBONAV_ADVISORY_PRODUCTS.map(async product => {
-    try {
-      const extra = product.fir && fir ? { fir: String(fir).toUpperCase() } : {};
-      const result = await fetchIbonavOpmet(product.key, product.icao ? icao : '', extra);
-      return { ...product, messages: result.messages, fetchedAt: result.envelope.fetchedAt, attribution: result.envelope.attribution };
-    } catch (error) {
-      return { ...product, messages: [], error: error && error.message ? error.message : String(error) };
-    }
-  });
-  const snowtamTask = (async () => {
-    try {
-      const result = await fetchIbonavOpmet('snowtam', icao);
-      return result.messages;
-    } catch (error) {
-      ibonavAdvisoryCache.errors.push('SNOWTAM: ' + (error && error.message ? error.message : String(error)));
-      return [];
-    }
-  })();
-  const [products, snowtams] = await Promise.all([Promise.all(tasks), snowtamTask]);
-  ibonavAdvisoryCache = {
-    key: cacheKey,
-    fetchedAt: Date.now(),
-    products,
-    snowtams,
-    errors: products.filter(p => p.error).map(p => p.label + ': ' + p.error)
-  };
-  renderIbonavAdditionalProducts();
-}
-
-function renderIbonavAdditionalProducts() {
-  const host = document.getElementById('ibonav-additional-products');
-  if (!host) return;
-  host.textContent = '';
-  const heading = document.createElement('div');
-  heading.className = 'd-flex justify-content-between align-items-center gap-2 flex-wrap mb-2';
-  const title = document.createElement('strong');
-  title.className = 'advisories-section-title';
-  title.textContent = 'IBONAV • OPMET ADVISORIES & SNOWTAM';
-  title.style.color = 'var(--ocean-blue)';
-  const meta = document.createElement('small');
-  meta.textContent = ibonavAdvisoryCache.fetchedAt
-    ? 'Updated ' + new Date(ibonavAdvisoryCache.fetchedAt).toISOString().substring(11, 19) + ' UTC'
-    : 'در انتظار دریافت داده';
-  heading.append(title, meta);
-  host.appendChild(heading);
-
-  const products = ibonavAdvisoryCache.products || [];
-  products.forEach(product => {
-    const card = document.createElement('article');
-    card.className = 'advisory-product-card border rounded-3 p-3 mb-2';
-    const label = document.createElement('div');
-    label.className = 'd-flex justify-content-between align-items-center gap-2 mb-2';
-    const name = document.createElement('strong');
-    name.className = 'advisory-product-name';
-    name.textContent = product.label + ' • ' + product.fa;
-    const count = document.createElement('span');
-    count.className = 'badge advisory-count' + (product.error ? ' is-error' : product.messages.length ? ' has-data' : '');
-    count.textContent = product.error ? 'Unavailable' : String(product.messages.length) + ' messages';
-    label.append(name, count);
-    card.appendChild(label);
-    if (product.error) {
-      const err = document.createElement('small');
-      err.className = 'text-muted';
-      err.textContent = 'این محصول در این نوبت دریافت نشد؛ مسیرهای دیگر برنامه بدون تغییر فعال‌اند.';
-      card.appendChild(err);
-    } else if (!product.messages.length) {
-      const empty = document.createElement('small');
-      empty.className = 'text-muted';
-      empty.textContent = 'در پاسخ فعلی پیام فعالی برای این محصول گزارش نشده است.';
-      card.appendChild(empty);
-    } else {
-      product.messages.slice(0, 20).forEach(message => {
-        const raw = document.createElement('pre');
-        raw.className = 'small mb-2 p-2 advisory-raw';
-        raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;';
-        raw.textContent = getAdvisoryRaw(message);
-        card.appendChild(raw);
-        const source = message && typeof message === 'object' ? (message.source_name || message.source || '') : '';
-        if (source) {
-          const src = document.createElement('small');
-          src.className = 'text-muted d-block';
-          src.textContent = 'Original source: ' + source + ' • Data provided by ibonav.aero';
-          card.appendChild(src);
-        }
-      });
-    }
-    host.appendChild(card);
-  });
-
-  const snowCard = document.createElement('article');
-  snowCard.className = 'advisory-product-card border rounded-3 p-3 mb-2';
-  const snowTitle = document.createElement('strong');
-  snowTitle.className = 'advisory-product-name';
-  snowTitle.textContent = 'SNOWTAM • پیام وضعیت سطح باند';
-  snowCard.appendChild(snowTitle);
-  const snow = ibonavAdvisoryCache.snowtams || [];
-  if (!snow.length) {
-    const note = document.createElement('div');
-    note.className = 'small text-muted mt-2';
-    note.textContent = 'پیام SNOWTAM فعالی در پاسخ دریافت نشد یا دسترسی این محصول برای توکن فعال نیست.';
-    snowCard.appendChild(note);
-  } else {
-    snow.slice(0, 20).forEach(item => {
-      const raw = document.createElement('pre');
-      raw.className = 'small mt-2 mb-2 p-2 advisory-raw';
-      raw.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#F8FAFC;color:#0F172A;direction:ltr;text-align:left;';
-      raw.textContent = getAdvisoryRaw(item);
-      snowCard.appendChild(raw);
-    });
-  }
-  host.appendChild(snowCard);
-
-  const attribution = document.createElement('small');
-  attribution.className = 'advisory-source d-block mt-2 small';
-  attribution.textContent = 'Data provided by ibonav.aero. Original data-source attribution is retained when supplied.';
-  host.appendChild(attribution);
 }
 
 function opmetIssueTimestamp(raw) {
