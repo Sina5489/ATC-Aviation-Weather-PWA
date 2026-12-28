@@ -60,7 +60,15 @@ const assert = require('node:assert/strict');
             airrep: 'ARP TEST OIIE 281230Z'
           };
           const raw = rawByProduct[body.product] || 'TEST OPMET';
-          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: [{ raw, issue_time: '2026-12-28T12:00:00Z', source_name: 'Ibonav test fixture' }] }) });
+          const message = {
+            type: ({ sigmet: 'SIGMET', gamet: 'GAMET', adwrng: 'AD_WRNG', airrep: 'ARP' })[body.product] || 'OPMET',
+            raw,
+            issue_time: '2026-12-28T12:00:00Z',
+            source: 'Ibonav test fixture',
+            source_name: 'Ibonav test fixture',
+            ...(body.product === 'adwrng' ? { icao: 'OIIE' } : {})
+          };
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: { count: 1, messages: [message] } }) });
         }
         if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
         return route.abort();
