@@ -23,6 +23,17 @@ const assert = require('node:assert/strict');
         const source = parsed.searchParams.get('q') || '';
         return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
       }
+      if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
+        const body = route.request().postDataJSON();
+        const rawByProduct = {
+          sigmet: 'SIGMET TEST FIR VALID 281200/281600',
+          gamet: 'GAMET TEST FIR VALID 281200/281800',
+          adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
+          airrep: 'ARP TEST OIIE 281230Z'
+        };
+        const raw = rawByProduct[body.product] || 'TEST OPMET';
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: [{ raw, issue_time: '2026-12-28T12:00:00Z', source_name: 'Ibonav test fixture' }] }) });
+      }
       if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
       return route.abort();
     });
@@ -30,6 +41,13 @@ const assert = require('node:assert/strict');
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#btn-open-settings');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
+      await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
+      await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
+      await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
+      const bulletinText = await page.locator('#ibonav-operational-bulletins').innerText();
+      for (const productText of ['SIGMET / AIRMET', 'GAMET', 'AD WRNG', 'AIR-REP / ARP-ARS', 'SIGMET TEST FIR VALID', 'GAMET TEST FIR VALID', 'AD WRNG TEST OIIE', 'ARP TEST OIIE', 'Ibonav test fixture']) {
+        assert.ok(bulletinText.includes(productText), file + ': Ibonav operational bulletin UI includes ' + productText);
+      }
       assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': settings gear exists');
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', file + ': English default');
       const airports = await page.locator('#quick-chips-wrapper').innerText();
