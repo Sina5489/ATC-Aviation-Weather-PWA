@@ -2418,6 +2418,141 @@ function loadStoredPreferences() {
 }
 
 // 4. Data Fetching (No-Cache Live Proxy + CORS-Safe VATSIM METAR + Open-Meteo Live Surface)
+// --------------------------------------------------------------------------
+// Dual-source OPMET: preserve the existing providers and supplement with Ibonav.
+// The Ibonav personal token stays in the Supabase Edge Function secret only.
+// --------------------------------------------------------------------------
+const IBONAV_OPMET_FUNCTION_URL = 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet';
+const IBONAV_OPMET_API_KEY = 'sb_publishable_7_ZuH2UCtBrvBi7IV36Lvg_0xtFe37D';
+
+function extractIbonavMessages(envelope) {
+  const payload = envelope && envelope.data !== undefined ? envelope.data : envelope;
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.messages)) return payload.messages;
+  if (payload && Array.isArray(payload.items)) return payload.items;
+  if (payload && Array.isArray(payload.results)) return payload.results;
+  if (payload && payload.data && Array.isArray(payload.data.messages)) return payload.data.messages;
+  return [];
+}
+
+function extractIbonavRaw(message) {
+  if (typeof message === 'string') return message.trim();
+  if (!message || typeof message !== 'object') return '';
+  const candidates = [
+    message.raw, message.raw_message, message.rawMessage, message.rawOb,
+    message.rawTAF, message.rawTaf, message.message, message.text,
+    message.report, typeof message.taf === 'string' ? message.taf : ''
+  ];
+  for (const value of candidates) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  if (message.taf && typeof message.taf === 'object') {
+    return extractIbonavRaw(message.taf);
+  }
+  return '';
+}
+
+async function fetchIbonavOpmet(product, icao) {
+  const body = { product, view: 'current', format: 'json' };
+  if (icao) body.icao = String(icao).toUpperCase();
+  const response = await fetch(IBONAV_OPMET_FUNCTION_URL, {
+    method: 'POST',
+    cache: 'no-store',
+    credentials: 'omit',
+    headers: {
+      apikey: IBONAV_OPMET_API_KEY,
+      Authorization: 'Bearer ' + IBONAV_OPMET_API_KEY,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) throw new Error('Ibonav Edge Function HTTP ' + response.status);
+  const envelope = await response.json();
+  if (!envelope || envelope.ok !== true) {
+    throw new Error((envelope && envelope.error) ? JSON.stringify(envelope.error) : 'Ibonav returned an unsuccessful response');
+  }
+  return { envelope, messages: extractIbonavMessages(envelope) };
+}
+
+function opmetIssueTimestamp(raw) {
+  const match = String(raw || '').match(/\\b(\\d{2})(\\d{2})(\\d{2})Z\\b/);
+  if (!match) return 0;
+  const now = new Date();
+  const day = Number(match[1]), hour = Number(match[2]), minute = Number(match[3]);
+  let best = 0, bestDistance = Infinity;
+  for (const offset of [-1, 0, 1]) {
+    const candidate = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), day + offset, hour, minute);
+    const distance = Math.abs(candidate - now.getTime());
+    if (distance < bestDistance) { bestDistance = distance; best = candidate; }
+  }
+  return best;
+}
+
+function shouldPreferIbonav(candidateRaw, currentRaw) {
+  if (!candidateRaw) return false;
+  if (!currentRaw) return true;
+  const candidateTime = opmetIssueTimestamp(candidateRaw);
+  const currentTime = opmetIssueTimestamp(currentRaw);
+  if (candidateTime && currentTime) return candidateTime >= currentTime;
+  return !currentTime && !!candidateTime;
+}
+
+async function supplementMetarFromIbonav(icao) {
+  try {
+    const result = await fetchIbonavOpmet('metar', icao);
+    const message = result.messages.find(item => {
+      const code = typeof item === 'object' && item ? String(item.icao || item.icaoId || item.station || '').toUpperCase() : '';
+      return !code || code === String(icao).toUpperCase();
+    });
+    const raw = extractIbonavRaw(message);
+    if (!raw) return;
+    if (shouldPreferIbonav(raw, currentMetar && currentMetar.rawMetar)) {
+      const parsed = parseMetar(raw, icao);
+      const upstream = message && typeof message === 'object'
+        ? (message.source_name || message.source || 'OPMET provider') : 'OPMET provider';
+      parsed.source = 'Ibonav • ' + upstream;
+      parsed.retrievalTime = new Date().toISOString().substring(11, 19) + ' UTC';
+      parsed.isSyntheticFallback = false;
+      parsed.isCachedCopy = false;
+      currentMetar = parsed;
+      localStorage.setItem('metar_' + icao, JSON.stringify(currentMetar));
+      console.info('[Ibonav] Newer METAR selected for', icao);
+    } else {
+      console.info('[Ibonav] Existing METAR retained for', icao);
+    }
+  } catch (error) {
+    console.warn('[Ibonav] METAR supplement unavailable; existing source remains active:', error);
+  }
+}
+
+async function supplementTafFromIbonav(icao) {
+  try {
+    const result = await fetchIbonavOpmet('taf', icao);
+    const message = result.messages.find(item => {
+      const code = typeof item === 'object' && item ? String(item.icao || item.icaoId || item.station || '').toUpperCase() : '';
+      return !code || code === String(icao).toUpperCase();
+    });
+    const raw = extractIbonavRaw(message);
+    if (!raw) return;
+    if (shouldPreferIbonav(raw, currentTaf && currentTaf.rawTaf)) {
+      const parsed = parseTaf(raw, icao);
+      const upstream = message && typeof message === 'object'
+        ? (message.source_name || message.source || 'OPMET provider') : 'OPMET provider';
+      parsed.source = 'Ibonav • ' + upstream;
+      parsed.isUnavailable = false;
+      parsed.isCachedCopy = false;
+      currentTaf = parsed;
+      localStorage.setItem('taf_' + icao, JSON.stringify(currentTaf));
+      console.info('[Ibonav] Newer TAF selected for', icao);
+    } else {
+      console.info('[Ibonav] Existing TAF retained for', icao);
+    }
+  } catch (error) {
+    console.warn('[Ibonav] TAF supplement unavailable; existing source remains active:', error);
+  }
+}
+
 async function fetchAviationData(endpoint, queryParams) {
   const sep = queryParams.includes('?') ? '&' : (queryParams ? '&' : '');
   const bustedQuery = queryParams + sep + '_=' + Date.now();
@@ -2631,6 +2766,11 @@ async function loadAllDataForAirport(icao) {
     }
   })();
 
+  // Run Ibonav alongside the original METAR/TAF providers. Either path may fail
+  // independently; the existing source and cached fallback are never disabled.
+  const ibonavMetarTask = supplementMetarFromIbonav(icao);
+  const ibonavTafTask = supplementTafFromIbonav(icao);
+
   const surfaceTask = (async () => {
     const live = await fetchOpenMeteoCurrentWeather(aptLat, aptLon);
     if (live) {
@@ -2663,7 +2803,7 @@ async function loadAllDataForAirport(icao) {
     }
   })();
 
-  await Promise.allSettled([metarTask, tafTask, surfaceTask, upperWindTask]);
+  await Promise.allSettled([metarTask, tafTask, ibonavMetarTask, ibonavTafTask, surfaceTask, upperWindTask]);
 
   setLoadingState(false);
   renderAllViews();
