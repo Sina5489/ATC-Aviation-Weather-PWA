@@ -686,11 +686,6 @@ async function loadAllDataForAirport(icao) {
     } catch (error) { console.warn('[TAF] Load failed', error); fallbackCachedTaf(icao); }
   })();
 
-  // Run Ibonav alongside the original METAR/TAF providers. Either path may fail
-  // independently; the existing source and cached fallback are never disabled.
-  const ibonavMetarTask = supplementMetarFromIbonav(icao);
-  const ibonavTafTask = supplementTafFromIbonav(icao);
-
   const surfaceTask = (async () => {
     const live = await fetchOpenMeteoCurrentWeather(aptLat, aptLon);
     if (live) {
@@ -723,7 +718,12 @@ async function loadAllDataForAirport(icao) {
     }
   })();
 
-  await Promise.allSettled([metarTask, tafTask, ibonavMetarTask, ibonavTafTask, surfaceTask, upperWindTask]);
+  // Let the established providers and their cache fallbacks finish first.
+  // Ibonav then supplements them, so an earlier response cannot overwrite a newer report.
+  await Promise.allSettled([metarTask, tafTask]);
+  const ibonavMetarTask = supplementMetarFromIbonav(icao);
+  const ibonavTafTask = supplementTafFromIbonav(icao);
+  await Promise.allSettled([ibonavMetarTask, ibonavTafTask, surfaceTask, upperWindTask]);
 
   setLoadingState(false);
   renderAllViews();
