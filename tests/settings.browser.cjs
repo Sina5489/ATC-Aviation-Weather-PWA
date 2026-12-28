@@ -41,6 +41,10 @@ const assert = require('node:assert/strict');
 
       const rawSample = 'METAR OIIE 281030Z 27012KT 9999 FEW030 18/09 Q1013';
       await page.evaluate(raw => {
+        const uiText = document.createElement('span');
+        uiText.id = 'test-persian-ui';
+        uiText.textContent = 'وضعیت هواشناسی فرودگاه';
+        document.body.appendChild(uiText);
         const interp = document.querySelector('#metar-persian-interpretation');
         if (interp) interp.textContent = 'Clear weather at OIIE FL260 at 12:30 UTC, visibility 10 KM.';
         const rawBox = document.createElement('pre');
@@ -51,6 +55,8 @@ const assert = require('node:assert/strict');
         if (taf) taf.textContent = 'Strong wind expected near EHAM at FL390, 18,195 FT.';
       }, rawSample);
 
+      await page.waitForFunction(() => document.querySelector('#test-persian-ui')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
+      assert.ok(translationRequests.some(item => item.target === 'en' && item.source.includes('وضعیت')), file + ': Persian UI text is translated to English');
       await page.locator('#btn-open-settings').click();
       await page.waitForSelector('#atc-settings-modal.show');
       await page.locator('#atc-language-search').fill('Persian');
@@ -74,7 +80,7 @@ const assert = require('node:assert/strict');
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => document.documentElement.lang === 'nl');
       assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
-      console.log('PASS ' + file + ': settings, contact, airport suggestions, interpretation-only translation, protected aviation tokens, RTL/LTR and persistence');
+      console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
