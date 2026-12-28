@@ -434,7 +434,6 @@ async function fetchIbonavOpmet(product, icao) {
     credentials: 'omit',
     headers: {
       apikey: IBONAV_OPMET_API_KEY,
-      Authorization: 'Bearer ' + IBONAV_OPMET_API_KEY,
       'Content-Type': 'application/json',
       Accept: 'application/json'
     },
