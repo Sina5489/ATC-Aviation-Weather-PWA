@@ -2898,7 +2898,7 @@ async function supplementMetarFromIbonav(icao) {
       const parsed = parseMetar(raw, icao);
       const upstream = message && typeof message === 'object'
         ? (message.source_name || message.source || 'OPMET provider') : 'OPMET provider';
-      parsed.source = 'Ibonav • ' + upstream;
+      parsed.source = 'ibonav.aero • ' + upstream;
       parsed.retrievalTime = new Date().toISOString().substring(11, 19) + ' UTC';
       parsed.isSyntheticFallback = false;
       parsed.isCachedCopy = false;
@@ -2926,7 +2926,7 @@ async function supplementTafFromIbonav(icao) {
       const parsed = parseTaf(raw, icao);
       const upstream = message && typeof message === 'object'
         ? (message.source_name || message.source || 'OPMET provider') : 'OPMET provider';
-      parsed.source = 'Ibonav • ' + upstream;
+      parsed.source = 'ibonav.aero • ' + upstream;
       parsed.isUnavailable = false;
       parsed.isCachedCopy = false;
       currentTaf = parsed;
@@ -4384,7 +4384,7 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
           meta.style.cssText = 'font-size:10px;color:#64748B;margin-top:5px;';
           const issue = getIbonavBulletinTimestamp(message);
           const source = message && typeof message === 'object' ? (message.source_name || message.source || 'ibonav.aero') : 'ibonav.aero';
-          meta.textContent = (issue ? 'Issue/Valid: ' + issue + ' • ' : '') + 'Source: ' + source;
+          meta.textContent = (issue ? 'Issue/Valid: ' + issue + ' • ' : '') + 'Data: ibonav.aero • Source: ' + source;
           card.appendChild(meta);
         });
       }
