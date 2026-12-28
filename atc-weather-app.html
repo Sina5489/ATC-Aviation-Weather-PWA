@@ -1056,6 +1056,51 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
   margin-bottom: 8px;
 }
 
+
+/* ADVISORIES — aligned with the ATC Weather ocean-blue visual system */
+#page-advisories { color: var(--text-main, #17324D); }
+#page-advisories .advisories-hero {
+  background: linear-gradient(135deg, var(--ocean-blue-subtle, #E0F2FE), #F4FAFF) !important;
+  border: 1.5px solid rgba(2,106,167,.28) !important;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(1,78,125,.07);
+}
+#page-advisories .advisories-hero-icon { color: var(--ocean-blue, #026AA7) !important; }
+#page-advisories .advisories-hero-title { color: var(--ocean-blue-dark, #014E7D) !important; }
+#page-advisories #ibonav-additional-products {
+  background: #F2F8FC !important;
+  border: 1px solid #C9DFEF !important;
+  border-radius: 16px;
+}
+#page-advisories .advisories-section-title { color: var(--ocean-blue-dark, #014E7D) !important; }
+#page-advisories .advisory-product-card {
+  background: var(--card-bg, #FFFFFF);
+  border: 1.5px solid #C8DDEB !important;
+  border-left: 4px solid var(--ocean-blue, #026AA7) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 2px 8px rgba(1,78,125,.055);
+}
+#page-advisories .advisory-product-card:nth-of-type(4n+2) { border-left-color: #159A85 !important; }
+#page-advisories .advisory-product-card:nth-of-type(4n+3) { border-left-color: #7861C9 !important; }
+#page-advisories .advisory-product-card:nth-of-type(4n+4) { border-left-color: #D98A24 !important; }
+#page-advisories .advisory-product-name { color: var(--ocean-blue-dark, #014E7D); }
+#page-advisories .advisory-count {
+  background: var(--ocean-blue-subtle, #E0F2FE);
+  color: var(--ocean-blue-dark, #014E7D);
+  border: 1px solid rgba(2,106,167,.18);
+  font-weight: 700;
+}
+#page-advisories .advisory-count.is-error { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+#page-advisories .advisory-count.has-data { background: #DDF5EC; color: #12675D; border-color: #A7E4CF; }
+#page-advisories .advisory-raw {
+  background: #EFF6FB !important;
+  border: 1px solid #D5E5F0;
+  color: #17324D !important;
+  border-radius: 9px;
+}
+#page-advisories .advisory-muted { color: var(--text-muted, #64748B); }
+#page-advisories .advisory-source { color: #52738A; }
+
 </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#026AA7">
@@ -1865,11 +1910,11 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
           <span>بازگشت به داشبورد</span>
         </button>
       </div>
-      <div class="atc-card p-3 mb-3" style="background:#EAF5FF;border:1px solid #60A5FA;border-radius:16px;" dir="rtl">
+      <div class="atc-card advisories-hero p-3 mb-3" dir="rtl">
         <div class="d-flex align-items-center gap-2 mb-2">
-          <i class="bi bi-exclamation-triangle-fill" style="font-size:22px;color:#1D4ED8;"></i>
+          <i class="bi bi-exclamation-triangle-fill advisories-hero-icon" style="font-size:22px;"></i>
           <div>
-            <h5 class="mb-0" style="color:#174A78;font-weight:800;">AVIATION ADVISORIES</h5>
+            <h5 class="mb-0 advisories-hero-title" style="font-weight:800;">AVIATION ADVISORIES</h5>
             <small class="text-muted">پیام‌ها و هشدارهای تکمیلی هوانوردی</small>
           </div>
         </div>
@@ -1877,7 +1922,7 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
           پیام‌های SIGMET/AIRMET، GAMET، هشدارهای فرودگاهی، گزارش‌های هواپیما، هشدارهای آب‌وهوای فضایی، طوفان حاره‌ای، خاکستر آتشفشانی، VONA و SNOWTAM برای فرودگاه انتخاب‌شده یا FIR مربوطه.
         </p>
       </div>
-      <div id="ibonav-additional-products" class="p-3 rounded-3 border" style="background:#F8FAFC;" dir="rtl">
+      <div id="ibonav-additional-products" class="p-3 rounded-3 border" dir="rtl">
         <div class="small text-muted">برای دریافت پیام‌ها، ابتدا فرودگاه موردنظر را از داشبورد انتخاب کنید.</div>
       </div>
     </section>
