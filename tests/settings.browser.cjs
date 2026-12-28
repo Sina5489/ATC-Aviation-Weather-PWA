@@ -20,11 +20,11 @@ const assert = require('node:assert/strict');
         window.__originalWindowClose = originalClose;
       });
       context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
-      const browserCdp = await browser.newBrowserCDPSession();
-      await browserCdp.send('Target.setDiscoverTargets', { discover: true });
-      browserCdp.on('Target.targetDestroyed', event => console.error('[browser-test] CDP target destroyed:', JSON.stringify(event)));
-      browserCdp.on('Target.targetInfoChanged', event => console.error('[browser-test] CDP target changed:', JSON.stringify(event.targetInfo)));
       const page = await context.newPage();
+      const checkpoint = async label => {
+        console.error('[browser-test] checkpoint ' + file + ': ' + label + '; closed=' + page.isClosed() + '; pages=' + context.pages().length);
+        if (page.isClosed()) throw new Error('Page closed at checkpoint: ' + label + ' (' + file + ')');
+      };
       page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
       page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
       page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
@@ -66,23 +66,32 @@ const assert = require('node:assert/strict');
         return route.abort();
       });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
+      await checkpoint('after goto');
       console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
+      await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
+      await checkpoint('airport function');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
+      await checkpoint('bulletin function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
+      await checkpoint('snowtam function');
       await page.locator('#ibonav-snowtam-live-content').waitFor({ state: 'attached' });
+      await checkpoint('snowtam node attached');
       // renderSnowtamView() starts the live fetch during DOMContentLoaded.
       // Wait for that real startup request instead of issuing a competing forced request.
       await page.waitForFunction(() => {
         const node = document.querySelector('#ibonav-snowtam-live-content');
         return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
       }, null, { timeout: 15000 });
+      await checkpoint('snowtam fixture rendered');
       assert.match(await page.locator('#ibonav-snowtam-live-meta').innerText(), /OIIE/);
       assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
       assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
       await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
+      await checkpoint('bulletin loader invoked');
       await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
+      await checkpoint('bulletins rendered');
       const bulletinText = await page.locator('#ibonav-operational-bulletins').innerText();
       for (const productText of ['SIGMET / AIRMET', 'GAMET', 'AD WRNG', 'AIR-REP / ARP-ARS', 'SIGMET TEST FIR VALID', 'GAMET TEST FIR VALID', 'AD WRNG TEST OIIE', 'ARP TEST OIIE', 'Ibonav test fixture']) {
         assert.ok(bulletinText.includes(productText), file + ': Ibonav operational bulletin UI includes ' + productText);
@@ -115,9 +124,13 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => document.querySelector('#test-persian-ui')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
       assert.ok(translationRequests.some(item => item.target === 'en' && item.source.includes('وضعیت')), file + ': Persian UI text is translated to English');
       await page.locator('#btn-open-settings').click();
+      await checkpoint('settings opened');
       await page.waitForSelector('#atc-settings-modal.show');
+      await checkpoint('settings modal visible');
       await page.locator('#atc-language-search').fill('Persian');
+      await checkpoint('language search filled');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
+      await checkpoint('Persian selected');
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       await page.waitForFunction(() => document.querySelector('#metar-persian-interpretation')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
       assert.equal(await page.locator('#test-raw-metar').textContent(), rawSample, file + ': raw METAR remains byte-for-byte unchanged');
@@ -130,17 +143,20 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
 
       await page.locator('#atc-language-search').fill('Dutch');
+      await checkpoint('Dutch search filled');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
+      await checkpoint('Dutch selected');
       await page.waitForFunction(() => document.documentElement.lang === 'nl' && document.documentElement.dir === 'ltr');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'ltr');
       assert.equal(await page.evaluate(() => localStorage.getItem('atc_language')), 'nl');
       await page.reload({ waitUntil: 'domcontentloaded' });
+      await checkpoint('after reload');
       await page.waitForFunction(() => document.documentElement.lang === 'nl');
       assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
       await context.close();
-      await browserCdp.detach();
+
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
     else console.log('PASS: no uncaught browser JavaScript errors');
