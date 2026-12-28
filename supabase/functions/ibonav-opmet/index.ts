@@ -33,9 +33,7 @@ Deno.serve(async (request: Request) => {
   const format = String(body.format ?? "json").toLowerCase();
   if (!["current", "latest", "last"].includes(view)) return reply({ ok: false, error: "Invalid view" }, 400);
   if (!["json", "geojson"].includes(format)) return reply({ ok: false, error: "Invalid format" }, 400);
-  if (format === "geojson" && !["sigmet", "gamet"].includes(productKey)) {
-    return reply({ ok: false, error: "GeoJSON is currently enabled only for SIGMET/AIRMET and GAMET" }, 400);
-  }
+  // GeoJSON is supported for all mapped OPMET products; geometry depends on product.
   const params = new URLSearchParams({ view, format });
   if (view === "latest") {
     const at = String(body.at ?? "now");
@@ -44,7 +42,7 @@ Deno.serve(async (request: Request) => {
   }
   if (view === "last") {
     const hours = Number(body.hours ?? 6);
-    const maxHours = productKey === "gamet" ? 48 : 8;
+    const maxHours = ["metar", "airrep"].includes(productKey) ? 8 : 48;
     if (!Number.isFinite(hours) || hours <= 0 || hours > maxHours) return reply({ ok: false, error: `hours must be greater than 0 and no more than ${maxHours}` }, 400);
     params.set("hours", String(hours));
   }
