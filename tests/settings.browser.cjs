@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const errors = [];
+  const translationRequests = [];
   try {
     const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL' });
     const page = await context.newPage();
@@ -13,6 +14,7 @@ const assert = require('node:assert/strict');
       if (url.startsWith('https://translate.googleapis.com/')) {
         const parsed = new URL(url);
         const source = parsed.searchParams.get('q') || '';
+        translationRequests.push({ target: parsed.searchParams.get('tl'), source });
         return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
       }
       if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
@@ -37,7 +39,8 @@ const assert = require('node:assert/strict');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
-      await page.waitForFunction(() => document.getElementById('atc-settings-title').textContent.includes('translated:Settings'));
+      await page.waitForFunction(() => document.getElementById('atc-translation-status')?.textContent === 'Language updated.');
+      assert.ok(translationRequests.some(item => item.target === 'fa'), file + ': translation service called for Persian');
       await page.locator('#atc-language-search').fill('Dutch');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'nl' && document.documentElement.dir === 'ltr');
