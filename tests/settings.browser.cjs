@@ -6,6 +6,11 @@ const assert = require('node:assert/strict');
   const errors = [];
   const translationRequests = [];
   try {
+    const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
+    page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
     browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
     page.on('request', request => {
       const url = request.url();
@@ -40,12 +45,6 @@ const assert = require('node:assert/strict');
       return route.abort();
     });
     for (const file of ['atc-weather-app.html', 'index.html']) {
-      const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
-      const page = await context.newPage();
-      page.on('pageerror', error => errors.push(error.message));
-      page.on('close', () => console.error('[browser-test] page closed unexpectedly; file=' + file + '; url=' + page.url()));
-      page.on('crash', () => console.error('[browser-test] page crashed; file=' + file + '; url=' + page.url()));
-      try {
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#btn-open-settings');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
@@ -118,9 +117,6 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
-      } finally {
-        await context.close();
-      }
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
     else console.log('PASS: no uncaught browser JavaScript errors');
