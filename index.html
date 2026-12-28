@@ -2813,6 +2813,7 @@ function fallbackCachedTaf(icao) {
 }
 const IBONAV_OPMET_FUNCTION_URL = 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet';
 const IBONAV_OPMET_API_KEY = 'sb_publishable_7_ZuH2UCtBrvBi7IV36Lvg_0xtFe37D';
+const ATC_SUPABASE_ANON_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoeGhqcHh6Z21qenN5cmRvcWp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxOTUzNDYsImV4cCI6MjEwODc3MTM0Nn0.SkCNpaxIrwU6YBOfrKpEVsAEYjIveR38qTMw9fQaiCM';
 
 function extractIbonavMessages(envelope) {
   const payload = envelope && envelope.data !== undefined ? envelope.data : envelope;
@@ -2853,6 +2854,7 @@ async function fetchIbonavOpmet(product, icao, extra = {}) {
     credentials: 'omit',
     headers: {
       apikey: IBONAV_OPMET_API_KEY,
+      Authorization: 'Bearer ' + ATC_SUPABASE_ANON_JWT,
       'Content-Type': 'application/json',
       Accept: 'application/json'
     },
@@ -3359,7 +3361,7 @@ async function loadIbonavSnowtam(forceRefresh = false) {
   try {
     const response = await fetch('https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-snowtam', {
       method: 'POST', cache: 'no-store', credentials: 'omit',
-      headers: { apikey: IBONAV_OPMET_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { apikey: IBONAV_OPMET_API_KEY, Authorization: 'Bearer ' + ATC_SUPABASE_ANON_JWT, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ ad: icao, limit: 100 })
     });
     const envelope = await response.json().catch(() => null);
