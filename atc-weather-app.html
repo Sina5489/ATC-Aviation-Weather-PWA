@@ -2705,6 +2705,13 @@ async function loadAllDataForAirport(icao) {
 
   await Promise.allSettled([metarTask, tafTask, surfaceTask, upperWindTask]);
 
+  // Keep the existing NOAA/AviationWeather result as the baseline, then supplement
+  // it with Ibonav. The comparison helpers retain whichever bulletin is newer.
+  await Promise.allSettled([
+    supplementMetarFromIbonav(icao),
+    supplementTafFromIbonav(icao)
+  ]);
+
   setLoadingState(false);
   renderAllViews();
 }
