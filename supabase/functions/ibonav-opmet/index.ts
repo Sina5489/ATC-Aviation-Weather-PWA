@@ -35,10 +35,97 @@ Deno.serve(async (request: Request) => {
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return reply({ ok: false, error: "Invalid JSON body" }, 400); }
   const productKey = String(body.product ?? "").trim().toLowerCase();
+
+  // SNOWTAM is distributed through the worldwide NOTAM API, not OPMET Messages.
+  if (productKey === "snowtam") {
+    const icao = String(body.icao ?? "").trim().toUpperCase();
+    if (!icao || !validCodes(icao, /^[A-Z0-9]{4}$/)) {
+      return reply({ ok: false, error: "Valid ICAO code required for SNOWTAM" }, 400);
+    }
+    try {
+      const params = new URLSearchParams({
+        ad: icao,
+        messageType: "SNOWTAM",
+        status: "active",
+        limit: "100",
+      });
+      params.set("access_token", personalToken);
+      const upstream = await fetch(`${BASE}/notam/search?${params.toString()}`, {
+        headers: { "Accept": "application/json", "User-Agent": "ATC-Aviation-Weather/2.0" },
+      });
+      const text = await upstream.text();
+      let data: unknown = text;
+      try { data = text ? JSON.parse(text) : null; } catch { /* retain raw diagnostic response */ }
+      if (!upstream.ok) return reply({ ok: false, product: productKey, upstreamStatus: upstream.status, error: data }, 502);
+      return reply({ ok: true, product: productKey, source: "ibonav.aero", attribution: "Data provided by ibonav.aero", fetchedAt: new Date().toISOString(), data });
+    } catch (error) {
+      return reply({ ok: false, product: productKey, error: error instanceof Error ? error.message : String(error) }, 502);
+    }
+  }
+
+  // Model Forecast has a separate endpoint family and cycle/forecast parameters.
+  if (productKey === "model-latest") {
+    try {
+      const params = new URLSearchParams();
+      params.set("access_token", personalToken);
+      const upstream = await fetch(`${BASE}/model-forecast/latest?${params.toString()}`, {
+        headers: { "Accept": "application/json", "User-Agent": "ATC-Aviation-Weather/2.0" },
+      });
+      const text = await upstream.text();
+      let data: unknown = text;
+      try { data = text ? JSON.parse(text) : null; } catch { /* retain raw diagnostic response */ }
+      if (!upstream.ok) return reply({ ok: false, product: productKey, upstreamStatus: upstream.status, error: data }, 502);
+      return reply({ ok: true, product: productKey, source: "ibonav.aero", attribution: "Data provided by ibonav.aero", fetchedAt: new Date().toISOString(), data });
+    } catch (error) {
+      return reply({ ok: false, product: productKey, error: error instanceof Error ? error.message : String(error) }, 502);
+    }
+  }
+
+  if (productKey === "model-winds") {
+    const lat = Number(body.lat), lon = Number(body.lon);
+    const issueTime = String(body.issue_time ?? "");
+    const forecastHour = Number(body.forecast_hour);
+    const levels = Array.isArray(body.fl) ? body.fl.map(Number) : [];
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+      return reply({ ok: false, error: "Valid latitude and longitude required" }, 400);
+    }
+    if (!/^\\d{8}_\\d{2}$/.test(issueTime)) return reply({ ok: false, error: "Valid issue_time (YYYYMMDD_HH) required" }, 400);
+    if (!Number.isInteger(forecastHour) || forecastHour < 0 || forecastHour > 24 || forecastHour % 3 !== 0) {
+      return reply({ ok: false, error: "forecast_hour must be 0, 3, 6 ... 24" }, 400);
+    }
+    if (!levels.length || levels.some((fl) => !Number.isInteger(fl) || fl < 0 || fl > 610)) {
+      return reply({ ok: false, error: "One or more valid flight levels (0-610) required" }, 400);
+    }
+    try {
+      const params = new URLSearchParams({
+        lat: String(lat), lon: String(lon), issue_time: issueTime,
+        forecast_hour: String(forecastHour), std: "true", parameter_type: "all",
+      });
+      for (const fl of levels) params.append("fl", String(fl));
+      params.set("access_token", personalToken);
+      const upstream = await fetch(`${BASE}/model-forecast/winds-temperatures/query?${params.toString()}`, {
+        headers: { "Accept": "application/json", "User-Agent": "ATC-Aviation-Weather/2.0" },
+      });
+      const text = await upstream.text();
+      let data: unknown = text;
+      try { data = text ? JSON.parse(text) : null; } catch { /* retain raw diagnostic response */ }
+      if (!upstream.ok) return reply({ ok: false, product: productKey, upstreamStatus: upstream.status, error: data }, 502);
+      return reply({ ok: true, product: productKey, source: "ibonav.aero", attribution: "Data provided by ibonav.aero", fetchedAt: new Date().toISOString(), data });
+    } catch (error) {
+      return reply({ ok: false, product: productKey, error: error instanceof Error ? error.message : String(error) }, 502);
+    }
+  }
+
   const endpoint = PRODUCTS[productKey];
   if (!endpoint) return reply({ ok: false, error: "Unsupported OPMET product" }, 400);
   const view = String(body.view ?? "current").toLowerCase();
   const format = String(body.format ?? "json").toLowerCase();
+  if (productKey === "swx" && format !== "json") return reply({ ok: false, error: "SWX supports JSON format only" }, 400);
+  const layer = String(body.layer ?? "").trim().toLowerCase();
+  if (["tc", "va", "vona"].includes(productKey) && format === "geojson" && !["points", "extent"].includes(layer)) {
+    return reply({ ok: false, error: "GeoJSON for TC, VA and VONA requires layer=points or layer=extent" }, 400);
+  }
+  if (layer && !["tc", "va", "vona"].includes(productKey)) return reply({ ok: false, error: "layer is only supported for TC, VA and VONA" }, 400);
   if (!["current", "latest", "last"].includes(view)) return reply({ ok: false, error: "Invalid view" }, 400);
   if (!["json", "geojson"].includes(format)) return reply({ ok: false, error: "Invalid format" }, 400);
   // GeoJSON is supported for all mapped OPMET products; geometry depends on product.
@@ -48,6 +135,7 @@ Deno.serve(async (request: Request) => {
     if (at !== "now" && !/^\d{8}_\d{4}$/.test(at)) return reply({ ok: false, error: "Invalid latest-at value" }, 400);
     params.set("at", at);
   }
+  if (["tc", "va", "vona"].includes(productKey) && format === "geojson") params.set("layer", layer);
   if (view === "last") {
     const hours = Number(body.hours ?? 6);
     const maxHours = ["metar", "airrep"].includes(productKey) ? 8 : 48;
