@@ -217,6 +217,7 @@
         return originalRender(filter,searchQuery);
       };
     }
+    if (typeof renderQuickChips === 'function') renderQuickChips('iran');
     const currentFilterLabel = document.getElementById('filter-btn-iran');
     if (currentFilterLabel) currentFilterLabel.textContent = 'My region';
     applyTranslations();
