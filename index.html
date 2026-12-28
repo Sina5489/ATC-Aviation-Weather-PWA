@@ -4346,7 +4346,7 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
   const specs = [
     { key: 'sigmet', label: 'SIGMET / AIRMET', run: () => /^[A-Z0-9]{4}$/.test(fir) ? fetchIbonavOpmet('sigmet', null, { fir, view: 'last', hours: 24 }) : Promise.resolve(null) },
     { key: 'gamet', label: 'GAMET', run: () => /^[A-Z0-9]{4}$/.test(fir) ? fetchIbonavOpmet('gamet', null, { fir, view: 'last', hours: 24 }) : Promise.resolve(null) },
-    { key: 'adwrng', label: 'AD WRNG', run: () => fetchIbonavOpmet('adwrng', icao, { view: 'last', hours: 24 }) },
+    { key: 'adwrng', label: 'AD WRNG', run: () => fetchIbonavOpmet('adwrng', null, { view: 'last', hours: 24 }) },
     { key: 'airrep', label: 'AIR-REP / ARP-ARS', run: () => fetchIbonavOpmet('airrep', null, { view: 'last', hours: 6 }) }
   ];
   try {
@@ -4372,7 +4372,15 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
         msg.textContent = 'کد FIR برای این فرودگاه موجود نیست؛ این محصول درخواست نشد.';
         card.appendChild(msg);
       } else {
-        const messages = result.value.messages || [];
+        let messages = result.value.messages || [];
+        // AD WRNG currently comes from TSMS and its coverage is not global.
+        // Query the supported feed without an unsupported airport filter, then
+        // show only warnings for the selected aerodrome.
+        if (spec.key === 'adwrng') {
+          messages = messages.filter(message =>
+            message && String(message.icao || '').toUpperCase() === icao
+          );
+        }
         total += messages.length;
         if (!messages.length) {
           const msg = document.createElement('div');
