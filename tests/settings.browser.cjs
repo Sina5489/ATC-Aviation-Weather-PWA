@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
         const parsed = new URL(url);
         const source = parsed.searchParams.get('q') || '';
         translationRequests.push({ target: parsed.searchParams.get('tl'), source });
+        if (parsed.searchParams.get('tl') === 'fa') await page.evaluate(() => { window.__atcTestTranslationRequested = true; }).catch(() => {});
         return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
       }
       if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
@@ -39,7 +40,7 @@ const assert = require('node:assert/strict');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
-      await page.waitForTimeout(1500);
+      await page.waitForFunction(() => window.__atcTestTranslationRequested === true, { timeout: 10000 }).catch(() => {});
       assert.ok(translationRequests.some(item => item.target === 'fa'), file + ': translation service called for Persian');
       await page.locator('#atc-language-search').fill('Dutch');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
