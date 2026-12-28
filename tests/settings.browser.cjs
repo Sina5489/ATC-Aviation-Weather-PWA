@@ -9,6 +9,9 @@ const assert = require('node:assert/strict');
     const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
+    page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
+    page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
+    browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
     page.on('request', request => {
       const url = request.url();
       if (url.startsWith('https://translate.googleapis.com/')) {
@@ -47,8 +50,12 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
-      await page.evaluate(() => window.loadIbonavSnowtam(true));
-      await page.waitForFunction(() => document.querySelector('#ibonav-snowtam-live-content')?.innerText.includes('SNOWTAM TEST OIIE'));
+      await page.locator('#ibonav-snowtam-live-content').waitFor({ state: 'attached' });
+      await page.evaluate(async () => { await window.loadIbonavSnowtam(true); });
+      await page.waitForFunction(() => {
+        const node = document.querySelector('#ibonav-snowtam-live-content');
+        return !!node && node.innerText.includes('SNOWTAM TEST OIIE');
+      }, null, { timeout: 15000 });
       assert.match(await page.locator('#ibonav-snowtam-live-meta').innerText(), /OIIE/);
       assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('SNOWTAM TEST OIIE RWY 29R 5/5/5'), file + ': nested Ibonav SNOWTAM data array is rendered');
       assert.ok(await page.locator('#ibonav-snowtam-live-content').innerText().includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
