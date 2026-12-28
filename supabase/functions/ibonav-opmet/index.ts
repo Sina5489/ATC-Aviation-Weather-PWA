@@ -2,7 +2,6 @@
 // Keep the personal API token exclusively in Supabase Edge Function secrets.
 // API attribution is returned to the client and must be displayed with the data.
 const BASE = "https://ais-pib-api.ibosoft.net.tr:2087";
-const AUTH_URL = "https://auth.ibosoft.net.tr/api/gateway/token";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -14,27 +13,11 @@ const PRODUCTS: Record<string, string> = {
   metar: "metar-speci", taf: "taf", sigmet: "sigmet-airmet",
   gamet: "gamet", adwrng: "ad-wrng", airrep: "arp-ars",
 };
-let cachedAccessToken = "";
-let tokenExpiresAt = 0;
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: cors });
 }
 function validCodes(value: string, pattern: RegExp): boolean {
   return value.split(",").every((part) => pattern.test(part.trim().toUpperCase()));
-}
-async function getAccessToken(personalToken: string): Promise<string> {
-  if (cachedAccessToken && Date.now() < tokenExpiresAt - 5 * 60_000) return cachedAccessToken;
-  const response = await fetch(AUTH_URL, {
-    method: "POST",
-    headers: { "Authorization": `Bearer ${personalToken}`, "Accept": "application/json", "User-Agent": "ATC-Aviation-Weather/2.0" },
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || !payload?.success || typeof payload?.token !== "string") {
-    throw new Error(`Ibonav authorization failed (HTTP ${response.status})`);
-  }
-  cachedAccessToken = payload.token;
-  tokenExpiresAt = Date.now() + Math.max(60, Number(payload.expires_in) || 3600) * 1000;
-  return cachedAccessToken;
 }
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -86,8 +69,9 @@ Deno.serve(async (request: Request) => {
     params.set("bbox", bbox);
   }
   try {
-    const accessToken = await getAccessToken(personalToken);
-    params.set("access_token", accessToken);
+    // Server-to-server requests may use the personal token directly.
+    // It is read only from the Edge Function secret and never returned to the browser.
+    params.set("access_token", personalToken);
     const url = `${BASE}/opmet-messages/${endpoint}?${params.toString()}`;
     const upstream = await fetch(url, {
       headers: { "Accept": format === "geojson" ? "application/geo+json, application/json" : "application/json", "User-Agent": "ATC-Aviation-Weather/2.0" },
