@@ -6,49 +6,49 @@ const assert = require('node:assert/strict');
   const errors = [];
   const translationRequests = [];
   try {
-    const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
-    const page = await context.newPage();
-    page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
-    page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
-    page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
-    page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('[browser-test] main-frame navigated:', frame.url()); });
-    page.on('popup', popup => { console.error('[browser-test] unexpected popup:', popup.url()); popup.on('close', () => console.error('[browser-test] popup closed:', popup.url())); });
-    page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
-    page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
-    browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
-    page.on('request', request => {
-      const url = request.url();
-      if (url.startsWith('https://translate.googleapis.com/')) {
-        const parsed = new URL(url);
-        translationRequests.push({ target: parsed.searchParams.get('tl'), source: parsed.searchParams.get('q') || '' });
-      }
-    });
-    await page.route('**/*', async route => {
-      const url = route.request().url();
-      if (url.startsWith('https://translate.googleapis.com/')) {
-        const parsed = new URL(url);
-        const source = parsed.searchParams.get('q') || '';
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
-      }
-      if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-snowtam') {
-        const body = route.request().postDataJSON();
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: body.ad, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), count: 1, data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } }) });
-      }
-      if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
-        const body = route.request().postDataJSON();
-        const rawByProduct = {
-          sigmet: 'SIGMET TEST FIR VALID 281200/281600',
-          gamet: 'GAMET TEST FIR VALID 281200/281800',
-          adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
-          airrep: 'ARP TEST OIIE 281230Z'
-        };
-        const raw = rawByProduct[body.product] || 'TEST OPMET';
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: [{ raw, issue_time: '2026-12-28T12:00:00Z', source_name: 'Ibonav test fixture' }] }) });
-      }
-      if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
-      return route.abort();
-    });
     for (const file of ['atc-weather-app.html', 'index.html']) {
+      const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+      const page = await context.newPage();
+      page.on('pageerror', error => { errors.push(error.message); console.error('[browser-test] pageerror:', error.stack || error.message); });
+      page.on('console', message => console.error('[browser-test] console.' + message.type() + ': ' + message.text()));
+      page.on('requestfailed', request => console.error('[browser-test] requestfailed:', request.method(), request.url(), request.failure()?.errorText || 'unknown'));
+      page.on('framenavigated', frame => { if (frame === page.mainFrame()) console.error('[browser-test] main-frame navigated:', frame.url()); });
+      page.on('popup', popup => { console.error('[browser-test] unexpected popup:', popup.url()); popup.on('close', () => console.error('[browser-test] popup closed:', popup.url())); });
+      page.on('close', () => console.error('[browser-test] page closed unexpectedly; url=' + page.url()));
+      page.on('crash', () => console.error('[browser-test] page crashed; url=' + page.url()));
+      browser.on('disconnected', () => console.error('[browser-test] chromium disconnected'));
+      page.on('request', request => {
+        const url = request.url();
+        if (url.startsWith('https://translate.googleapis.com/')) {
+          const parsed = new URL(url);
+          translationRequests.push({ target: parsed.searchParams.get('tl'), source: parsed.searchParams.get('q') || '' });
+        }
+      });
+      await page.route('**/*', async route => {
+        const url = route.request().url();
+        if (url.startsWith('https://translate.googleapis.com/')) {
+          const parsed = new URL(url);
+          const source = parsed.searchParams.get('q') || '';
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([[[ 'translated:' + source ]]]) });
+        }
+        if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-snowtam') {
+          const body = route.request().postDataJSON();
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: 'snowtam', aerodrome: body.ad, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), count: 1, data: { count: 1, data: [{ raw: 'SNOWTAM TEST OIIE RWY 29R 5/5/5', issue_time: '2026-12-28T12:00:00Z' }] } }) });
+        }
+        if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
+          const body = route.request().postDataJSON();
+          const rawByProduct = {
+            sigmet: 'SIGMET TEST FIR VALID 281200/281600',
+            gamet: 'GAMET TEST FIR VALID 281200/281800',
+            adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
+            airrep: 'ARP TEST OIIE 281230Z'
+          };
+          const raw = rawByProduct[body.product] || 'TEST OPMET';
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: [{ raw, issue_time: '2026-12-28T12:00:00Z', source_name: 'Ibonav test fixture' }] }) });
+        }
+        if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
+        return route.abort();
+      });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#btn-open-settings');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
@@ -123,6 +123,7 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
+      await context.close();
     }
     if (errors.length) { console.error('Browser page errors:', errors); process.exitCode = 1; }
     else console.log('PASS: no uncaught browser JavaScript errors');
