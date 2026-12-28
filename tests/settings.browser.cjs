@@ -45,7 +45,10 @@ const assert = require('node:assert/strict');
       await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
-      await page.waitForFunction(() => document.querySelector('#atc-translation-status')?.textContent?.length > 0, { timeout: 10000 });
+      await page.waitForRequest(request => {
+        const url = new URL(request.url());
+        return url.hostname === 'translate.googleapis.com' && url.searchParams.get('tl') === 'fa';
+      }, { timeout: 8000 });
       assert.ok(translationRequests.some(item => item.target === 'fa'), file + ': translation service called for Persian');
       await page.locator('#atc-language-search').fill('Dutch');
       await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
