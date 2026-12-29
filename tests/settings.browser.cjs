@@ -70,6 +70,10 @@ const assert = require('node:assert/strict');
           };
           return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: { count: 1, messages: [message] } }) });
         }
+        if (url === 'https://cdn.jsdelivr.net/gh/davidmegginson/ourairports-data@main/airports.csv') {
+          const csv = 'id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,icao_code,iata_code,gps_code\n1,EDDH,large_airport,Hamburg Airport,53.630,9.988,53,EU,DE,DE-HH,Hamburg,yes,EDDH,HAM,EDDH\n2,EHAM,large_airport,Amsterdam Airport Schiphol,52.308,4.764,-11,EU,NL,NL-NH,Amsterdam,yes,EHAM,AMS,EHAM';
+          return route.fulfill({ status: 200, contentType: 'text/csv', body: csv });
+        }
         if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
         return route.abort();
       });
