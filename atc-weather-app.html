@@ -2317,7 +2317,7 @@ function getNearbyAirportList() {
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
   const ids = TIMEZONE_AIRPORTS[zone] || [];
   const local = ids.map(id => AIRPORTS.find(a => a.icao === id)).filter(Boolean);
-  return local.length ? local : AIRPORTS.filter(a => a.icao && a.lat !== 0 && a.lon !== 0).slice(0, 20);
+  return local.length ? local : LOCATION_AIRPORTS.map(seed => AIRPORTS.find(a => a.icao === seed.icao)).filter(Boolean).slice(0, 20);
 }
 function initializeNearbyAirports() {
   const refresh = () => { if (chipFilter === 'nearby') renderQuickChips('nearby'); };
