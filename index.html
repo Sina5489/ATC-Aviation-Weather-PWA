@@ -1861,7 +1861,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             <strong style="font-size: 12px; color: var(--ocean-blue-dark);">دستورالعمل عملیاتی پرواز روی ابر (On-Top Cruise):</strong>
           </div>
           <p class="mb-0 persian-text" id="cloud-top-advisory" style="font-size: 12.5px; color: #334155; line-height: 20px;">
-            جهت انجام پرواز در هوای آزاد، اجتناب از تلاطم ابرها و عدم ورود به شرایط رسوب یخ، حداقل تراز پروازی پیشنهادی FL260 یا بالاتر می‌باشد.
+            جهت انجام پرواز در هوای آزاد، اجتناب از تلاطم ابرها و عدم ورود به شرایط رسوب یخ، حداقل تراز پروازی پیشنهادی FL260 or higher.
           </p>
         </div>
 
@@ -1910,14 +1910,14 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadIbonavSnowtam(true)" aria-label="تازه‌سازی SNOWTAM از Ibonav"><i class="bi bi-arrow-clockwise"></i></button>
         </div>
-        <div id="ibonav-snowtam-live-content" aria-live="polite" style="font-size:11px;color:#475569;">در حال آماده‌سازی دریافت SNOWTAM…</div>
+        <div id="ibonav-snowtam-live-content" aria-live="polite" style="font-size:11px;color:#475569;">Waiting for live SNOWTAM data...</div>
         <div id="ibonav-snowtam-live-meta" class="mt-2" style="font-size:10px;color:#78716C;">فرودگاه: -- • زمان دریافت: -- UTC</div>
       </section>
 
       <!-- Empty State Card (when no SNOWTAM exists) -->
       <div id="snowtam-empty-card" class="atc-card bg-white text-center d-none" style="border: 1px solid var(--snowtam-card-border); border-radius: 14px;" dir="rtl">
         <i class="bi bi-check-circle-fill fs-1" style="color: var(--status-green);"></i>
-        <div id="snowtam-empty-title" class="fw-bold mt-2" style="font-size: 14px; color: var(--text-main);">برای فرودگاه OIIE پیامی با فرمت SNOWTAM دریافت نشده است</div>
+        <div id="snowtam-empty-title" class="fw-bold mt-2" style="font-size: 14px; color: var(--text-main);">No SNOWTAM report is currently available for OIIE.</div>
         <div class="text-muted mt-1" style="font-size: 11px;">NO ACTIVE SNOWTAM RECEIVED FOR THIS AIRPORT</div>
         <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
           <button class="btn btn-outline-primary btn-sm fw-bold" onclick="seedSampleSnowtam()">Load SNOWTAM sample</button>
@@ -1925,7 +1925,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- Active SNOWTAM Stack (Card 1 Raw + Card 2 Persian + Card 3 RunwayThirdsVisualizer) -->
+      <!-- Active SNOWTAM Stack (Raw report, English interpretation, runway thirds visualizer) -->
       <div id="snowtam-active-container">
         <!-- 1. RAW SNOWTAM CARD (#FFF4E5 / 2px #D98A24) -->
         <div class="atc-card card-snowtam-main mb-3">
@@ -2682,20 +2682,20 @@ function updateActiveAirportBanner() {
     }
   }
   if (scopePill) {
-    scopePill.textContent = isDom ? 'داخلی (DOMESTIC)' : 'خارجی (INTL)';
+    scopePill.textContent = isDom ? 'داخلی (DOMESTIC)' : 'INTERNATIONAL';
     scopePill.style.background = isDom ? '#F0FDF4' : '#FFF7ED';
     scopePill.style.color = isDom ? '#15803D' : '#C2410C';
   }
   if (name) name.textContent = currentAirport.nameEn || currentAirport.nameFa;
-  if (city) city.textContent = `${currentAirport.nameEn} • ${currentAirport.cityFa}، ${currentAirport.countryFa} • FIR ${currentAirport.fir || '--'} • Elev: ${currentAirport.elev || 0} FT`;
+  if (city) city.textContent = `${currentAirport.nameEn} • FIR ${currentAirport.fir || '--'} • Elev: ${currentAirport.elev || 0} FT`;
 
   // Update screen subtitles to mirror Kotlin screens
   const metarSub = document.getElementById('metar-station-subtitle');
   if (metarSub) metarSub.textContent = `${currentAirport.icao} (${currentAirport.iata || 'ICAO'}) • ${currentAirport.nameEn}`;
   const tafSub = document.getElementById('taf-station-subtitle');
-  if (tafSub) tafSub.textContent = `${currentAirport.icao} (${currentAirport.nameFa}) • ${currentAirport.nameEn}`;
+  if (tafSub) tafSub.textContent = `${currentAirport.icao} • ${currentAirport.nameEn}`;
   const snowSub = document.getElementById('snowtam-station-subtitle');
-  if (snowSub) snowSub.textContent = `${currentAirport.icao} (${currentAirport.nameFa}) • ${currentAirport.nameEn}`;
+  if (snowSub) snowSub.textContent = `${currentAirport.icao} • ${currentAirport.nameEn}`;
 
   const isFav = favorites.includes(currentAirport.icao);
   if (starIcon) {
@@ -2840,17 +2840,17 @@ function evaluateMetarAge(obsTimeUtc) {
   return { isStale: false, hoursOld, labelFa: '' };
 }
 
-function decodeWmoCodeFa(wmo) {
-  if (wmo === 0) return 'آسمان صاف (Clear Sky)';
-  if (wmo === 1 || wmo === 2) return 'کمی تا قسمتی ابری';
-  if (wmo === 3) return 'تمام ابری (Overcast)';
-  if (wmo === 45 || wmo === 48) return 'مه و کاهش دید افقی (Fog)';
-  if (wmo >= 51 && wmo <= 57) return 'باران ریز / نم‌نم (Drizzle)';
-  if (wmo >= 61 && wmo <= 67) return 'بارندگی باران (Rain)';
-  if (wmo >= 71 && wmo <= 77) return 'بارش برف (Snow)';
-  if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
-  if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
-  if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
+function decodeWmoCodeEn(wmo) {
+  if (wmo === 0) return 'Clear sky';
+  if (wmo === 1 || wmo === 2) return 'Partly cloudy';
+  if (wmo === 3) return 'Overcast';
+  if (wmo === 45 || wmo === 48) return 'Fog';
+  if (wmo >= 51 && wmo <= 57) return 'Drizzle';
+  if (wmo >= 61 && wmo <= 67) return 'Rain';
+  if (wmo >= 71 && wmo <= 77) return 'Snow';
+  if (wmo >= 80 && wmo <= 82) return 'Rain showers';
+  if (wmo >= 85 && wmo <= 86) return 'Snow showers';
+  if (wmo >= 95) return 'Thunderstorm';
   return 'جوی پایدار';
 }
 
@@ -2874,7 +2874,7 @@ async function fetchOpenMeteoCurrentWeather(lat, lon) {
       windGust: c.wind_gusts_10m !== undefined ? Math.round(c.wind_gusts_10m) : null,
       cloudCover: c.cloud_cover !== undefined ? Math.round(c.cloud_cover) : null,
       visMeters: c.visibility !== undefined ? Math.round(c.visibility) : null,
-      weatherFa: decodeWmoCodeFa(c.weather_code),
+      weatherFa: decodeWmoCodeEn(c.weather_code),
       fetchedAt: new Date().toISOString().substring(11, 19) + ' UTC'
     };
   } catch (err) {
@@ -3255,17 +3255,17 @@ function evaluateMetarAge(obsTimeUtc) {
   return { isStale: false, hoursOld, labelFa: '' };
 }
 
-function decodeWmoCodeFa(wmo) {
-  if (wmo === 0) return 'آسمان صاف (Clear Sky)';
-  if (wmo === 1 || wmo === 2) return 'کمی تا قسمتی ابری';
-  if (wmo === 3) return 'تمام ابری (Overcast)';
-  if (wmo === 45 || wmo === 48) return 'مه و کاهش دید افقی (Fog)';
-  if (wmo >= 51 && wmo <= 57) return 'باران ریز / نم‌نم (Drizzle)';
-  if (wmo >= 61 && wmo <= 67) return 'بارندگی باران (Rain)';
-  if (wmo >= 71 && wmo <= 77) return 'بارش برف (Snow)';
-  if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
-  if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
-  if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
+function decodeWmoCodeEn(wmo) {
+  if (wmo === 0) return 'Clear sky';
+  if (wmo === 1 || wmo === 2) return 'Partly cloudy';
+  if (wmo === 3) return 'Overcast';
+  if (wmo === 45 || wmo === 48) return 'Fog';
+  if (wmo >= 51 && wmo <= 57) return 'Drizzle';
+  if (wmo >= 61 && wmo <= 67) return 'Rain';
+  if (wmo >= 71 && wmo <= 77) return 'Snow';
+  if (wmo >= 80 && wmo <= 82) return 'Rain showers';
+  if (wmo >= 85 && wmo <= 86) return 'Snow showers';
+  if (wmo >= 95) return 'Thunderstorm';
   return 'جوی پایدار';
 }
 
@@ -3289,7 +3289,7 @@ async function fetchOpenMeteoCurrentWeather(lat, lon) {
       windGust: c.wind_gusts_10m !== undefined ? Math.round(c.wind_gusts_10m) : null,
       cloudCover: c.cloud_cover !== undefined ? Math.round(c.cloud_cover) : null,
       visMeters: c.visibility !== undefined ? Math.round(c.visibility) : null,
-      weatherFa: decodeWmoCodeFa(c.weather_code),
+      weatherFa: decodeWmoCodeEn(c.weather_code),
       fetchedAt: new Date().toISOString().substring(11, 19) + ' UTC'
     };
   } catch (err) {
