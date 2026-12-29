@@ -1102,8 +1102,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
     <!-- Remotely Managed Online Advertisement Banner (Pinned fixed below header across all pages, hidden unless active & enabled) -->
     <section id="ad-banner-section" class="ad-banner-section" style="display: none;">
       <div class="ad-banner-card" id="ad-banner-card" onclick="onAdBannerClicked()">
-        <img src="" id="ad-banner-img" class="ad-banner-img" alt="تبلیغات آنلاین">
-        <span class="ad-badge">آگهی</span>
+        <img src="" id="ad-banner-img" class="ad-banner-img" alt="Online advertisement">
+        <span class="ad-badge">AD</span>
       </div>
     </section>
   </div>
@@ -1114,7 +1114,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
     <!-- Offline Alert Notice (OfflineNoticeBanner in Components.kt) -->
     <div id="offline-alert" class="offline-banner d-none" dir="ltr">
       <i class="bi bi-cloud-slash fs-5" style="color: #D97706;"></i>
-      <span>OFFLINE — SHOWING CACHED DATA (عدم اتصال به اینترنت — نمایش داده‌های ذخیره شده محلی)</span>
+      <span>OFFLINE — SHOWING CACHED DATA</span>
     </div>
 
     <!-- ================= PAGE 0: DASHBOARD (HomeScreen.kt) ================= -->
@@ -1158,13 +1158,13 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="d-flex align-items-center gap-2 flex-wrap mb-1" dir="ltr">
           <span id="current-icao-badge" style="font-size: 28px; font-weight: 800; color: var(--ocean-blue); line-height: 1.1;">OIIE</span>
           <span id="current-iata-pill" class="px-2 py-1 rounded-2 fw-bold" style="background: #E0F2FE; color: var(--ocean-blue-dark); font-size: 13px;">IKA</span>
-          <span id="current-scope-pill" class="px-2 py-1 rounded-1 fw-bold" style="background: #F0FDF4; color: #15803D; font-size: 10px;">داخلی (DOMESTIC)</span>
+          <span id="current-scope-pill" class="px-2 py-1 rounded-1 fw-bold" style="background: #F0FDF4; color: #15803D; font-size: 10px;">DOMESTIC</span>
         </div>
 
         <!-- Persian & English Names - Persian right aligned -->
         <div dir="rtl" class="mb-2">
-          <div id="current-airport-name" class="fw-bold persian-text" style="font-size: 16px; color: var(--text-main);">فرودگاه بین‌المللی امام خمینی</div>
-          <div id="current-airport-city" class="persian-text" style="font-size: 12px; color: var(--text-muted);">Tehran Imam Khomeini Intl • تهران، ایران • FIR OIIX • Elev: 3305 FT</div>
+          <div id="current-airport-name" class="fw-bold persian-text" style="font-size: 16px; color: var(--text-main);">Imam Khomeini International Airport</div>
+          <div id="current-airport-city" class="persian-text" style="font-size: 12px; color: var(--text-muted);">Tehran Imam Khomeini Intl • Tehran, Iran • FIR OIIX • Elev: 3305 FT</div>
         </div>
 
         <!-- RAW METAR Header + Flight Category Badge -->
@@ -1189,9 +1189,9 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
 
         <!-- Weather Phenomena in Persian (#E8F4FF / 2px #2583D8) -->
         <div class="apk-home-wx-interp mb-2" id="home-wx-phenom-box" dir="rtl">
-          <div class="fw-bold persian-text" style="font-size: 11px; color: var(--metar-interp-header);">پدیده‌های جوی و تفسیر هواشناسی:</div>
+          <div class="fw-bold persian-text" style="font-size: 11px; color: var(--metar-interp-header);">Weather phenomena and interpretation:</div>
           <div id="home-wx-phenom-text" class="mt-1 fw-semibold persian-text" style="font-size: 13.5px; line-height: 1.65; color: var(--metar-interp-header);">
-            بدون پدیده جوی خاص (NSW)
+            No significant weather (NSW)
           </div>
         </div>
 
@@ -1229,7 +1229,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             </div>
             <div>
               <div class="fw-bold" style="font-size: 14px; color: var(--taf-card-text);">RAW TAF</div>
-              <div class="persian-text" style="font-size: 10px; opacity: 0.78; color: var(--taf-card-text);">تفسیر کامل فارسی</div>
+              <div class="persian-text" style="font-size: 10px; opacity: 0.78; color: var(--taf-card-text);">Full interpretation</div>
               <div id="home-status-taf" class="fw-semibold mt-1" style="font-size: 11px; color: var(--status-green);">VALID FORECAST</div>
             </div>
           </div>
@@ -1259,7 +1259,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             </div>
             <div>
               <div class="fw-bold" style="font-size: 14px; color: var(--wind-card-text);">WIND ALOFT</div>
-              <div class="persian-text" style="font-size: 10px; opacity: 0.78; color: var(--wind-card-text);">باد و دمای سطوح فوقانی</div>
+              <div class="persian-text" style="font-size: 10px; opacity: 0.78; color: var(--wind-card-text);">Upper-level wind and temperature</div>
               <div class="fw-semibold mt-1" style="font-size: 11px; color: var(--ocean-blue);">FL050 - FL390</div>
             </div>
           </div>
@@ -1272,14 +1272,14 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="d-flex justify-content-between align-items-center gap-2 mb-2" dir="rtl">
           <div>
             <div id="home-opmet-title" class="fw-bold" style="font-size:14px;color:#075E54;">OPMET operational messages</div>
-            <div style="font-size:10px;color:#246B63;">فرودگاه: <strong id="home-opmet-airport">OIIE</strong> • SIGMET / GAMET / AD WRNG / AIR-REP</div>
+            <div style="font-size:10px;color:#246B63;">Airport: <strong id="home-opmet-airport">OIIE</strong> • SIGMET / GAMET / AD WRNG / AIR-REP</div>
           </div>
-          <button type="button" class="btn btn-sm" style="background:#0F9D8A;color:#fff;" onclick="loadIbonavOperationalBulletins(true)" aria-label="تازه‌سازی پیام‌های عملیاتی"><i class="bi bi-arrow-clockwise"></i></button>
+          <button type="button" class="btn btn-sm" style="background:#0F9D8A;color:#fff;" onclick="loadIbonavOperationalBulletins(true)" aria-label="Refresh operational bulletins"><i class="bi bi-arrow-clockwise"></i></button>
         </div>
         <div id="ibonav-operational-bulletins" class="d-flex flex-column gap-2" aria-live="polite">
-          <div class="small text-muted text-center py-2">در حال آماده‌سازی پیام‌های فرودگاه انتخاب‌شده…</div>
+          <div class="small text-muted text-center py-2">Loading operational bulletins for selected airport…</div>
         </div>
-        <div class="mt-2 text-end" style="font-size:10px;color:#246B63;">Data provided by ibonav.aero • زمان‌ها بر اساس UTC</div>
+        <div class="mt-2 text-end" style="font-size:10px;color:#246B63;">Data provided by ibonav.aero • Times are in UTC</div>
       </section>
 
       <!-- Full-width Shortcut Card: CLOUD COVERAGE -->
@@ -1289,8 +1289,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             <i class="bi bi-clouds"></i>
           </div>
           <div>
-            <div class="fw-bold" style="font-size: 15px; color: #0369A1;">CLOUD COVERAGE • پایش تراز ابر</div>
-            <div class="persian-text" style="font-size: 12px; color: rgba(15, 23, 42, 0.78);">ارتفاع بالای ابر (TOP CLOUD) و ضخامت عمودی لایه‌ها</div>
+            <div class="fw-bold" style="font-size: 15px; color: #0369A1;">CLOUD COVERAGE • Cloud-level monitoring</div>
+            <div class="persian-text" style="font-size: 12px; color: rgba(15, 23, 42, 0.78);">Cloud top height and vertical layer extent</div>
           </div>
         </div>
         <i class="bi bi-arrow-right fs-5" style="color: #0369A1;"></i>
@@ -1304,7 +1304,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <div>
             <div class="fw-bold" style="font-size: 15px; color: var(--atc-board-text);">ATC WEATHER BOARD</div>
-            <div class="persian-text" style="font-size: 12px; color: rgba(3, 105, 161, 0.85);">تابلوی مانیتورینگ همزمان وضعیت فرودگاه‌های اصلی</div>
+            <div class="persian-text" style="font-size: 12px; color: rgba(3, 105, 161, 0.85);">Live monitoring board for major airports</div>
           </div>
         </div>
         <i class="bi bi-chevron-right fs-5" style="color: var(--atc-board-text);"></i>
@@ -1316,7 +1316,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -1328,8 +1328,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
               <span id="apt-spec-codes" style="font-size: 26px; font-weight: 800; color: var(--ocean-blue);">OIIE / IKA</span>
               <span id="apt-spec-scope" class="px-2 py-1 rounded-1 fw-bold" style="background: #F0FDF4; color: #15803D; font-size: 10px;">DOMESTIC</span>
             </div>
-            <div id="apt-spec-names" class="fw-semibold mt-1" style="font-size: 15px; color: var(--text-main);">Tehran Imam Khomeini Intl (فرودگاه بین‌المللی امام خمینی)</div>
-            <div id="apt-spec-city" style="font-size: 12px; color: var(--text-muted);">تهران، ایران</div>
+            <div id="apt-spec-names" class="fw-semibold mt-1" style="font-size: 15px; color: var(--text-main);">Tehran Imam Khomeini Intl (Imam Khomeini International Airport)</div>
+            <div id="apt-spec-city" style="font-size: 12px; color: var(--text-muted);">Tehran, Iran</div>
           </div>
           <button class="btn btn-link p-1" onclick="toggleCurrentFavorite()" title="Favorite">
             <i class="bi bi-star fs-4" id="favorite-star-icon" style="color: var(--text-muted);"></i>
@@ -1403,7 +1403,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -1487,7 +1487,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -1495,7 +1495,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="d-flex justify-content-between align-items-center mb-3" dir="ltr">
         <div>
           <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">Terminal Aerodrome Forecast (RAW TAF)</div>
-          <div id="taf-station-subtitle" style="font-size: 12px; color: var(--text-muted);">OIIE (فرودگاه بین‌المللی امام خمینی) • Tehran Imam Khomeini Intl</div>
+          <div id="taf-station-subtitle" style="font-size: 12px; color: var(--text-muted);">OIIE (Imam Khomeini International Airport) • Tehran Imam Khomeini Intl</div>
         </div>
         <button class="btn btn-link p-2" onclick="refreshCurrentPageData()" title="Refresh">
           <i class="bi bi-arrow-clockwise fs-5" style="color: var(--ocean-blue);"></i>
@@ -1557,16 +1557,16 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
       <div class="d-flex justify-content-between align-items-center mb-3" dir="ltr">
         <div>
-          <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">تابلوی وضعیت چندفرودگاهی (ATC Weather Board)</div>
-          <div style="font-size: 12px; color: var(--text-muted);">خلاصه عملیاتی فرودگاه‌های کلیدی برای کنترلر مراقبت پرواز</div>
+          <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">Multi-Airport Status Board (ATC Weather Board)</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Operational summary of key airports for air traffic controllers</div>
         </div>
-        <button class="btn btn-link p-2" onclick="renderAtcBoard(true)" title="تازه‌سازی تابلو">
+        <button class="btn btn-link p-2" onclick="renderAtcBoard(true)" title="Refresh board">
           <i class="bi bi-arrow-clockwise fs-5" style="color: var(--ocean-blue);"></i>
         </button>
       </div>
@@ -1582,7 +1582,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -1592,17 +1592,17 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           <div class="fw-bold" style="font-size: 16px; color: var(--ocean-blue-dark);">WIND &amp; TEMPERATURE ALOFT</div>
           <div style="font-size: 11.5px; color: var(--text-muted);">Upper-Air Winds Profile for Flight Planning &amp; En-Route ATC</div>
         </div>
-        <button class="btn btn-link p-2" onclick="selectWindAirport(currentAirport.icao)" title="بروزرسانی باد سطوح فوقانی">
+        <button class="btn btn-link p-2" onclick="selectWindAirport(currentAirport.icao)" title="Refresh upper-level winds">
           <i class="bi bi-arrow-clockwise fs-5" style="color: var(--ocean-blue);"></i>
         </button>
       </div>
 
-      <!-- کارت ۱: جستجوی منطقه و فرودگاه (ICAO) -->
+      <!-- 1. Region and Airport Search (ICAO) -->
       <div class="atc-card card-search-lilac mb-3" id="wind-card-1">
         <div class="d-flex justify-content-between align-items-center mb-2 gap-2" dir="ltr">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-airplane-engines" style="font-size: 18px; color: var(--search-card-text);"></i>
-            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--search-card-text);">کارت ۱: جستجوی منطقه و فرودگاه (ICAO)</span>
+            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--search-card-text);">1. Region and Airport Search (ICAO)</span>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue); font-size: 11px;" id="wind-region-badge">OIIE • OIIX</span>
         </div>
@@ -1616,17 +1616,17 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <button class="btn text-white fw-bold d-flex align-items-center gap-1" style="background: var(--ocean-blue); height: 48px; border-radius: 10px;" id="btn-search-wind-airport" onclick="searchWindAirport()">
             <i class="bi bi-search"></i>
-            <span>جستجو</span>
+            <span>Search</span>
           </button>
         </div>
 
         <!-- Selected Airport Info Banner -->
         <div class="p-2 px-3 rounded-2 mb-2" style="background: rgba(255,255,255,0.88); border: 1px solid rgba(139, 92, 246, 0.5);" dir="rtl">
-          <div class="fw-bold persian-text" style="font-size: 12.5px; color: var(--search-card-text);" id="wind-selected-airport-name">فرودگاه بین‌المللی امام خمینی (Tehran Imam Khomeini Intl)</div>
-          <div class="persian-text" style="font-size: 11px; color: var(--text-muted);" id="wind-selected-airport-coords">مختصات جغرافیایی: 35.42° N, 51.15° E • ناحیه پروازی: OIIX</div>
+          <div class="fw-bold persian-text" style="font-size: 12.5px; color: var(--search-card-text);" id="wind-selected-airport-name">Imam Khomeini International Airport (Tehran Imam Khomeini Intl)</div>
+          <div class="persian-text" style="font-size: 11px; color: var(--text-muted);" id="wind-selected-airport-coords">Coordinates: 35.42° N, 51.15° E • FIR: OIIX</div>
         </div>
 
-        <div class="persian-text mb-1" style="font-size: 11px; color: var(--text-muted);" dir="rtl">انتخاب سریع فرودگاه‌های پرترافیک ایران و جهان:</div>
+        <div class="persian-text mb-1" style="font-size: 11px; color: var(--text-muted);" dir="rtl">Quick-select major airports:</div>
         <div class="apk-lazy-row" id="wind-region-chips" dir="ltr">
           <button class="apk-cloud-chip active" onclick="selectWindAirport('OIIE', 'تهران - امام خمینی', 35.41, 51.15)">OIIE (تهران)</button>
           <button class="apk-cloud-chip" onclick="selectWindAirport('OIII', 'تهران - مهرآباد', 35.68, 51.31)">OIII (مهرآباد)</button>
@@ -1646,14 +1646,14 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- کارت ۲: جستجوی ارتفاع بر اساس تراز پرواز (FL) -->
+      <!-- کارت ۲: Searchی ارتفاع بر اساس تراز پرواز (FL) -->
       <div class="atc-card card-station-cream mb-3" id="wind-card-2">
         <div class="d-flex justify-content-between align-items-center mb-2 gap-2" dir="ltr">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-arrows-vertical" style="font-size: 18px; color: var(--ocean-blue-dark);"></i>
-            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--ocean-blue-dark);">کارت ۲: جستجوی ارتفاع بر اساس تراز پرواز (FL)</span>
+            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--ocean-blue-dark);">کارت ۲: Searchی ارتفاع بر اساس تراز پرواز (FL)</span>
           </div>
-          <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue-dark); font-size: 11px;" id="wind-active-fl-badge">سطح جاری: FL240</span>
+          <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue-dark); font-size: 11px;" id="wind-active-fl-badge">Current level: FL240</span>
         </div>
 
         <div class="d-flex align-items-center gap-2 mb-2" dir="ltr">
@@ -1661,15 +1661,15 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             <span class="input-group-text bg-white border-end-0" style="border-color: var(--station-card-border); border-radius: 10px 0 0 10px;">
               <i class="bi bi-funnel" style="color: var(--ocean-blue);"></i>
             </span>
-            <input type="text" id="wind-fl-search-input" class="form-control border-start-0" style="border-color: var(--station-card-border); border-radius: 0 10px 10px 0; height: 48px;" placeholder="تراز پروازی (مثلاً FL240 یا 240 یا FL300)..." onkeydown="if(event.key==='Enter') searchWindFlightLevel()">
+            <input type="text" id="wind-fl-search-input" class="form-control border-start-0" style="border-color: var(--station-card-border); border-radius: 0 10px 10px 0; height: 48px;" placeholder="Flight level (e.g. FL240, 240, or FL300)..." onkeydown="if(event.key==='Enter') searchWindFlightLevel()">
           </div>
           <button class="btn text-white fw-bold d-flex align-items-center gap-1" style="background: var(--ocean-blue); height: 48px; border-radius: 10px;" id="btn-search-wind-fl" onclick="searchWindFlightLevel()">
             <i class="bi bi-arrows-vertical"></i>
-            <span>جستجو</span>
+            <span>Search</span>
           </button>
         </div>
 
-        <div class="persian-text mb-1" style="font-size: 11px; color: var(--text-muted);" dir="rtl">انتخاب سریع ترازهای پروازی استاندارد:</div>
+        <div class="persian-text mb-1" style="font-size: 11px; color: var(--text-muted);" dir="rtl">Quick-select standard flight levels:</div>
         <div class="apk-lazy-row" id="wind-fl-quick-pills" dir="ltr">
           <button class="apk-fl-pill" onclick="selectFlightLevelByCode('FL050')"><span class="fl-code">FL050</span><span class="fl-alt">5,000 FT</span></button>
           <button class="apk-fl-pill" onclick="selectFlightLevelByCode('FL090')"><span class="fl-code">FL090</span><span class="fl-alt">9,000 FT</span></button>
@@ -1686,15 +1686,15 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- کارت ۳: اطلاعات باد در تراز جستجوشده (WindAloftCardBg #F0ECFF / 2px #7861C9) -->
+      <!-- 3. Wind information at Searchشده (WindAloftCardBg #F0ECFF / 2px #7861C9) -->
       <div class="atc-card card-wind-main mb-3" id="wind-card-3" dir="ltr">
         <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
           <div>
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-wind" style="font-size: 22px; color: var(--wind-card-text);"></i>
-              <span class="fw-bold persian-text" style="font-size: 16px; color: var(--wind-card-text);">کارت ۳: اطلاعات باد در تراز <span id="spotlight-badge">FL240</span></span>
+              <span class="fw-bold persian-text" style="font-size: 16px; color: var(--wind-card-text);">3. Wind information at <span id="spotlight-badge">FL240</span></span>
             </div>
-            <div id="spotlight-level-title" class="persian-text mt-1" style="font-size: 11.5px; color: rgba(23, 50, 77, 0.9);">ارتفاع: 24000 پا (~7315 متر) • فشار تراز: 400 هکتوپاسکال</div>
+            <div id="spotlight-level-title" class="persian-text mt-1" style="font-size: 11.5px; color: rgba(23, 50, 77, 0.9);">Altitude: 24000 FT (~7315 متر) • Pressure level: 400 هکتوFTسکال</div>
           </div>
           <div class="apk-wind-compass">
             <i class="bi bi-cursor-fill" id="spotlight-compass-arrow" style="font-size: 22px; color: var(--ocean-blue); transform: rotate(260deg);"></i>
@@ -1705,17 +1705,17 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="p-3 rounded-3 mb-2" style="background: rgba(255,255,255,0.92); border: 1px solid rgba(120, 97, 201, 0.6);">
           <div class="row g-2 align-items-center">
             <div class="col-5">
-              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">بردار و سمت باد</div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Wind vector and direction</div>
               <div id="spotlight-wind-vector" class="fw-bold" style="font-size: 19px; color: var(--wind-card-text);">260° / 32 KT</div>
-              <div id="spotlight-wind-mps" style="font-size: 10px; color: var(--text-muted);">معادل: 16 m/s • 59 km/h</div>
+              <div id="spotlight-wind-mps" style="font-size: 10px; color: var(--text-muted);">Equivalent: 16 m/s • 59 km/h</div>
             </div>
             <div class="col-4">
-              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">دمای هوای آزاد (OAT)</div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Outside Air Temperature (OAT)</div>
               <div id="spotlight-temp" class="fw-bold" style="font-size: 19px; color: #0284C7;">-14°C</div>
               <div id="spotlight-temp-f" style="font-size: 10px; color: var(--text-muted);">+7°F</div>
             </div>
             <div class="col-3 text-end">
-              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">رده شدت باد</div>
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Wind intensity category</div>
               <span class="badge bg-primary mt-1" id="spotlight-category-badge" style="font-size: 10px;">MODERATE</span>
             </div>
           </div>
@@ -1724,8 +1724,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="d-flex flex-wrap gap-2 mb-2" id="spotlight-icing"></div>
 
         <div class="d-flex justify-content-between align-items-center" style="font-size: 11px; color: var(--wind-card-text);">
-          <span>ایستگاه: <strong id="spotlight-station-name">OIIE (Tehran Imam Khomeini Intl)</strong></span>
-          <span class="fw-bold date-time-nowrap">زمان معتبر: <span id="spotlight-valid-time">Current UTC</span></span>
+          <span>Station: <strong id="spotlight-station-name">OIIE (Tehran Imam Khomeini Intl)</strong></span>
+          <span class="fw-bold date-time-nowrap">Valid time: <span id="spotlight-valid-time">Current UTC</span></span>
         </div>
       </div>
 
@@ -1735,7 +1735,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           <div class="fw-bold" style="font-size: 14px; color: var(--text-main);">Vertical Wind &amp; Temperature Profile Table</div>
           <span style="font-size: 11px; color: var(--text-muted);" id="fl-search-count-label">40 Levels Available</span>
         </div>
-        <div class="persian-text mb-2" style="font-size: 11px; color: var(--text-muted);">روی هر سطح جهت انتخاب و نمایش در کارت ۳ بالا کلیک فرمایید.</div>
+        <div class="persian-text mb-2" style="font-size: 11px; color: var(--text-muted);">Select any flight level to display its data in Card 3 above.</div>
 
         <div class="apk-wind-table-head mb-1">
           <span>LEVEL</span>
@@ -1762,21 +1762,21 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="d-flex justify-content-between align-items-center mb-3 gap-2" dir="ltr">
         <button class="btn btn-back-dashboard" style="height: 38px; padding: 0 12px !important; font-size: 12px !important;" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
 
         <div class="d-flex align-items-center gap-1 px-3 py-1 rounded-pill" style="background: rgba(2,106,167,0.12); border: 1px solid rgba(2,106,167,0.35); color: var(--ocean-blue); font-size: 11px; font-weight: 700;">
           <i class="bi bi-clouds"></i>
-          <span>سامانه پایش ابر و سقف پرواز</span>
+          <span>سامانه FTیش ابر و سقف پرواز</span>
         </div>
       </div>
 
-      <!-- کارت ۱: جستجوی فرودگاه و ایستگاه (ICAO) -->
+      <!-- کارت ۱: Searchی فرودگاه و ایستگاه (ICAO) -->
       <div class="atc-card card-search-lilac mb-3" dir="rtl">
         <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-search" style="font-size: 18px; color: var(--search-card-text);"></i>
-            <h6 class="fw-bold mb-0 persian-text" style="font-size: 14px; color: var(--search-card-text);">کارت ۱: جستجوی فرودگاه و ایستگاه (ICAO)</h6>
+            <h6 class="fw-bold mb-0 persian-text" style="font-size: 14px; color: var(--search-card-text);">کارت ۱: Searchی فرودگاه و ایستگاه (ICAO)</h6>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue); font-size: 11px;" id="cloud-station-badge">OIIE • IKA</span>
         </div>
@@ -1790,7 +1790,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <button class="btn text-white fw-bold d-flex align-items-center gap-1" style="background: var(--ocean-blue); height: 48px; border-radius: 10px;" id="btn-search-cloud-airport" onclick="searchCloudAirport()">
             <i class="bi bi-search"></i>
-            <span>جستجو</span>
+            <span>Search</span>
           </button>
         </div>
 
@@ -1798,12 +1798,12 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="p-2 px-3 bg-white rounded-2 border d-flex justify-content-between align-items-center gap-2 mb-2" style="border-color: #E2E8F0 !important;">
           <div>
             <div class="fw-bold" style="font-size: 13px; color: var(--ocean-blue);" id="cloud-selected-airport-name">Tehran Imam Khomeini Intl (OIIE)</div>
-            <div style="font-size: 11px; color: #64748B;" id="cloud-selected-airport-coords">ارتفاع فرودگاه: 3305 پا MSL • مختصات: 35.42°, 51.15°</div>
+            <div style="font-size: 11px; color: #64748B;" id="cloud-selected-airport-coords">ارتفاع Airport: 3305 FT MSL • مختصات: 35.42°, 51.15°</div>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 11px;" id="cloud-flt-cat-badge">OIIX</span>
         </div>
 
-        <div class="fw-bold persian-text mb-1" style="font-size: 11px; color: var(--search-card-text);">انتخاب سریع فرودگاه‌های پرترافیک ایران و جهان:</div>
+        <div class="fw-bold persian-text mb-1" style="font-size: 11px; color: var(--search-card-text);">Quick-select major airports:</div>
         <div class="apk-lazy-row" id="cloud-region-chips" dir="rtl">
           <button class="apk-cloud-chip active" onclick="selectCloudAirport('OIIE', 'تهران امام', 35.41, 51.15, 3305)">OIIE (تهران امام)</button>
           <button class="apk-cloud-chip" onclick="selectCloudAirport('OIII', 'تهران مهرآباد', 35.68, 51.31, 3962)">OIII (تهران مهرآباد)</button>
@@ -1821,12 +1821,12 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- کارت ۲: ارتفاع بالای ابر (TOP CLOUD / Cloud Top Height) -->
+      <!-- 2. Cloud Top Height -->
       <div class="atc-card mb-3" id="cloud-card-top" style="background: #F0FDF4; border: 2px solid #16A34A; border-radius: 16px;" dir="rtl">
         <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-cloud-arrow-up-fill" style="font-size: 22px; color: #15803D;"></i>
-            <h6 class="fw-bold mb-0 persian-text" style="font-size: 13.5px; color: #15803D;">کارت ۲: ارتفاع بالای ابر (TOP CLOUD / Cloud Top Height)</h6>
+            <h6 class="fw-bold mb-0 persian-text" style="font-size: 13.5px; color: #15803D;">2. Cloud Top Height</h6>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: #15803D; font-size: 12px;" id="cloud-top-badge">TOP: FL240</span>
         </div>
@@ -1835,11 +1835,11 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="bg-white p-3 rounded-3 mb-3" style="border: 1.5px solid #86EFAC;">
           <div class="d-flex justify-content-between align-items-center gap-2">
             <div>
-              <div style="font-size: 11px; color: #64748B;">تراز پروازی بالای ابر (Flight Level):</div>
+              <div style="font-size: 11px; color: #64748B;">Cloud-top Flight Level:</div>
               <div class="fw-black" style="font-size: 28px; font-weight: 900; color: #15803D;" id="cloud-top-fl-value">FL240</div>
             </div>
             <div class="text-start">
-              <div style="font-size: 11px; color: #64748B;">ارتفاع از سطح دریا (MSL):</div>
+              <div style="font-size: 11px; color: #64748B;">Altitude MSL:</div>
               <div class="fw-bold" style="font-size: 18px; color: var(--ocean-blue);" id="cloud-top-msl-value">24,000 FT MSL</div>
             </div>
           </div>
@@ -1849,7 +1849,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           <div class="d-flex justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-arrows-vertical" style="color: #D97706; font-size: 18px;"></i>
-              <span class="fw-medium" style="font-size: 12.5px; color: #334155;">ضخامت عمودی لایه ابر (Vertical Extent):</span>
+              <span class="fw-medium" style="font-size: 12.5px; color: #334155;">Cloud layer vertical extent:</span>
             </div>
             <span class="fw-bold" style="font-size: 14px; color: #D97706;" id="cloud-vertical-extent-value">18,195 FT</span>
           </div>
@@ -1859,10 +1859,10 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="bg-white p-3 rounded-3 mb-2" style="border: 1px solid #CBD5E1;">
           <div class="d-flex align-items-center gap-2 mb-1">
             <i class="bi bi-airplane-engines" style="color: var(--ocean-blue); font-size: 16px;"></i>
-            <strong style="font-size: 12px; color: var(--ocean-blue-dark);">دستورالعمل عملیاتی پرواز روی ابر (On-Top Cruise):</strong>
+            <strong style="font-size: 12px; color: var(--ocean-blue-dark);">Operational guidance for on-top cruise:</strong>
           </div>
           <p class="mb-0 persian-text" id="cloud-top-advisory" style="font-size: 12.5px; color: #334155; line-height: 20px;">
-            جهت انجام پرواز در هوای آزاد، اجتناب از تلاطم ابرها و عدم ورود به شرایط رسوب یخ، حداقل تراز پروازی پیشنهادی FL260 یا بالاتر می‌باشد.
+            For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is FL260 یا بالاتر می‌باشد.
           </p>
         </div>
 
@@ -1872,8 +1872,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2" style="font-size: 10px; color: #64748B;">
-          <span>منبع داده: <span id="cloud-top-source">Open-Meteo GFS Pressure Levels &amp; Satellite IR</span></span>
-          <span class="date-time-nowrap">زمان اعتبار داده: <span id="cloud-top-valid-time">12:00 UTC</span></span>
+          <span>Data source: <span id="cloud-top-source">Open-Meteo GFS Pressure Levels &amp; Satellite IR</span></span>
+          <span class="date-time-nowrap">Data valid time: <span id="cloud-top-valid-time">12:00 UTC</span></span>
         </div>
       </div>
     </section>
@@ -1883,7 +1883,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -1891,7 +1891,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="d-flex justify-content-between align-items-center mb-3" dir="ltr">
         <div>
           <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">Runway Condition Report (RCR) • SNOWTAM</div>
-          <div id="snowtam-station-subtitle" style="font-size: 12px; color: var(--text-muted);">OIIE (فرودگاه بین‌المللی امام خمینی) • Tehran Imam Khomeini Intl</div>
+          <div id="snowtam-station-subtitle" style="font-size: 12px; color: var(--text-muted);">OIIE (Imam Khomeini International Airport) • Tehran Imam Khomeini Intl</div>
         </div>
         <div class="d-flex align-items-center gap-1">
           <button class="btn btn-link p-1" onclick="openManualSnowtamDialog()" title="Enter SNOWTAM">
@@ -1906,13 +1906,13 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <section class="atc-card mb-3" style="background:#FFF7ED;border:1.5px solid #D97706;border-radius:14px;" dir="rtl" aria-labelledby="ibonav-snowtam-title">
         <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
           <div>
-            <div id="ibonav-snowtam-title" class="fw-bold" style="font-size:14px;color:#9A3412;">SNOWTAM زنده از Ibonav</div>
+            <div id="ibonav-snowtam-title" class="fw-bold" style="font-size:14px;color:#9A3412;">Live SNOWTAM from Ibonav</div>
             <div style="font-size:10px;color:#7C2D12;">Live operational feed • Data provided by ibonav.aero</div>
           </div>
-          <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadIbonavSnowtam(true)" aria-label="تازه‌سازی SNOWTAM از Ibonav"><i class="bi bi-arrow-clockwise"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadIbonavSnowtam(true)" aria-label="Refresh SNOWTAM from Ibonav"><i class="bi bi-arrow-clockwise"></i></button>
         </div>
         <div id="ibonav-snowtam-live-content" aria-live="polite" style="font-size:11px;color:#475569;">در حال آماده‌سازی دریافت SNOWTAM…</div>
-        <div id="ibonav-snowtam-live-meta" class="mt-2" style="font-size:10px;color:#78716C;">فرودگاه: -- • زمان دریافت: -- UTC</div>
+        <div id="ibonav-snowtam-live-meta" class="mt-2" style="font-size:10px;color:#78716C;">Airport: -- • زمان دریافت: -- UTC</div>
       </section>
 
       <!-- Empty State Card (when no SNOWTAM exists) -->
@@ -1975,7 +1975,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <div class="mb-3" dir="ltr">
         <button class="btn btn-back-dashboard" onclick="switchNavTab('home')">
           <i class="bi bi-arrow-left"></i>
-          <span>بازگشت به داشبورد</span>
+          <span>Back to Dashboard</span>
         </button>
       </div>
 
@@ -2097,7 +2097,7 @@ const DEFAULT_NEIGHBORING_ICAOS = ["OMDB", "OTHH", "OKBK", "LTFM", "ORBI", "OEJN
 // Comprehensive Airport Database
 let AIRPORTS = [
   // --- 10 Important Domestic Airports (Iran) ---
-  { icao: "OIIE", iata: "IKA", nameEn: "Tehran Imam Khomeini Intl", nameFa: "فرودگاه بین‌المللی امام خمینی", cityFa: "تهران", countryFa: "ایران", lat: 35.416, lon: 51.152, elev: 3305, fir: "OIIX" },
+  { icao: "OIIE", iata: "IKA", nameEn: "Tehran Imam Khomeini Intl", nameFa: "Imam Khomeini International Airport", cityFa: "تهران", countryFa: "ایران", lat: 35.416, lon: 51.152, elev: 3305, fir: "OIIX" },
   { icao: "OIII", iata: "THR", nameEn: "Tehran Mehrabad Intl", nameFa: "فرودگاه بین‌المللی مهرآباد", cityFa: "تهران", countryFa: "ایران", lat: 35.689, lon: 51.313, elev: 3962, fir: "OIIX" },
   { icao: "OIMM", iata: "MHD", nameEn: "Mashhad Shahid Hashemi Nejad", nameFa: "فرودگاه بین‌المللی شهید هاشمی‌نژاد مشهد", cityFa: "مشهد", countryFa: "ایران", lat: 36.235, lon: 59.641, elev: 3263, fir: "OIIX" },
   { icao: "OISS", iata: "SYZ", nameEn: "Shiraz Shahid Dastghaib", nameFa: "فرودگاه بین‌المللی شهید دستغیب شیراز", cityFa: "شیراز", countryFa: "ایران", lat: 29.539, lon: 52.589, elev: 4921, fir: "OIIX" },
@@ -2124,7 +2124,7 @@ let AIRPORTS = [
   { icao: "OEJN", iata: "JED", nameEn: "King Abdulaziz Intl", nameFa: "فرودگاه بین‌المللی ملک عبدالعزیز جده", cityFa: "جده", countryFa: "عربستان", lat: 21.679, lon: 39.156, elev: 48, fir: "OEJD" },
   { icao: "OMAA", iata: "AUH", nameEn: "Zayed International", nameFa: "فرودگاه بین‌المللی زاید ابوظبی", cityFa: "ابوظبی", countryFa: "امارات", lat: 24.433, lon: 54.651, elev: 88, fir: "OMAE" },
   { icao: "OOMS", iata: "MCT", nameEn: "Muscat International", nameFa: "فرودگاه بین‌المللی مسقط", cityFa: "مسقط", countryFa: "عمان", lat: 23.593, lon: 58.282, elev: 48, fir: "OOMM" },
-  { icao: "OPIS", iata: "ISB", nameEn: "Islamabad International", nameFa: "فرودگاه بین‌المللی اسلام‌آباد", cityFa: "اسلام‌آباد", countryFa: "پاکستان", lat: 33.549, lon: 72.828, elev: 1765, fir: "OPLR" },
+  { icao: "OPIS", iata: "ISB", nameEn: "Islamabad International", nameFa: "فرودگاه بین‌المللی اسلام‌آباد", cityFa: "اسلام‌آباد", countryFa: "FTکستان", lat: 33.549, lon: 72.828, elev: 1765, fir: "OPLR" },
   { icao: "UBBB", iata: "GYD", nameEn: "Heydar Aliyev Intl", nameFa: "فرودگاه بین‌المللی حیدر علی‌اف باکو", cityFa: "باکو", countryFa: "آذربایجان", lat: 40.467, lon: 50.046, elev: 10, fir: "UBBA" },
 
   // --- Netherlands / nearby European airports ---
@@ -2133,7 +2133,7 @@ let AIRPORTS = [
 
   // --- Other World Hubs ---
   { icao: "EGLL", iata: "LHR", nameEn: "London Heathrow", nameFa: "فرودگاه هیترو لندن", cityFa: "لندن", countryFa: "بریتانیا", lat: 51.470, lon: -0.454, elev: 83, fir: "EGTT" },
-  { icao: "LFPG", iata: "CDG", nameEn: "Paris Charles de Gaulle", nameFa: "فرودگاه شارل دوگل پاریس", cityFa: "پاریس", countryFa: "فرانسه", lat: 49.009, lon: 2.547, elev: 392, fir: "LFFF" },
+  { icao: "LFPG", iata: "CDG", nameEn: "Paris Charles de Gaulle", nameFa: "فرودگاه شارل دوگل FTریس", cityFa: "FTریس", countryFa: "فرانسه", lat: 49.009, lon: 2.547, elev: 392, fir: "LFFF" },
   { icao: "EDDF", iata: "FRA", nameEn: "Frankfurt Airport", nameFa: "فرودگاه بین‌المللی فرانکفورت", cityFa: "فرانکفورت", countryFa: "آلمان", lat: 50.037, lon: 8.562, elev: 364, fir: "EDGG" },
   { icao: "KJFK", iata: "JFK", nameEn: "John F. Kennedy Intl", nameFa: "فرودگاه جان اف کندی نیویورک", cityFa: "نیویورک", countryFa: "ایالات متحده", lat: 40.639, lon: -73.778, elev: 13, fir: "KZNY" },
   { icao: "KLAX", iata: "LAX", nameEn: "Los Angeles Intl", nameFa: "فرودگاه بین‌المللی لس‌آنجلس", cityFa: "لس‌آنجلس", countryFa: "ایالات متحده", lat: 33.942, lon: -118.408, elev: 128, fir: "KZLA" },
@@ -2231,10 +2231,10 @@ const LOCATION_AIRPORTS = [
   { icao: 'EDDH', iata: 'HAM', nameEn: 'Hamburg Airport', nameFa: 'فرودگاه هامبورگ', cityFa: 'هامبورگ', countryFa: 'آلمان', lat: 53.630, lon: 9.988, elev: 53, fir: 'EDGG' },
   { icao: 'EHAM', iata: 'AMS', nameEn: 'Amsterdam Schiphol', nameFa: 'فرودگاه آمستردام اسخیپول', cityFa: 'آمستردام', countryFa: 'هلند', lat: 52.308, lon: 4.764, elev: -11, fir: 'EHAA' },
   { icao: 'EGLL', iata: 'LHR', nameEn: 'London Heathrow', nameFa: 'فرودگاه لندن هیترو', cityFa: 'لندن', countryFa: 'بریتانیا', lat: 51.470, lon: -0.454, elev: 83, fir: 'EGTT' },
-  { icao: 'LFPG', iata: 'CDG', nameEn: 'Paris Charles de Gaulle', nameFa: 'فرودگاه پاریس شارل دوگل', cityFa: 'پاریس', countryFa: 'فرانسه', lat: 49.009, lon: 2.547, elev: 392, fir: 'LFFF' },
+  { icao: 'LFPG', iata: 'CDG', nameEn: 'Paris Charles de Gaulle', nameFa: 'فرودگاه FTریس شارل دوگل', cityFa: 'FTریس', countryFa: 'فرانسه', lat: 49.009, lon: 2.547, elev: 392, fir: 'LFFF' },
   { icao: 'EDDF', iata: 'FRA', nameEn: 'Frankfurt Airport', nameFa: 'فرودگاه فرانکفورت', cityFa: 'فرانکفورت', countryFa: 'آلمان', lat: 50.037, lon: 8.562, elev: 364, fir: 'EDGG' },
   { icao: 'LOWW', iata: 'VIE', nameEn: 'Vienna International', nameFa: 'فرودگاه وین', cityFa: 'وین', countryFa: 'اتریش', lat: 48.110, lon: 16.570, elev: 600, fir: 'LOVV' },
-  { icao: 'LEMD', iata: 'MAD', nameEn: 'Madrid Barajas', nameFa: 'فرودگاه مادرید', cityFa: 'مادرید', countryFa: 'اسپانیا', lat: 40.472, lon: -3.561, elev: 2000, fir: '' },
+  { icao: 'LEMD', iata: 'MAD', nameEn: 'Madrid Barajas', nameFa: 'فرودگاه مادرید', cityFa: 'مادرید', countryFa: 'اسFTنیا', lat: 40.472, lon: -3.561, elev: 2000, fir: '' },
   { icao: 'LIRF', iata: 'FCO', nameEn: 'Rome Fiumicino', nameFa: 'فرودگاه رم فیومیچینو', cityFa: 'رم', countryFa: 'ایتالیا', lat: 41.800, lon: 12.238, elev: 13, fir: '' },
   { icao: 'EKCH', iata: 'CPH', nameEn: 'Copenhagen Airport', nameFa: 'فرودگاه کپنهاگ', cityFa: 'کپنهاگ', countryFa: 'دانمارک', lat: 55.618, lon: 12.656, elev: 17, fir: 'EKDK' },
   { icao: 'ESSA', iata: 'ARN', nameEn: 'Stockholm Arlanda', nameFa: 'فرودگاه استکهلم آرلاندا', cityFa: 'استکهلم', countryFa: 'سوئد', lat: 59.652, lon: 17.919, elev: 137, fir: 'ESAA' },
@@ -2243,7 +2243,7 @@ const LOCATION_AIRPORTS = [
   {"icao":"KATL","iata":"ATL","nameEn":"Hartsfield-Jackson Atlanta International","nameFa":"فرودگاه آتلانتا","cityFa":"Atlanta","countryFa":"United States","lat":33.6407,"lon":-84.4277,"elev":1026,"fir":""},
   {"icao":"CYYZ","iata":"YYZ","nameEn":"Toronto Pearson International","nameFa":"فرودگاه تورنتو پیرسون","cityFa":"Toronto","countryFa":"Canada","lat":43.6777,"lon":-79.6248,"elev":569,"fir":""},
   {"icao":"MMMX","iata":"MEX","nameEn":"Mexico City International","nameFa":"فرودگاه مکزیکوسیتی","cityFa":"Mexico City","countryFa":"Mexico","lat":19.4363,"lon":-99.0721,"elev":7316,"fir":""},
-  {"icao":"SBGR","iata":"GRU","nameEn":"São Paulo Guarulhos International","nameFa":"فرودگاه سائوپائولو گوارولوس","cityFa":"São Paulo","countryFa":"Brazil","lat":-23.4356,"lon":-46.4731,"elev":2459,"fir":""},
+  {"icao":"SBGR","iata":"GRU","nameEn":"São Paulo Guarulhos International","nameFa":"فرودگاه سائوFTئولو گوارولوس","cityFa":"São Paulo","countryFa":"Brazil","lat":-23.4356,"lon":-46.4731,"elev":2459,"fir":""},
   {"icao":"SAEZ","iata":"EZE","nameEn":"Buenos Aires Ministro Pistarini","nameFa":"فرودگاه بوئنوس‌آیرس","cityFa":"Buenos Aires","countryFa":"Argentina","lat":-34.8222,"lon":-58.5358,"elev":67,"fir":""},
   {"icao":"FAOR","iata":"JNB","nameEn":"O. R. Tambo International","nameFa":"فرودگاه ژوهانسبورگ","cityFa":"Johannesburg","countryFa":"South Africa","lat":-26.1392,"lon":28.246,"elev":5558,"fir":""},
   {"icao":"HECA","iata":"CAI","nameEn":"Cairo International","nameFa":"فرودگاه قاهره","cityFa":"Cairo","countryFa":"Egypt","lat":30.1219,"lon":31.4056,"elev":382,"fir":""},
@@ -2268,7 +2268,7 @@ const LOCATION_AIRPORTS = [
 ];
 const AIRPORT_COUNTRY_CODES = {
   'آلمان':'DE','Germany':'DE','هلند':'NL','Netherlands':'NL','بریتانیا':'GB','United Kingdom':'GB',
-  'فرانسه':'FR','France':'FR','اتریش':'AT','Austria':'AT','اسپانیا':'ES','Spain':'ES',
+  'فرانسه':'FR','France':'FR','اتریش':'AT','Austria':'AT','اسFTنیا':'ES','Spain':'ES',
   'ایتالیا':'IT','Italy':'IT','دانمارک':'DK','Denmark':'DK','سوئد':'SE','Sweden':'SE',
   'بلژیک':'BE','Belgium':'BE','سوئیس':'CH','Switzerland':'CH','United States':'US',
   'Canada':'CA','Mexico':'MX','Brazil':'BR','Argentina':'AR','South Africa':'ZA','Egypt':'EG',
@@ -2683,7 +2683,7 @@ function updateActiveAirportBanner() {
     }
   }
   if (scopePill) {
-    scopePill.textContent = isDom ? 'داخلی (DOMESTIC)' : 'خارجی (INTL)';
+    scopePill.textContent = isDom ? 'DOMESTIC' : 'خارجی (INTL)';
     scopePill.style.background = isDom ? '#F0FDF4' : '#FFF7ED';
     scopePill.style.color = isDom ? '#15803D' : '#C2410C';
   }
@@ -2855,7 +2855,7 @@ function decodeWmoCodeFa(wmo) {
   if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
   if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
   if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
-  return 'جوی پایدار';
+  return 'جوی FTیدار';
 }
 
 async function fetchOpenMeteoCurrentWeather(lat, lon) {
@@ -3261,7 +3261,7 @@ function decodeWmoCodeFa(wmo) {
   if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
   if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
   if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
-  return 'جوی پایدار';
+  return 'جوی FTیدار';
 }
 
 async function fetchOpenMeteoCurrentWeather(lat, lon) {
@@ -3334,7 +3334,7 @@ function decodeWeatherPhenomenaFa(code, isCavok = false) {
     else if (core === "SQ") phenomFa = "تندباد ناگهانی (Squall)";
     else if (core === "TS") phenomFa = "طوفان تندری / رعد و برق";
     else if (core === "VCTS") phenomFa = "رعد و برق در نزدیکی فرودگاه";
-    else if (core === "NSW") phenomFa = "پایان پدیده‌های جوی";
+    else if (core === "NSW") phenomFa = "FTیان پدیده‌های جوی";
 
     return `${qualifierFa}${phenomFa} (${token})`;
   });
@@ -3557,11 +3557,11 @@ async function loadIbonavSnowtam(forceRefresh = false) {
         content.appendChild(card);
       });
     }
-    if (meta) meta.textContent = 'فرودگاه: ' + icao + ' • تعداد پیام: ' + messages.length + ' • دریافت: ' + new Date().toISOString().substring(11, 19) + ' UTC • Source: ibonav.aero';
+    if (meta) meta.textContent = 'Airport: ' + icao + ' • تعداد پیام: ' + messages.length + ' • دریافت: ' + new Date().toISOString().substring(11, 19) + ' UTC • Source: ibonav.aero';
     lastIbonavSnowtamFetchMs = Date.now();
   } catch (error) {
     content.textContent = 'دریافت زنده SNOWTAM ناموفق بود؛ اطلاعات دستی و سایر منابع اپلیکیشن بدون تغییر باقی می‌مانند.';
-    if (meta) meta.textContent = 'فرودگاه: ' + icao + ' • خطا: ' + String(error.message || error);
+    if (meta) meta.textContent = 'Airport: ' + icao + ' • خطا: ' + String(error.message || error);
     console.warn('[Ibonav] SNOWTAM feed failed:', error);
   } finally {
     ibonavSnowtamFetchInProgress = false;
@@ -4166,7 +4166,7 @@ const GLOBAL_WIND_AIRPORTS = {
   'ORBI': { icao: 'ORBI', name: 'بغداد عراق', en: 'Baghdad International', fir: 'ORBB', lat: 33.263, lon: 44.234 },
   'LTFM': { icao: 'LTFM', name: 'استانبول ترکیه', en: 'Istanbul Airport', fir: 'LTBB', lat: 41.275, lon: 28.751 },
   'EGLL': { icao: 'EGLL', name: 'لندن هیترو', en: 'London Heathrow', fir: 'EGTT', lat: 51.470, lon: -0.454 },
-  'LFPG': { icao: 'LFPG', name: 'پاریس شارل دوگل', en: 'Paris Charles de Gaulle', fir: 'LFFF', lat: 49.009, lon: 2.547 },
+  'LFPG': { icao: 'LFPG', name: 'FTریس شارل دوگل', en: 'Paris Charles de Gaulle', fir: 'LFFF', lat: 49.009, lon: 2.547 },
   'EDDF': { icao: 'EDDF', name: 'فرانکفورت آلمان', en: 'Frankfurt Airport', fir: 'EDGG', lat: 50.037, lon: 8.562 },
   'EHAM': { icao: 'EHAM', name: 'آمستردام هلند', en: 'Amsterdam Schiphol', fir: 'EHAA', lat: 52.308, lon: 4.764 },
   'KJFK': { icao: 'KJFK', name: 'نیویورک جی اف کندی', en: 'New York JFK', fir: 'KZNY', lat: 40.639, lon: -73.778 },
@@ -4242,7 +4242,7 @@ function selectWindAirport(icao, name, lat, lon, en, fir) {
 
   if (badge) badge.textContent = `${icao} • ${finalFir}`;
   if (nameEl) nameEl.textContent = `${finalName} (${finalEn})`;
-  if (coordsEl) coordsEl.textContent = `مختصات جغرافیایی: ${finalLat.toFixed(2)}° N, ${finalLon.toFixed(2)}° E • ناحیه پروازی: ${finalFir}`;
+  if (coordsEl) coordsEl.textContent = `Coordinates: ${finalLat.toFixed(2)}° N, ${finalLon.toFixed(2)}° E • FIR: ${finalFir}`;
   if (spotlightStation) spotlightStation.textContent = `${icao} (${finalEn})`;
 
   document.querySelectorAll('#wind-region-chips .apk-cloud-chip').forEach(btn => {
@@ -4382,10 +4382,10 @@ function selectFlightLevel(idx) {
   const validTime = document.getElementById('spotlight-valid-time');
 
   if (badge) badge.textContent = lvl.fl;
-  if (activeBadge) activeBadge.textContent = `سطح جاری: ${lvl.fl}`;
-  if (title) title.textContent = `ارتفاع: ${lvl.altFt} پا (~${Math.round(lvl.altFt * 0.3048)} متر) • فشار تراز: ${lvl.hPa}`;
+  if (activeBadge) activeBadge.textContent = `Current level: ${lvl.fl}`;
+  if (title) title.textContent = `Altitude: ${lvl.altFt} FT (~${Math.round(lvl.altFt * 0.3048)} متر) • Pressure level: ${lvl.hPa}`;
   if (vector) vector.textContent = `${lvl.dir}° / ${lvl.spd} KT`;
-  if (mps) mps.textContent = `معادل: ${Math.round(lvl.spd * 0.5144)} m/s • ${Math.round(lvl.spd * 1.852)} km/h`;
+  if (mps) mps.textContent = `Equivalent: ${Math.round(lvl.spd * 0.5144)} m/s • ${Math.round(lvl.spd * 1.852)} km/h`;
   if (temp) {
     temp.textContent = `${lvl.temp}°C`;
     temp.style.color = lvl.temp <= 0 ? '#0284C7' : '#EA580C';
@@ -4538,7 +4538,7 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
           const raw = extractIbonavRaw(message) || (typeof message === 'object' ? JSON.stringify(message) : String(message || ''));
           const body = document.createElement('pre');
           body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#1E293B;margin:0;';
-          body.textContent = raw || 'محتوای خام پیام در پاسخ موجود نبود.';
+          body.textContent = raw || 'محتوای خام پیام در FTسخ موجود نبود.';
           card.appendChild(body);
           const meta = document.createElement('div');
           meta.style.cssText = 'font-size:10px;color:#64748B;margin-top:5px;';
@@ -5023,7 +5023,7 @@ function renderCurrentAd() {
   img.classList.add(`anim-${effect}`);
 
   img.src = ad.image_url;
-  img.alt = ad.title || 'تبلیغات آنلاین';
+  img.alt = ad.title || 'Online advertisement';
   container.style.display = 'flex';
 
   // Render indicator dots if multiple active ads
@@ -5266,7 +5266,7 @@ function selectCloudAirport(icao, name, lat, lon, elev) {
 
   if (badge) badge.textContent = `${currentCloudStation.icao} • ${currentCloudStation.iata || '---'}`;
   if (nameEl) nameEl.textContent = `${currentCloudStation.nameEn} (${currentCloudStation.icao})`;
-  if (coordsEl) coordsEl.textContent = `ارتفاع فرودگاه: ${currentCloudStation.elev} پا MSL • مختصات: ${currentCloudStation.lat.toFixed(2)}°, ${currentCloudStation.lon.toFixed(2)}°`;
+  if (coordsEl) coordsEl.textContent = `ارتفاع Airport: ${currentCloudStation.elev} FT MSL • مختصات: ${currentCloudStation.lat.toFixed(2)}°, ${currentCloudStation.lon.toFixed(2)}°`;
   if (firEl) firEl.textContent = currentCloudStation.fir || 'FIR';
 
   document.querySelectorAll('#cloud-region-chips .apk-cloud-chip').forEach(btn => {
@@ -5505,7 +5505,7 @@ function updateCloudCoverageDom(data) {
   if (advisoryEl) {
     const topNum = data.cloudTopFl && data.cloudTopFl.startsWith('FL') ? parseInt(data.cloudTopFl.replace('FL', ''), 10) : 240;
     const safeFl = `FL${String((isNaN(topNum) ? 240 : topNum) + 20).padStart(3, '0')}`;
-    advisoryEl.textContent = `جهت انجام پرواز در هوای آزاد، اجتناب از تلاطم ابرها و عدم ورود به شرایط رسوب یخ، حداقل تراز پروازی پیشنهادی ${safeFl} یا بالاتر می‌باشد.`;
+    advisoryEl.textContent = `For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is ${safeFl} یا بالاتر می‌باشد.`;
   }
   if (sourceEl) sourceEl.textContent = 'Open-Meteo GFS Pressure Levels & Satellite IR';
   if (validEl) {
