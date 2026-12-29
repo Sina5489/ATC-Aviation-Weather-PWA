@@ -2,12 +2,12 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
   const errors = [];
   const translationRequests = [];
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
-      const context = await browser.newContext({ timezoneId: 'Europe/Berlin', locale: 'en-DE', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
+      const context = await browser.newContext({ timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
       await context.addInitScript(() => {
         const originalClose = window.close.bind(window);
         window.close = function (...args) {
