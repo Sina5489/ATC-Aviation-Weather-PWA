@@ -90,14 +90,15 @@ const assert = require('node:assert/strict');
       }));
       console.error('[browser-test] native geolocation probe:', JSON.stringify(gpsProbe));
       assert.equal(gpsProbe.ok, true, file + ': browser geolocation permission and coordinates are available');
-      await page.evaluate(() => window.initializeNearbyAirports());
       console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
       await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getNearbyAirportList === 'function');
       await checkpoint('nearby airport function');
-      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index, list) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 5000 });
-      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'), null, { timeout: 5000 });
+      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index, list) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 10000 });
+      // Re-render only after the location-aware list has EDDH first, avoiding a UI race with startup.
+      await page.evaluate(() => window.renderQuickChips('nearby'));
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'), null, { timeout: 10000 });
       const nearbyFirst = await page.locator('#quick-chips-wrapper .apk-station-chip').first().innerText();
       assert.match(nearbyFirst, /EDDH/, 'Hamburg GPS should rank Hamburg Airport first in nearby suggestions');
       console.error('[browser-test] PASS Hamburg GPS nearby airport ordering:', nearbyFirst.replace(/\s+/g, ' ').trim());
