@@ -215,7 +215,7 @@ const assert = require('node:assert/strict');
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
       assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'ltr');
-      await page.locator('[data-bs-dismiss="modal"]').first().click();
+      // Verify technical decoders while the Contact modal is open; no UI dismissal is needed.
 
       // Verify all four technical interpretation panels remain available in English.
       const decoderResult = await page.evaluate(raw => {
@@ -249,7 +249,6 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#wind-airport-search-input').locator('xpath=preceding-sibling::*').count(), 1, file + ': airplane icon remains beside WIND search');
       assert.equal(await page.locator('#cloud-airport-search-input').locator('xpath=preceding-sibling::*').count(), 1, file + ': airplane icon remains beside CLOUD search');
       console.log('PASS ' + file + ': English Contact, no language selector, LTR layout, search fields, and English METAR/TAF/SNOWTAM/CLOUD interpretation');
-      console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
       await context.close();
 
