@@ -2272,6 +2272,7 @@ const AIRPORT_COUNTRY_CODES = {
   'Australia':'AU','New Zealand':'NZ','Türkiye':'TR','Qatar':'QA'
 };
 LOCATION_AIRPORTS.forEach(apt => { apt.countryCode = AIRPORT_COUNTRY_CODES[apt.countryFa] || apt.countryCode || ''; });
+AIRPORTS.forEach(apt => { apt.countryCode = apt.countryCode || AIRPORT_COUNTRY_CODES[apt.countryFa] || (apt.icao.startsWith('OI') ? 'IR' : ''); });
 LOCATION_AIRPORTS.forEach(apt => {
   if (!AIRPORTS.some(existing => existing.icao === apt.icao)) AIRPORTS.push(apt);
 });
