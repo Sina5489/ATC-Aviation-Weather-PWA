@@ -117,6 +117,8 @@ const assert = require('node:assert/strict');
           active: document.querySelector('#filter-btn-iran')?.classList.contains('active'),
           selectedFilter: chipFilter,
           chips: document.querySelector('#quick-chips-wrapper')?.innerText || '',
+          renderedAirportCodes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || '',
+          renderedSearchQuery: document.querySelector('#quick-chips-wrapper')?.dataset.renderedSearchQuery || '',
           domesticAirportCount: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).length,
           domesticCodes: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).map(airport => airport.icao)
         };
