@@ -2170,7 +2170,7 @@ async function loadWorldAirportDatabase() {
       }
       out.push(value); return out;
     };
-    const lines = csv.split(/\\r?\\n/);
+    const lines = csv.split(/\r?\n/);
     const headers = parseRow(lines.shift() || '');
     const index = Object.fromEntries(headers.map((key, i) => [key, i]));
     const get = (row, key) => row[index[key]] || '';
