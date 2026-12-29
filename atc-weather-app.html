@@ -2180,10 +2180,19 @@ async function loadWorldAirportDatabase() {
       const type = get(row, 'type');
       if (!['large_airport', 'medium_airport', 'small_airport'].includes(type)) continue;
       const code = (get(row, 'gps_code') || get(row, 'ident') || '').toUpperCase();
-      if (!/^[A-Z0-9]{4}$/.test(code) || existing.has(code)) continue;
+      if (!/^[A-Z0-9]{4}$/.test(code)) continue;
       const lat = Number(get(row, 'latitude_deg')), lon = Number(get(row, 'longitude_deg'));
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
       const countryCode = get(row, 'iso_country').toUpperCase();
+      if (existing.has(code)) {
+        const curated = AIRPORTS.find(airport => airport.icao === code);
+        if (curated) {
+          curated.countryCode = curated.countryCode || countryCode;
+          curated.airportType = curated.airportType || get(row, 'type');
+          curated.scheduledService = curated.scheduledService || get(row, 'scheduled_service') === 'yes';
+        }
+        continue;
+      }
       let countryName = countryCode || 'International';
       try { if (displayNames && countryCode) countryName = displayNames.of(countryCode) || countryCode; } catch (_) {}
       const name = get(row, 'name') || code + ' Airport';
@@ -2332,7 +2341,11 @@ function getCountryDefaultAirports(countryCode, nearestAirport) {
     Number(b.scheduledService === true) - Number(a.scheduledService === true) ||
     a.icao.localeCompare(b.icao)
   );
-  if (nearestAirport && !candidates.some(a => a.icao === nearestAirport.icao)) candidates.unshift(nearestAirport);
+  // Always pin the nearest airport first, even when it is already in the country list.
+  if (nearestAirport) {
+    candidates = candidates.filter(a => a.icao !== nearestAirport.icao);
+    candidates.unshift(nearestAirport);
+  }
   if (candidates.length < 5 && nearestAirport?.countryFa) {
     const sameCountry = AIRPORTS.filter(a => a.countryFa === nearestAirport.countryFa);
     for (const airport of sameCountry) if (!candidates.some(a => a.icao === airport.icao)) candidates.push(airport);
