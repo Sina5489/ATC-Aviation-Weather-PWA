@@ -324,9 +324,9 @@ body {
 #home-airport-search-input::placeholder {
   color: rgba(211, 84, 0, 0.7) !important;
   font-weight: 500;
-  font-size: 13px;
-  direction: rtl;
-  text-align: right;
+  font-size: 12px;
+  direction: ltr;
+  text-align: left;
 }
 #home-airport-search-input:focus {
   border-color: #D35400 !important;
@@ -401,24 +401,25 @@ body {
 .apk-station-chip.selected .chip-iata {
   color: #E0F2FE;
 }
-.apk-station-chip .chip-name-fa {
-  font-size: 9.5px;
+.apk-station-chip .chip-name-en {
+  font-size: 10px;
   font-weight: 600;
-  max-width: 118px;
+  width: 100%;
+  max-width: 128px;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.25;
+  margin-top: 3px;
 }
-.apk-station-chip.domestic .chip-name-fa {
-  color: #0369A1;
-}
-.apk-station-chip.intl .chip-name-fa {
-  color: #7C2D12;
-}
-.apk-station-chip.selected .chip-name-fa {
-  color: #BAE6FD;
-}
+.apk-station-chip.domestic .chip-name-en { color: #0369A1; }
+.apk-station-chip.intl .chip-name-en { color: #7C2D12; }
+.apk-station-chip.selected .chip-name-en { color: #BAE6FD; }
 
 /* Standard Aviation Card */
 .atc-card {
@@ -1123,29 +1124,22 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
         </div>
 
         <!-- Filter Tabs: Domestic (10 Important), Foreign (10 Neighboring), All World -->
-        <div class="apk-filter-tabs mb-2" dir="rtl">
-          <button type="button" class="apk-filter-tab active" id="filter-btn-nearby" onclick="filterChips('nearby')">نزدیک من</button>
-          <button type="button" class="apk-filter-tab" id="filter-btn-iran" onclick="filterChips('iran')">فرودگاه‌های ایران</button>
-          <button type="button" class="apk-filter-tab" id="filter-btn-intl" onclick="filterChips('intl')">فرودگاه‌های خارجی</button>
-          <button type="button" class="apk-filter-tab" id="filter-btn-all" onclick="filterChips('all')">کلیه فرودگاه‌های جهان</button>
-        </div>
-
-        <!-- Search Input (10-char limit, soft orange border) + Dedicated Search Button -->
+        <!-- Airport search and five dynamic country defaults -->
         <div class="d-flex align-items-center gap-2 mb-2" dir="ltr">
           <div class="position-relative flex-grow-1">
             <i class="bi bi-airplane-engines position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #E67E22;"></i>
-            <input type="text" class="form-control ps-5" id="home-airport-search-input" maxlength="10" placeholder="کد ۴ حرفی یا نام فرودگاه..." oninput="handleAirportSearch(this.value)" onkeydown="if(event.key==='Enter') executeAirportSearch()">
+            <input type="text" class="form-control ps-5" id="home-airport-search-input" maxlength="10" placeholder="Search by ICAO code or airport name" oninput="handleAirportSearch(this.value)" onkeydown="if(event.key==='Enter') executeAirportSearch()">
           </div>
-          <button type="button" class="btn btn-dashboard-search" onclick="executeAirportSearch()" title="جستجو">
+          <button type="button" class="btn btn-dashboard-search" onclick="executeAirportSearch()" title="Search">
             <i class="bi bi-search"></i>
-            <span>جستجو</span>
+            <span>Search</span>
           </button>
         </div>
 
         <!-- Direct 4-letter ICAO Query Button (Appears if user types 4 letters) -->
         <div id="direct-icao-search-box" class="d-none mb-2">
           <button class="btn btn-sm w-100 text-white fw-bold" style="background: var(--ocean-blue);" onclick="fetchCustomIcaoWeather()">
-            <i class="bi bi-cloud-download me-1"></i> دریافت زنده اطلاعات فرودگاه <span id="custom-icao-text"></span> از AviationWeather.gov / ICAO
+            <i class="bi bi-cloud-download me-1"></i> Fetch live weather for <span id="custom-icao-text"></span> from AviationWeather.gov / ICAO
           </button>
         </div>
 
@@ -2148,7 +2142,8 @@ let AIRPORTS = [
   { icao: "KJFK", iata: "JFK", nameEn: "John F. Kennedy Intl", nameFa: "فرودگاه جان اف کندی نیویورک", cityFa: "نیویورک", countryFa: "ایالات متحده", lat: 40.639, lon: -73.778, elev: 13, fir: "KZNY" },
   { icao: "KLAX", iata: "LAX", nameEn: "Los Angeles Intl", nameFa: "فرودگاه بین‌المللی لس‌آنجلس", cityFa: "لس‌آنجلس", countryFa: "ایالات متحده", lat: 33.942, lon: -118.408, elev: 128, fir: "KZLA" },
   { icao: "RJTT", iata: "HND", nameEn: "Tokyo Haneda", nameFa: "فرودگاه بین‌المللی هانه‌دا توکیو", cityFa: "توکیو", countryFa: "ژاپن", lat: 35.549, lon: 139.779, elev: 35, fir: "RJJJ" }
-];
+]; 
+AIRPORTS.forEach(airport => { if (airport.icao.startsWith('OI') || airport.countryFa === 'ایران') airport.countryCode = 'IR'; });
 
 // Load the worldwide ICAO airport catalogue. Curated records above take priority,
 // especially for operational FIR metadata. OurAirports supplies location/identity only.
@@ -2201,6 +2196,8 @@ async function loadWorldAirportDatabase() {
         nameFa: name,
         cityFa: municipality,
         countryFa: countryName,
+        countryCode,
+        scheduledService: get(row, 'scheduled_service') === 'yes',
         lat, lon,
         elev: Number.isFinite(elevation) ? elevation : 0,
         fir: '',
@@ -2211,8 +2208,7 @@ async function loadWorldAirportDatabase() {
     }
     AIRPORTS = AIRPORTS.concat(added);
     worldAirportDatabaseStatus = 'loaded';
-    if (chipFilter === 'nearby') renderQuickChips('nearby');
-    else if (chipFilter === 'all') renderQuickChips('all');
+    if (chipFilter === 'defaults') renderQuickChips('defaults');
     console.info('[Airport database] OurAirports loaded:', added.length, 'additional ICAO airports');
     return added.length;
   } catch (error) {
@@ -2265,10 +2261,23 @@ const LOCATION_AIRPORTS = [
   {"icao":"LIRF","iata":"FCO","nameEn":"Rome Fiumicino","nameFa":"فرودگاه رم فیومیچینو","cityFa":"Rome","countryFa":"Italy","lat":41.8003,"lon":12.2389,"elev":13,"fir":""},
   {"icao":"LEMD","iata":"MAD","nameEn":"Adolfo Suárez Madrid-Barajas","nameFa":"فرودگاه مادرید","cityFa":"Madrid","countryFa":"Spain","lat":40.4719,"lon":-3.5626,"elev":2000,"fir":""}
 ];
+const AIRPORT_COUNTRY_CODES = {
+  'آلمان':'DE','Germany':'DE','هلند':'NL','Netherlands':'NL','بریتانیا':'GB','United Kingdom':'GB',
+  'فرانسه':'FR','France':'FR','اتریش':'AT','Austria':'AT','اسپانیا':'ES','Spain':'ES',
+  'ایتالیا':'IT','Italy':'IT','دانمارک':'DK','Denmark':'DK','سوئد':'SE','Sweden':'SE',
+  'بلژیک':'BE','Belgium':'BE','سوئیس':'CH','Switzerland':'CH','United States':'US',
+  'Canada':'CA','Mexico':'MX','Brazil':'BR','Argentina':'AR','South Africa':'ZA','Egypt':'EG',
+  'Kenya':'KE','Nigeria':'NG','United Arab Emirates':'AE','India':'IN','Singapore':'SG',
+  'Thailand':'TH','Malaysia':'MY','Japan':'JP','South Korea':'KR','China':'CN',
+  'Australia':'AU','New Zealand':'NZ','Türkiye':'TR','Qatar':'QA'
+};
+LOCATION_AIRPORTS.forEach(apt => { apt.countryCode = AIRPORT_COUNTRY_CODES[apt.countryFa] || apt.countryCode || ''; });
 LOCATION_AIRPORTS.forEach(apt => {
   if (!AIRPORTS.some(existing => existing.icao === apt.icao)) AIRPORTS.push(apt);
 });
 let nearbyAirportCoordinates = null;
+let nearbyAirportCountryCode = 'IR';
+let airportDefaultAirports = [];
 const TIMEZONE_AIRPORTS = {
   'Europe/Amsterdam': ['EHAM', 'EHRD', 'EHGG', 'EBBR'],
   'Europe/London': ['EGLL', 'EGKK', 'EGGW', 'EGCC'],
@@ -2308,28 +2317,70 @@ function airportDistanceKm(a, b) {
   return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
 }
 function getNearbyAirportList() {
-  if (nearbyAirportCoordinates) {
-    return AIRPORTS.filter(a => Number.isFinite(a.lat) && Number.isFinite(a.lon) && (a.lat !== 0 || a.lon !== 0))
-      .map(a => ({ apt: a, distance: airportDistanceKm(nearbyAirportCoordinates, a) }))
-      .sort((a,b) => a.distance-b.distance).slice(0, 12).map(x => x.apt);
-  }
-  let zone = '';
-  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
-  const ids = TIMEZONE_AIRPORTS[zone] || [];
-  const local = ids.map(id => AIRPORTS.find(a => a.icao === id)).filter(Boolean);
-  return local.length ? local : LOCATION_AIRPORTS.map(seed => AIRPORTS.find(a => a.icao === seed.icao)).filter(Boolean).slice(0, 20);
+  if (!nearbyAirportCoordinates) return [];
+  return AIRPORTS.filter(a => Number.isFinite(a.lat) && Number.isFinite(a.lon) && (a.lat !== 0 || a.lon !== 0))
+    .map(a => ({ apt: a, distance: airportDistanceKm(nearbyAirportCoordinates, a) }))
+    .sort((a,b) => a.distance-b.distance).map(x => x.apt);
 }
-function initializeNearbyAirports() {
-  const refresh = () => { if (chipFilter === 'nearby') renderQuickChips('nearby'); };
-  if (!navigator.geolocation) { refresh(); return; }
-  navigator.geolocation.getCurrentPosition(
-    position => {
-      nearbyAirportCoordinates = { lat: position.coords.latitude, lon: position.coords.longitude };
-      refresh();
-    },
-    () => refresh(),
-    { enableHighAccuracy: false, timeout: 8000, maximumAge: 86400000 }
+function getCountryDefaultAirports(countryCode, nearestAirport) {
+  if (!countryCode) return nearestAirport ? [nearestAirport] : [];
+  const rank = { large_airport: 0, medium_airport: 1, small_airport: 2 };
+  let candidates = AIRPORTS.filter(a => a.countryCode === countryCode);
+  candidates.sort((a,b) =>
+    (rank[a.airportType] ?? 3) - (rank[b.airportType] ?? 3) ||
+    Number(b.scheduledService === true) - Number(a.scheduledService === true) ||
+    a.icao.localeCompare(b.icao)
   );
+  if (nearestAirport && !candidates.some(a => a.icao === nearestAirport.icao)) candidates.unshift(nearestAirport);
+  if (candidates.length < 5 && nearestAirport?.countryFa) {
+    const sameCountry = AIRPORTS.filter(a => a.countryFa === nearestAirport.countryFa);
+    for (const airport of sameCountry) if (!candidates.some(a => a.icao === airport.icao)) candidates.push(airport);
+  }
+  return candidates.slice(0, 5);
+}
+function applyIranAirportDefaults() {
+  nearbyAirportCoordinates = null;
+  nearbyAirportCountryCode = 'IR';
+  airportDefaultAirports = ['OIII', 'OIIE', 'OIMM', 'OISS', 'OIFM']
+    .map(icao => AIRPORTS.find(a => a.icao === icao)).filter(Boolean);
+  const fallbackAirport = AIRPORTS.find(a => a.icao === 'OIII') || AIRPORTS[0];
+  const changed = currentAirport?.icao !== fallbackAirport.icao;
+  currentAirport = fallbackAirport;
+  renderQuickChips('defaults');
+  updateActiveAirportBanner();
+  if (changed) {
+    currentCloudStation = {
+      icao: fallbackAirport.icao, nameFa: fallbackAirport.nameFa || fallbackAirport.nameEn,
+      nameEn: fallbackAirport.nameEn, lat: fallbackAirport.lat, lon: fallbackAirport.lon,
+      elev: fallbackAirport.elev || 0, fir: fallbackAirport.fir || ''
+    };
+    loadAllDataForAirport(fallbackAirport.icao);
+    loadIbonavOperationalBulletins(true);
+  }
+}
+async function initializeNearbyAirports() {
+  // Never trigger a browser permission prompt. GPS is used only when access was
+  // already granted by the user in the browser or device settings.
+  if (!navigator.geolocation || !navigator.permissions?.query) {
+    applyIranAirportDefaults();
+    return;
+  }
+  let permission;
+  try { permission = await navigator.permissions.query({ name: 'geolocation' }); }
+  catch (_) { applyIranAirportDefaults(); return; }
+  if (permission.state !== 'granted') {
+    applyIranAirportDefaults();
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(position => {
+    nearbyAirportCoordinates = { lat: position.coords.latitude, lon: position.coords.longitude };
+    const nearestAirport = getNearbyAirportList()[0];
+    if (!nearestAirport) { applyIranAirportDefaults(); return; }
+    nearbyAirportCountryCode = nearestAirport.countryCode || '';
+    airportDefaultAirports = getCountryDefaultAirports(nearbyAirportCountryCode, nearestAirport);
+    selectAirport(nearestAirport);
+    renderQuickChips('defaults');
+  }, () => applyIranAirportDefaults(), { enableHighAccuracy: false, timeout: 8000, maximumAge: 86400000 });
 }
 
 let currentAirport = AIRPORTS[0]; // OIIE default
@@ -2355,9 +2406,10 @@ let ibonavSnowtamFetchInProgress = false;
 document.addEventListener('DOMContentLoaded', () => {
   startLiveUtcClock();
   loadStoredPreferences();
-  renderQuickChips(chipFilter);
-  initializeNearbyAirports();
-  loadWorldAirportDatabase();
+  airportDefaultAirports = ['OIII', 'OIIE', 'OIMM', 'OISS', 'OIFM']
+    .map(icao => AIRPORTS.find(a => a.icao === icao)).filter(Boolean);
+  renderQuickChips('defaults');
+  loadWorldAirportDatabase().then(() => initializeNearbyAirports());
   updateActiveAirportBanner();
   loadAllDataForAirport(currentAirport.icao);
   loadIbonavOperationalBulletins(true);
@@ -2449,20 +2501,12 @@ function openAirportWeatherScreen() {
 }
 
 // 3. Airport Selection and Horizontal LazyRow Chips (Matches HomeScreen.kt)
-function renderQuickChips(filter = 'iran', searchQuery = '') {
-  chipFilter = filter;
+function renderQuickChips(filter = 'defaults', searchQuery = '') {
+  chipFilter = 'defaults';
   const container = document.getElementById('quick-chips-wrapper');
   if (!container) return;
-  container.dataset.activeFilter = filter;
+  container.dataset.activeFilter = 'defaults';
   container.innerHTML = '';
-
-  // Update filter tabs
-  ['nearby', 'iran', 'intl', 'all'].forEach(f => {
-    const btn = document.getElementById(`filter-btn-${f}`);
-    if (btn) {
-      btn.classList.toggle('active', f === filter);
-    }
-  });
 
   let list = [];
   if (searchQuery && searchQuery.trim() !== '') {
@@ -2470,65 +2514,51 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
     list = AIRPORTS.filter(a =>
       a.icao.toLowerCase().includes(q) ||
       (a.iata && a.iata.toLowerCase().includes(q)) ||
-      (a.nameEn && a.nameEn.toLowerCase().includes(q)) ||
-      (a.nameFa && a.nameFa.includes(q)) ||
-      (a.cityFa && a.cityFa.toLowerCase().includes(q)) ||
-      (a.countryFa && a.countryFa.toLowerCase().includes(q))
-    );
+      (a.nameEn && a.nameEn.toLowerCase().includes(q))
+    ).sort((a,b) => a.icao.localeCompare(b.icao)).slice(0, 5);
   } else {
-    if (filter === 'nearby') {
-      list = getNearbyAirportList();
-    } else if (filter === 'iran') {
-      // Build the domestic list in the canonical ICAO order so it cannot inherit
-      // the nearby/timezone ordering used by another filter.
-      list = DEFAULT_DOMESTIC_ICAOS
-        .map(icao => AIRPORTS.find(airport => airport.icao === icao))
-        .filter(Boolean);
-    } else if (filter === 'intl') {
-      list = AIRPORTS.filter(a => DEFAULT_NEIGHBORING_ICAOS.includes(a.icao))
-        .sort((a, b) => DEFAULT_NEIGHBORING_ICAOS.indexOf(a.icao) - DEFAULT_NEIGHBORING_ICAOS.indexOf(b.icao));
-    } else {
-      list = AIRPORTS;
+    if (!airportDefaultAirports.length) {
+      airportDefaultAirports = ['OIII', 'OIIE', 'OIMM', 'OISS', 'OIFM']
+        .map(icao => AIRPORTS.find(a => a.icao === icao)).filter(Boolean);
     }
+    list = airportDefaultAirports.slice(0, 5);
   }
 
-  container.dataset.renderedAirportCodes = list.slice(0, 20).map(apt => apt.icao).join(',');
+  container.dataset.renderedAirportCodes = list.map(apt => apt.icao).join(',');
   container.dataset.renderedSearchQuery = searchQuery || '';
-  list.slice(0, 20).forEach(apt => {
+  list.forEach(apt => {
     const chip = document.createElement('div');
     const isSelected = apt.icao === currentAirport.icao;
-    const isDom = apt.icao.startsWith('OI') || apt.countryFa === 'ایران';
-    chip.className = `apk-station-chip ${isSelected ? 'selected' : ''} ${isDom ? 'domestic' : 'intl'}`;
-    chip.title = `${apt.icao} - ${apt.nameFa || apt.nameEn}`;
-    const iataSpan = apt.iata ? `<span class="chip-iata"> / ${apt.iata}</span>` : '';
-    chip.innerHTML = `
-      <div class="chip-codes">${apt.icao}${iataSpan}</div>
-      <div class="chip-name-fa">${apt.nameFa || apt.nameEn}</div>
-    `;
+    const isDom = apt.icao.startsWith('OI') || apt.countryCode === 'IR' || apt.countryFa === 'ایران';
+    chip.className = \`apk-station-chip \${isSelected ? 'selected' : ''} \${isDom ? 'domestic' : 'intl'}\`;
+    chip.title = \`\${apt.icao} - \${apt.nameEn || apt.icao}\`;
+    const iataSpan = apt.iata ? \`<span class="chip-iata"> / \${apt.iata}</span>\` : '';
+    chip.innerHTML = \`
+      <div class="chip-codes">\${apt.icao}\${iataSpan}</div>
+      <div class="chip-name-en"></div>
+    \`;
+    chip.querySelector('.chip-name-en').textContent = apt.nameEn || apt.icao;
     chip.onclick = () => selectAirport(apt);
     container.appendChild(chip);
   });
 }
 
-function filterChips(type) {
+function filterChips() {
   const searchInput = document.getElementById('home-airport-search-input');
-  const q = searchInput ? searchInput.value : '';
-  renderQuickChips(type, q);
+  renderQuickChips('defaults', searchInput ? searchInput.value : '');
 }
 
 function handleAirportSearch(val) {
   const directBox = document.getElementById('direct-icao-search-box');
   const customText = document.getElementById('custom-icao-text');
   const trimmed = val.trim().toUpperCase();
-
   if (trimmed.length === 4 && /^[A-Z]{4}$/.test(trimmed)) {
     if (directBox) directBox.classList.remove('d-none');
     if (customText) customText.textContent = trimmed;
-  } else {
-    if (directBox) directBox.classList.add('d-none');
+  } else if (directBox) {
+    directBox.classList.add('d-none');
   }
-
-  renderQuickChips(chipFilter, val);
+  renderQuickChips('defaults', val);
 }
 
 function executeAirportSearch() {
@@ -2609,8 +2639,8 @@ function selectAirport(apt) {
     icao: apt.icao,
     nameFa: apt.nameFa || apt.nameEn,
     nameEn: apt.nameEn,
-    lat: apt.lat || 35.41,
-    lon: apt.lon || 51.15,
+    lat: Number.isFinite(apt.lat) ? apt.lat : 35.41,
+    lon: Number.isFinite(apt.lon) ? apt.lon : 51.15,
     elev: apt.elev !== undefined ? apt.elev : 0,
     fir: apt.fir || ''
   };
@@ -2647,7 +2677,7 @@ function updateActiveAirportBanner() {
     scopePill.style.background = isDom ? '#F0FDF4' : '#FFF7ED';
     scopePill.style.color = isDom ? '#15803D' : '#C2410C';
   }
-  if (name) name.textContent = currentAirport.nameFa || currentAirport.nameEn;
+  if (name) name.textContent = currentAirport.nameEn || currentAirport.nameFa;
   if (city) city.textContent = `${currentAirport.nameEn} • ${currentAirport.cityFa}، ${currentAirport.countryFa} • FIR ${currentAirport.fir || '--'} • Elev: ${currentAirport.elev || 0} FT`;
 
   // Update screen subtitles to mirror Kotlin screens
