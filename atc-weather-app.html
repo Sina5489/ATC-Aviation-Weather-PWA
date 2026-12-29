@@ -3740,7 +3740,7 @@ function buildLiveSurfaceHtml(surface) {
   const windStr = surface.windSpd !== null ? `${surface.windDir !== null ? surface.windDir : '--'}° / ${surface.windSpd} KT` : '--';
   return `
     <div class="d-flex justify-content-between align-items-center mb-1 gap-2 flex-wrap">
-      <div class="fw-bold persian-text" style="font-size: 11.5px; color: #15803D;">
+      <div class="fw-bold" style="font-size: 11.5px; color: #15803D;">
         <i class="bi bi-broadcast-pin me-1"></i>Live Airport Conditions (Open-Meteo):
       </div>
       <span class="badge bg-success date-time-nowrap" dir="ltr" style="font-size: 10px;">${surface.timeUtc}</span>
@@ -4705,7 +4705,7 @@ function startSafeDownload(filename, displayName) {
     navigator.clipboard.writeText(url).catch(() => {});
   }
 
-  // 2. Open directly in a new window/tab to break out of iframe sandbox
+  // 2. Open directly in a new window/tab to break out of the iframe sandbox
   let popSucceeded = false;
   try {
     const win = window.open(url, '_blank');
@@ -4716,7 +4716,7 @@ function startSafeDownload(filename, displayName) {
     console.warn("Popup blocked or disallowed:", e);
   }
 
-  // 3. Display comprehensive Persian feedback banner with copyable link
+  // 3. Display English download feedback banner with copyable link
   showDownloadDirectBox(filename, url, displayName, popSucceeded);
 }
 
@@ -4726,25 +4726,25 @@ function showDownloadDirectBox(filename, url, displayName, popSucceeded) {
     toastContainer.innerHTML = `
       <div class="p-2">
         <div class="d-flex justify-content-between align-items-center mb-1">
-          <strong class="text-primary"><i class="bi bi-cloud-check-fill me-1"></i> ${displayName} آماده دانلود است</strong>
-          <span class="badge bg-success">لینک مستقیم</span>
+          <strong class="text-primary"><i class="bi bi-cloud-check-fill me-1"></i> ${displayName} is ready to download</strong>
+          <span class="badge bg-success">Direct link</span>
         </div>
         <p class="small text-muted mb-2">
           ${popSucceeded 
-            ? 'فایل در تب جدید مرورگر باز شد تا بدون مسدودسازی دانلود گردد.' 
-            : 'به دلیل سیاست امنیتی کادر پیش‌نمایش، لطفاً لینک مستقیم زیر را باز فرمایید:'}
+            ? 'The file was opened in a new browser tab to allow direct download.' 
+            : 'The preview frame security policy may block downloads. Open the direct link below:'}
         </p>
         <div class="input-group input-group-sm mb-2" dir="ltr">
           <input type="text" class="form-control form-control-sm font-monospace" value="${url}" readonly id="direct-dl-input" onclick="this.select()">
           <button class="btn btn-primary" type="button" onclick="copyFromInput('direct-dl-input')">
-            <i class="bi bi-clipboard me-1"></i> کپی لینک
+            <i class="bi bi-clipboard me-1"></i> Copy link
           </button>
           <a href="${url}" target="_blank" class="btn btn-outline-success">
-            <i class="bi bi-box-arrow-up-right me-1"></i> باز کردن
+            <i class="bi bi-box-arrow-up-right me-1"></i> Open
           </a>
         </div>
-        <small class="text-secondary d-block" dir="rtl">
-          💡 <strong>راهکار دوم:</strong> می‌توانید از منوی بالای پنل AI Studio (آیکون ۳ نقطه یا چرخ‌دنده) گزینه <strong>Export as ZIP</strong> را برای دانلود سورس و فایل‌ها انتخاب کنید.
+        <small class="text-secondary d-block" dir="ltr">
+          💡 <strong>Alternative:</strong> Use the AI Studio menu and choose <strong>Export as ZIP</strong> to download the source files.
         </small>
       </div>
     `;
@@ -4752,7 +4752,7 @@ function showDownloadDirectBox(filename, url, displayName, popSucceeded) {
     toastContainer.classList.remove('d-none');
     toastContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } else {
-    prompt(`آدرس مستقیم دانلود ${displayName}:\n(آن را در تب جدید مرورگر باز کنید)`, url);
+    prompt(`Direct download URL for ${displayName}:\n(Open it in a new browser tab)`, url);
   }
 }
 
