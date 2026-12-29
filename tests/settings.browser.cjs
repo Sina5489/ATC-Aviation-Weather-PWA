@@ -18,14 +18,6 @@ const assert = require('node:assert/strict');
         window.addEventListener('pagehide', event => console.error('[browser-test] pagehide fired; persisted=' + event.persisted));
         window.addEventListener('unload', () => console.error('[browser-test] unload fired'));
         window.__originalWindowClose = originalClose;
-        Object.defineProperty(navigator, 'geolocation', {
-          configurable: true,
-          value: {
-            getCurrentPosition(success) {
-              success({ coords: { latitude: 53.5511, longitude: 9.9937, accuracy: 10 }, timestamp: Date.now() });
-            }
-          }
-        });
       });
       context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
       const page = await context.newPage();
