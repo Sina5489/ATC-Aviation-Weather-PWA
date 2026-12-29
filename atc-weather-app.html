@@ -2492,6 +2492,8 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
     }
   }
 
+  container.dataset.renderedAirportCodes = list.slice(0, 20).map(apt => apt.icao).join(',');
+  container.dataset.renderedSearchQuery = searchQuery || '';
   list.slice(0, 20).forEach(apt => {
     const chip = document.createElement('div');
     const isSelected = apt.icao === currentAirport.icao;
