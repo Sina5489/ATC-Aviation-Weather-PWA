@@ -1472,12 +1472,12 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-translate" style="font-size: 20px; color: var(--metar-interp-header);"></i>
-            <h6 class="fw-bold mb-0 persian-text" style="color: var(--metar-interp-header);">تفسیر و ترجمه فارسی گزارش METAR</h6>
+            <h6 class="fw-bold mb-0 persian-text" style="color: var(--metar-interp-header);">METAR Interpretation</h6>
           </div>
-          <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(37, 131, 216, 0.2); color: var(--metar-interp-header); font-size: 11px;">تفسیر فارسی</span>
+          <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(37, 131, 216, 0.2); color: var(--metar-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
         </div>
-        <div id="metar-persian-interpretation" class="persian-text" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--metar-interp-text);">
-          در حال آماده‌سازی تفسیر فارسی METAR...
+        <div id="metar-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--metar-interp-text);">
+          در حال آماده‌سازی ENGLISH INTERPRETATION METAR...
         </div>
       </div>
     </section>
@@ -1542,12 +1542,12 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-translate" style="font-size: 20px; color: var(--taf-interp-header);"></i>
-            <h6 class="fw-bold mb-0 persian-text" style="color: var(--taf-interp-header);">تفسیر و ترجمه فارسی پیش‌بینی TAF</h6>
+            <h6 class="fw-bold mb-0 persian-text" style="color: var(--taf-interp-header);">TAF Interpretation</h6>
           </div>
-          <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(21, 154, 133, 0.2); color: var(--taf-interp-header); font-size: 11px;">تفسیر فارسی</span>
+          <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(21, 154, 133, 0.2); color: var(--taf-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
         </div>
-        <div id="taf-persian-interpretation" class="persian-text" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--taf-interp-text);">
-          در حال بارگذاری و تفسیر فارسی پیش‌بینی TAF...
+        <div id="taf-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--taf-interp-text);">
+          در حال بارگذاری و ENGLISH INTERPRETATION پیش‌بینی TAF...
         </div>
       </div>
     </section>
@@ -1951,11 +1951,11 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-translate" style="font-size: 20px; color: var(--snowtam-interp-header);"></i>
-              <h6 class="fw-bold mb-0 persian-text" style="color: var(--snowtam-interp-header);">تفسیر و رمزگشایی فارسی SNOWTAM</h6>
+              <h6 class="fw-bold mb-0 persian-text" style="color: var(--snowtam-interp-header);">SNOWTAM Interpretation</h6>
             </div>
-            <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(217, 138, 36, 0.2); color: var(--snowtam-interp-header); font-size: 11px;">تفسیر فارسی</span>
+            <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(217, 138, 36, 0.2); color: var(--snowtam-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
           </div>
-          <div id="snowtam-persian-interpretation" class="persian-text" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--snowtam-interp-text);">
+          <div id="snowtam-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--snowtam-interp-text);">
             در حال بررسی گزارش...
           </div>
         </div>
@@ -3445,101 +3445,33 @@ function parseTaf(raw, icaoFallback) {
   const issueTime = timeMatch ? timeMatch[1] : '--';
   const validPeriod = timeMatch ? timeMatch[2] : '--';
 
-  const persianInterpretation = decodeTafPersian(clean, icaoFallback, issueTime, validPeriod);
+  const englishInterpretation = decodeTafEnglish(clean, icaoFallback, issueTime, validPeriod);
 
   return {
     icao: icaoFallback,
     rawTaf: raw,
     issueTime,
     validPeriod,
-    persianInterpretation,
+    englishInterpretation,
     source: "AviationWeather.gov WIFS"
   };
 }
 
-function decodeTafPersian(clean, icao, issueTime, validPeriod) {
-  let lines = [];
-  lines.push(`📋 تفسیر فنی پیش‌بینی فرودگاهی (TAF) برای فرودگاه ${icao}:`);
-
-  if (issueTime && issueTime.length === 7) {
-    const day = issueTime.substring(0, 2);
-    const hour = issueTime.substring(2, 4);
-    const min = issueTime.substring(4, 6);
-    lines.push(`🕒 زمان صدور گزارش: روز ${day} ساعت ${hour}:${min} یو‌تی‌سی (UTC)`);
-  }
-
-  if (validPeriod && validPeriod.includes('/')) {
-    const [from, to] = validPeriod.split('/');
-    if (from.length === 4 && to.length === 4) {
-      lines.push(`📅 دوره اعتبار: از ساعت ${from.substring(2, 4)}:00 روز ${from.substring(0, 2)} تا ساعت ${to.substring(2, 4)}:00 روز ${to.substring(0, 2)} (UTC)\n`);
-    }
-  }
-
-  // Split into base and change groups
-  const groups = clean.split(/(?=\b(?:TEMPO|BECMG|PROB\d{2}|FM\d{6})\b)/g);
-  groups.forEach((part, idx) => {
-    const text = part.trim();
-    if (!text) return;
-
-    let title = "🔹 پیش‌بینی پایه و اصلی فرودگاه:";
-    if (text.startsWith("BECMG")) title = "🔄 تغییر تدریجی شرایط (BECMG):";
-    else if (text.startsWith("TEMPO")) title = "⏱ نوسانات موقت و گذرا (TEMPO):";
-    else if (text.startsWith("PROB")) title = `🎲 تغییر با احتمال وقوع (${text.substring(0, 6)}):`;
-    else if (text.startsWith("FM")) title = `⏩ تغییر مداوم از زمان مشخص (${text.substring(0, 8)}):`;
-
-    lines.push(title);
-
-    // Wind
-    const windM = text.match(/\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b/);
-    if (windM) {
-      const dir = windM[1];
-      const spd = windM[2];
-      const gust = windM[3] ? `، تندباد تا ${windM[3]} نات` : '';
-      const kmh = Math.round(parseInt(spd, 10) * 1.852);
-      lines.push(`  • باد: ${dir === 'VRB' ? 'جهت متغیر' : dir + ' درجه'} با سرعت ${spd} نات (${kmh} km/h)${gust}`);
-    }
-
-    // Visibility - Filter out dates, times, FM, PROB, clouds, and winds first to avoid picking up date/time digits
-    const textWithoutTimes = text
-      .replace(/\b\d{4}\/\d{4}\b/g, ' ')
-      .replace(/\b\d{6}Z?\b/g, ' ')
-      .replace(/\bFM\d{6}\b/g, ' ')
-      .replace(/\bPROB\d{2}\b/g, ' ')
-      .replace(/\b(?:FEW|SCT|BKN|OVC|VV)\d{3}(?:CB|TCU)?\b/g, ' ')
-      .replace(/\b(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\b/g, ' ');
-
-    const visM = textWithoutTimes.match(/\b(\d{4})\b/);
-    if (visM && parseInt(visM[1], 10) <= 9999) {
-      const v = parseInt(visM[1], 10);
-      lines.push(`  • دید افقی: ${v >= 9999 ? '۱۰ کیلومتر یا بیشتر (دید عالی)' : v + ' متر'}`);
-    } else if (text.includes("CAVOK")) {
-      lines.push(`  • شرایط جوی و دید: کاملاً مساعد (CAVOK - دید بالای ۱۰ کیلومتر بدون ابر زیر ۱۵۰۰ متر)`);
-    }
-
-    // Weather
-    const wxM = text.match(/\b([+-]?(?:TS|SH|FZ)?(?:RA|SN|DZ|GR|GS|FG|BR|HZ|FU|DU|SQ)+|NSW)\b/);
-    if (wxM && wxM[1] !== "TAF") {
-      lines.push(`  • پدیده جوی: ${decodeWeatherPhenomenaFa(wxM[1])}`);
-    }
-
-    // Clouds
-    const cloudMatches = [...text.matchAll(/\b(FEW|SCT|BKN|OVC|NSC|SKC|CLR)(\d{3})?(CB|TCU)?\b/g)];
-    if (cloudMatches.length > 0) {
-      const cList = cloudMatches.map(m => {
-        const type = m[1];
-        const ft = m[2] ? parseInt(m[2], 10) * 100 : null;
-        const conv = m[3] ? ` (${m[3]})` : '';
-        const typeFa = { FEW: 'اندکی ابر', SCT: 'ابرهای پراکنده', BKN: 'نیمه ابری', OVC: 'تمام ابری', NSC: 'بدون ابر قابل توجه', SKC: 'آسمان صاف' }[type] || type;
-        return ft ? `${typeFa} در ${ft} پا${conv}` : typeFa;
-      });
-      lines.push(`  • وضعیت ابرها: ${cList.join(' | ')}`);
-    }
-
-    lines.push('');
-  });
-
-  return lines.join('\n');
+function decodeTafEnglish(clean,icao,issueTime,validPeriod){
+ const out=[`TAF interpretation for ${icao}.`];
+ if(issueTime&&issueTime.length===7)out.push(`Issue time: day ${issueTime.slice(0,2)} at ${issueTime.slice(2,4)}:${issueTime.slice(4,6)} UTC.`);
+ if(validPeriod&&validPeriod.includes('/'))out.push('Validity: '+validPeriod.replace('/',' to ')+' UTC.');
+ const groups=clean.split(/(?=\\b(?:TEMPO|BECMG|PROB\\d{2}|FM\\d{6})\\b)/g);
+ groups.forEach((p,i)=>{const s=p.trim();if(!s)return;let title=i===0?'Base forecast':'Forecast change';if(s.startsWith('BECMG'))title='Becoming (BECMG)';else if(s.startsWith('TEMPO'))title='Temporary conditions (TEMPO)';else if(s.startsWith('PROB'))title='Probability group ('+s.slice(0,6)+')';else if(s.startsWith('FM'))title='From '+s.slice(2,8)+' UTC (FM)';out.push(title+':');
+ const w=s.match(/\\b(VRB|\\d{3})(\\d{2,3})(?:G(\\d{2,3}))?KT\\b/);if(w)out.push(`  Wind: ${w[1]} at ${w[2]} KT${w[3]?' gusting '+w[3]+' KT':''}.`);
+ const cleanVis=s.replace(/\\b\\d{4}\\/\\d{4}\\b/g,' ').replace(/\\b\\d{6}Z?\\b/g,' ').replace(/\\bFM\\d{6}\\b/g,' ').replace(/\\bPROB\\d{2}\\b/g,' ').replace(/\\b(?:FEW|SCT|BKN|OVC|VV)\\d{3}(?:CB|TCU)?\\b/g,' ').replace(/\\b(?:\\d{3}|VRB)\\d{2,3}(?:G\\d{2,3})?KT\\b/g,' ');
+ const v=cleanVis.match(/\\b(\\d{4})\\b/);if(v)out.push('  Visibility: '+(parseInt(v[1],10)>=9999?'10 km or more':v[1]+' m')+'.');else if(s.includes('CAVOK'))out.push('  Conditions: CAVOK.');
+ const wx=s.match(/\\b([+-]?(?:VC)?(?:TS|SH|FZ|BL|DR|MI|PR|BC)?(?:RA|SN|DZ|GR|GS|FG|BR|HZ|FU|DU|SA|SQ|SS|DS|IC|PL)+|NSW)\\b/);if(wx)out.push('  Weather: '+decodeWeatherPhenomenaEn(wx[1])+'.');
+ const cl=[...s.matchAll(/\\b(FEW|SCT|BKN|OVC|NSC|SKC|CLR|VV)(\\d{3})?(CB|TCU)?\\b/g)];if(cl.length)out.push('  Clouds: '+cl.map(m=>({FEW:'Few',SCT:'Scattered',BKN:'Broken',OVC:'Overcast',NSC:'No significant cloud',SKC:'Sky clear',CLR:'Clear',VV:'Vertical visibility'}[m[1]]||m[1])+(m[2]?' at '+(parseInt(m[2],10)*100)+' FT':'')+(m[3]?' '+m[3]:'')).join('; ')+'.');
+ });return out.join('\\n');
 }
+
+// 8. SNOWTAM Handler
 
 // 8. SNOWTAM Handler (Raw First, Then Persian Interpretation)
 function isValidIcaoSnowtam(raw) {
@@ -3640,7 +3572,7 @@ function renderSnowtamView() {
   const issueText = document.getElementById('snowtam-issue-text');
   const runwayText = document.getElementById('snowtam-runway-text');
   const sourceText = document.getElementById('snowtam-source-text');
-  const interpBox = document.getElementById('snowtam-persian-interpretation');
+  const interpBox = document.getElementById('snowtam-english-interpretation');
   const visualizer = document.getElementById('snowtam-visualizer-section');
 
   const snowtam = storedSnowtams.find(s => s.icao === currentAirport.icao) || null;
@@ -3657,9 +3589,9 @@ function renderSnowtamView() {
   if (activeContainer) activeContainer.classList.remove('d-none');
 
   if (rawBox) rawBox.textContent = snowtam.raw;
-  if (issueText) issueText.textContent = `زمان صدور: ${snowtam.issueTimeUtc || '12:00 UTC'}`;
-  if (runwayText) runwayText.textContent = `باند: ${snowtam.runway || '--'}`;
-  if (sourceText) sourceText.textContent = `منبع: ${snowtam.source || 'AFTN / OPMET'}`;
+  if (issueText) issueText.textContent = `Issue time: ${snowtam.issueTimeUtc || '12:00 UTC'}`;
+  if (runwayText) runwayText.textContent = `Runway: ${snowtam.runway || '--'}`;
+  if (sourceText) sourceText.textContent = `Source: ${snowtam.source || 'AFTN / OPMET'}`;
 
   if (!isValidIcaoSnowtam(snowtam.raw)) {
     if (interpBox) {
@@ -3671,16 +3603,16 @@ function renderSnowtamView() {
 
   if (interpBox) {
     const interp = [
-      `📍 باند ارزیابی‌شده: باند ${snowtam.runway}`,
-      `🔢 کدهای ارزیابی شرایط باند (RWYCC) برای بخش‌های سه‌گانه:`,
-      `   • یک‌سوم اول: کد ${snowtam.rwycc1} ➔ ${decodeRwyccBrakingFa(snowtam.rwycc1)}`,
-      `   • یک‌سوم وسط: کد ${snowtam.rwycc2} ➔ ${decodeRwyccBrakingFa(snowtam.rwycc2)}`,
-      `   • یک‌سوم آخر: کد ${snowtam.rwycc3} ➔ ${decodeRwyccBrakingFa(snowtam.rwycc3)}`,
-      `⚠️ کمترین کد ارزیابی باند (مبنای عملیاتی خلبان): RWYCC ${Math.min(snowtam.rwycc1, snowtam.rwycc2, snowtam.rwycc3)}`,
-      `❄️ نوع آلاینده سطح: ${snowtam.contaminant || 'برف فشرده'}`,
-      `📊 پوشش آلودگی: ${snowtam.cov1}% / ${snowtam.cov2}% / ${snowtam.cov3}%`,
-      `📏 ضخامت لایه آلاینده: ${snowtam.depth1}mm / ${snowtam.depth2}mm / ${snowtam.depth3}mm`,
-      snowtam.remarks ? `🛬 وضعیت تاکسی‌وی‌ها و اپرون: ${snowtam.remarks}` : ''
+      `Runway assessed: ${snowtam.runway}`,
+      `Runway Condition Codes (RWYCC) by runway third:`,
+      `• First third: RWYCC ${snowtam.rwycc1} — ${decodeRwyccBrakingEn(snowtam.rwycc1)}`,
+      `• Middle third: RWYCC ${snowtam.rwycc2} — ${decodeRwyccBrakingEn(snowtam.rwycc2)}`,
+      `• Last third: RWYCC ${snowtam.rwycc3} — ${decodeRwyccBrakingEn(snowtam.rwycc3)}`,
+      `Lowest runway condition code: RWYCC ${Math.min(snowtam.rwycc1, snowtam.rwycc2, snowtam.rwycc3)}.`,
+      `Contaminant: ${snowtam.contaminant && /[A-Za-z]/.test(snowtam.contaminant) ? snowtam.contaminant : 'See raw SNOWTAM report'}`,
+      `Contamination coverage: ${snowtam.cov1}% / ${snowtam.cov2}% / ${snowtam.cov3}%`,
+      `Contaminant depth: ${snowtam.depth1} mm / ${snowtam.depth2} mm / ${snowtam.depth3} mm`,
+      snowtam.remarks ? `Taxiways / apron: ${snowtam.remarks}` : ''
     ].filter(Boolean).join('\n');
     interpBox.textContent = interp;
   }
@@ -3722,7 +3654,7 @@ function renderSnowtamView() {
 
         <div class="persian-text" style="font-size: 12px;">
           <div class="fw-bold" style="color: #0F172A;">نوع آلاینده (Contaminant): ${snowtam.contaminant || 'برف فشرده (Compacted Snow)'}</div>
-          <div class="fw-semibold mt-1" style="color: var(--snowtam-table-text); font-size: 11.5px;">توصیف ترمزگیری: ${decodeRwyccBrakingFa(minRwycc)}</div>
+          <div class="fw-semibold mt-1" style="color: var(--snowtam-table-text); font-size: 11.5px;">توصیف ترمزگیری: ${decodeRwyccBrakingEn(minRwycc)}</div>
         </div>
       </div>
     `;
@@ -3766,18 +3698,7 @@ function submitManualSnowtam() {
   renderHomeView();
 }
 
-function decodeRwyccBrakingFa(code) {
-  switch (code) {
-    case 6: return "ترمزگیری خوب (سطح خشک)";
-    case 5: return "ترمزگیری خوب (سطح خیس یا برف سبک)";
-    case 4: return "ترمزگیری خوب تا متوسط (برف فشرده سرد)";
-    case 3: return "ترمزگیری متوسط (برف خیس یا لغزنده)";
-    case 2: return "ترمزگیری متوسط تا ضعیف (برف‌آب یا آب راکد)";
-    case 1: return "ترمزگیری ضعیف (یخ‌زده)";
-    case 0: return "ترمزگیری به شدت ضعیف و بحرانی (یخ خیس)";
-    default: return "نامشخص";
-  }
-}
+function decodeRwyccBrakingEn(code){return ({6:'GOOD — dry runway',5:'GOOD — wet runway or light snow',4:'GOOD TO MEDIUM — compacted snow',3:'MEDIUM — wet snow or slippery surface',2:'MEDIUM TO POOR — slush or standing water',1:'POOR — frozen or icy surface',0:'LESS THAN POOR — extremely slippery wet ice'})[code]||'UNKNOWN';}
 
 function getRwyccColor(code) {
   switch (code) {
@@ -3817,37 +3738,26 @@ function seedSampleSnowtam() {
   renderHomeView();
 }
 
-function decodeMetarPersian(m) {
-  if (!m) return "";
-  let lines = [];
-  lines.push(`📋 تفسیر فارسی گزارش دیده‌بانی هوای فرودگاه (${m.icao}):`);
-  lines.push(`🕒 زمان دیده‌بانی: ${m.obsTimeUtc || '--'} یو‌تی‌سی (UTC)`);
-  if (m.isCalm) {
-    lines.push(`💨 شرایط باد: آرام (CALM - سرعت زیر ۱ نات)`);
-  } else if (m.windDir !== null && m.windSpd !== null) {
-    const dir = m.windDir === 'VRB' ? 'جهت متغیر' : `${m.windDir} درجه`;
-    const gust = m.windGust ? `، تندباد تا ${m.windGust} نات` : '';
-    lines.push(`💨 باد: ${dir} با سرعت ${m.windSpd} نات (${Math.round(m.windSpd * 1.852)} km/h)${gust}`);
-  }
-  if (m.isCavok) {
-    lines.push(`👁 دید افقی و وضعیت ابرها: شرایط دید و آسمان عالی (CAVOK - دید افقی ۱۰ کیلومتر یا بیشتر و بدون ابر زیر ۱۵۰۰ متر)`);
-  } else if (m.visMeters !== null) {
-    lines.push(`👁 دید افقی: ${m.visMeters >= 9999 ? '۱۰ کیلومتر یا بیشتر (دید عالی)' : m.visMeters + ' متر'}`);
-  }
-  if (m.presentWeatherFa && m.presentWeatherFa !== "NSW") {
-    lines.push(`🌧 پدیده جوی: ${m.presentWeatherFa}`);
-  } else {
-    lines.push(`☀️ پدیده جوی: بدون پدیده جوی قابل توجه (NSW)`);
-  }
-  if (m.temp !== null) {
-    lines.push(`🌡 دمای هوا: ${m.temp}°C ${m.dewp !== null ? `| نقطه شبنم: ${m.dewp}°C` : ''}`);
-  }
-  if (m.altHpa !== null) {
-    lines.push(`🔘 فشار فرودگاه (QNH): ${m.altHpa} hPa ${m.altInHg ? `(${m.altInHg} inHg)` : ''}`);
-  }
-  lines.push(`✈️ رده پروازی: ${m.category}`);
-  return lines.join('\n');
+function decodeMetarEnglish(m) {
+ if(!m)return '';
+ const out=[`METAR interpretation for ${m.icao} — observation time: ${m.obsTimeUtc||'--'} UTC`];
+ if(m.isCalm)out.push('Wind: Calm.');
+ else if(m.windDir!==null&&m.windSpd!==null)out.push(`Wind: ${m.windDir==='VRB'?'Variable':m.windDir+'°'} at ${m.windSpd} KT${m.windGust?' gusting '+m.windGust+' KT':''}.`);
+ if(m.isCavok)out.push('Visibility and cloud: CAVOK — visibility 10 km or more, no significant cloud below 5,000 FT, and no significant weather.');
+ else if(m.visMeters!==null)out.push(`Visibility: ${m.visMeters>=9999?'10 km or more':m.visMeters+' m'}.`);
+ out.push('Present weather: '+decodeWeatherPhenomenaEn(m.presentWeather||'NSW',m.isCavok)+'.');
+ if(m.temp!==null)out.push(`Temperature: ${m.temp}°C${m.dewp!==null?' | Dew point: '+m.dewp+'°C':''}.`);
+ if(m.altHpa!==null)out.push(`QNH: ${m.altHpa} hPa${m.altInHg?' ('+m.altInHg+' inHg)':''}.`);
+ out.push('Flight category: '+m.category+'.');return out.join('\\n');
 }
+function decodeWeatherPhenomenaEn(code,isCavok=false){
+ if(isCavok)return 'CAVOK';if(!code||code==='NSW')return 'No significant weather (NSW)';
+ const dict={RA:'Rain',DZ:'Drizzle',SN:'Snow',SG:'Snow grains',IC:'Ice crystals',PL:'Ice pellets',GR:'Hail',GS:'Small hail or snow pellets',FG:'Fog',BR:'Mist',HZ:'Haze',FU:'Smoke',VA:'Volcanic ash',DU:'Dust',SA:'Sand',SQ:'Squall',TS:'Thunderstorm',SH:'Showers',FZ:'Freezing',BL:'Blowing',DR:'Drifting',MI:'Shallow',PR:'Partial',BC:'Patches'};
+ const compounds={TSRA:'Thunderstorm with rain',TSSN:'Thunderstorm with snow',SHRA:'Rain showers',SHSN:'Snow showers',FZRA:'Freezing rain',FZDZ:'Freezing drizzle',BLSN:'Blowing snow',BLDU:'Blowing dust',VCTS:'Thunderstorm in the vicinity'};
+ return code.trim().split(/\\s+/).map(t=>{const u=t.toUpperCase(),core=u.replace(/^[+-]/,'').replace(/^VC/,'');const k=Object.keys(compounds).find(x=>core.includes(x));const words=k?compounds[k]:Object.keys(dict).filter(x=>core.includes(x)).map(x=>dict[x]).join(' with ')||core;return (u.startsWith('+')?'Heavy ':u.startsWith('-')?'Light ':'')+(u.startsWith('VC')?'In the vicinity: ':'')+words+' ('+t+')';}).join('; ');
+}
+
+// 9. View Renderers
 
 // 9. View Renderers
 function renderAllViews() {
@@ -4049,7 +3959,7 @@ function renderMetarView() {
   const cardHeading = document.getElementById('metar-card-heading');
   const badgesArea = document.getElementById('metar-badges-area');
   const speciBox = document.getElementById('speci-alert-box');
-  const interpBox = document.getElementById('metar-persian-interpretation');
+  const interpBox = document.getElementById('metar-english-interpretation');
   const liveStrip = document.getElementById('metar-live-surface-strip');
 
   if (currentMetar) {
@@ -4060,7 +3970,7 @@ function renderMetarView() {
     if (stationFir) stationFir.textContent = `${currentMetar.icao} • ${currentAirport.fir || '--'}`;
     if (obsTime) obsTime.textContent = currentMetar.obsTimeUtc || '--';
     if (sourceTag) sourceTag.textContent = currentMetar.source || 'AviationWeather.gov';
-    if (interpBox) interpBox.textContent = currentMetar.isSyntheticFallback ? currentMetar.presentWeatherFa : decodeMetarPersian(currentMetar);
+    if (interpBox) interpBox.textContent = currentMetar.isSyntheticFallback ? currentMetar.presentWeatherFa : decodeMetarEnglish(currentMetar);
   }
 
   if (liveStrip) {
@@ -4078,14 +3988,14 @@ function renderTafView() {
   const issueTime = document.getElementById('taf-issue-time');
   const validPeriod = document.getElementById('taf-valid-period');
   const sourceTag = document.getElementById('taf-source-tag');
-  const interpBox = document.getElementById('taf-persian-interpretation');
+  const interpBox = document.getElementById('taf-english-interpretation');
 
   if (currentTaf) {
     if (rawBox) rawBox.textContent = currentTaf.rawTaf;
     if (issueTime) issueTime.textContent = currentTaf.issueTime || '--';
     if (validPeriod) validPeriod.textContent = currentTaf.validPeriod || '--';
     if (sourceTag) sourceTag.textContent = currentTaf.source || 'AviationWeather.gov';
-    if (interpBox) interpBox.textContent = currentTaf.persianInterpretation || 'در حال آماده‌سازی تفسیر فارسی...';
+    if (interpBox) interpBox.textContent = currentTaf.englishInterpretation || 'در حال آماده‌سازی ENGLISH INTERPRETATION...';
   }
 }
 
@@ -5599,84 +5509,13 @@ function updateCloudCoverageDom(data) {
   }
 }
 
-function renderCloudPersianInterpretation(data) {
-  const container = document.getElementById('cloud-persian-interpretation-text');
-  if (!container) return;
-
-  const stationName = data.station.nameFa;
-  const icao = data.icao;
-  const isCeil = !!data.ceilingLayer;
-  const ceilAgl = isCeil ? data.ceilingLayer.baseAgl : 99999;
-  const topFl = data.cloudTopFl;
-  const hasCb = data.layers.some(l => l.convective === 'CB' || l.convective === 'TCU');
-
-  let towerAdvice = '';
-  if (!isCeil || ceilAgl >= 3000) {
-    towerAdvice = `شرایط جوی فرودگاه ${stationName} کاملاً برای پروازهای دیداری (VFR) و الگوهای ترافیکی فرودگاهی (Circuit Pattern) مساعد است. ارتفاع کف ابرها بالاتر از حداقل‌های مجاز (Minima) محلی می‌باشد.`;
-  } else if (ceilAgl >= 1000) {
-    towerAdvice = `سقف پروازی در محدوده ۱,۰۰۰ تا ۳,۰۰۰ پا AGL گزارش شده است. پروازهای آموزشی مدار فرودگاه نیازمند هماهنگی دقیق با برج مراقبت بوده و در صورت کاهش سقف به زیر ۱,۵۰۰ پا، مجوز Special VFR با رعایت فاصله‌گذاری ایمن صادر گردد.`;
-  } else {
-    towerAdvice = `هشدار: سقف ابر کمتر از ۱,۰۰۰ پا (شرایط IFR/LIFR) است. کلیه پروازهای VFR به حالت تعلیق درآمده و انجام عملیات تنها بر اساس دستورالعمل‌های پرواز با دستگاه (IFR) و تقرب‌های ILS/RNP مجاز است.`;
-  }
-
-  let appAdvice = '';
-  if (isCeil) {
-    appAdvice = `کنترلرهای تقرب (Approach) تراز شروع تقرب اولیه (Initial Approach Fix) را حداقل ۱,۰۰۰ پا بالاتر از تراز کف ابر (${data.ceilingLayer.fl}) در نظر بگیرند. با توجه به تراز بالای ابر (${topFl})، در صورت ورود هواپیماها به توده ابر در دمای بین ۰ تا منفی ۲۰ درجه سانتی‌گراد، احتمال یخ‌زدگی سازه (Airframe Icing) وجود دارد؛ سیستم‌های Anti-Ice هواپیماها فعال باشد.`;
-  } else {
-    appAdvice = `سقف ابری مؤثر وجود ندارد. ترافیک‌های تقرب می‌توانند با دید مستقیم باند (Visual Approach) مراحل کاهش ارتفاع را تسریع کنند.`;
-  }
-
-  let enrouteAdvice = '';
-  if (topFl && topFl.startsWith('FL')) {
-    const topNum = parseInt(topFl.replace('FL', ''), 10);
-    const safeCruise = `FL${String(topNum + 20).padStart(3, '0')}`;
-    enrouteAdvice = `برای پروازهای عبوری و در مسیر (En-route)، توصیه می‌شود ترازهای پروازی بالاتر از ${safeCruise} انتخاب شوند تا پرواز در هوای آزاد (On Top) و خارج از لایه اغتشاش و تلاطم ابری انجام گیرد.`;
-  } else {
-    enrouteAdvice = `سطوح پروازی کروز در این محدوده دارای دید نامحدود و بدون پدیده تلاطم ناشی از ابرهای همرفتی است.`;
-  }
-
-  container.innerHTML = `
-    <div class="row g-3">
-      <div class="col-12 col-md-4">
-        <div class="p-3 rounded-3 bg-white border h-100 shadow-sm">
-          <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold">
-            <i class="bi bi-building"></i>
-            <span>مراقبت پرواز فرودگاهی (Tower)</span>
-          </div>
-          <p class="mb-0 text-secondary small" style="line-height: 1.8;">${towerAdvice}</p>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-4">
-        <div class="p-3 rounded-3 bg-white border h-100 shadow-sm">
-          <div class="d-flex align-items-center gap-2 mb-2 text-info-emphasis fw-bold">
-            <i class="bi bi-radar"></i>
-            <span>کنترل تقرب (Approach)</span>
-          </div>
-          <p class="mb-0 text-secondary small" style="line-height: 1.8;">${appAdvice}</p>
-        </div>
-      </div>
-
-      <div class="col-12 col-md-4">
-        <div class="p-3 rounded-3 bg-white border h-100 shadow-sm">
-          <div class="d-flex align-items-center gap-2 mb-2 text-success fw-bold">
-            <i class="bi bi-airplane"></i>
-            <span>مرکز کنترل و پرواز در مسیر (En-route)</span>
-          </div>
-          <p class="mb-0 text-secondary small" style="line-height: 1.8;">${enrouteAdvice}</p>
-        </div>
-      </div>
-    </div>
-
-    ${hasCb ? `
-      <div class="alert alert-danger mt-3 mb-0 py-2 px-3 small d-flex align-items-center gap-2">
-        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
-        <div>
-          <strong>هشدار فوق‌العاده CB (ابرهای همرفتی کومولونیمبوس):</strong> در لایه‌های ابری ایستگاه ابرهای خطرناک CB مشاهده شده است. خطر تلاطم شدید، بادهای فروپخشی (Microburst) و تغییر ناگهانی سمت و سرعت باد وجود دارد. صدور بردار راداری جهت اجتناب از توده الزامی است.
-        </div>
-      </div>
-    ` : ''}
-  `;
+function renderCloudEnglishInterpretation(data){
+ const container=document.getElementById('cloud-english-interpretation-text');if(!container)return;
+ const ceiling=!!data.ceilingLayer,agl=ceiling?data.ceilingLayer.baseAgl:99999,top=data.cloudTopFl||'--',cb=data.layers.some(x=>x.convective==='CB'||x.convective==='TCU');
+ const tower=!ceiling||agl>=3000?'Ceiling at or above 3,000 FT AGL; VFR circuit operations may be considered subject to local minima and current visibility.':agl>=1000?'Ceiling between 1,000 and 3,000 FT AGL; circuit and training traffic require close ATC coordination.':'WARNING: Ceiling below 1,000 FT AGL (IFR/LIFR). Suspend VFR operations and apply published instrument procedures and minima.';
+ const approach=ceiling?`Reported ceiling: ${data.ceilingLayer.fl}. Consider cloud base in approach planning. Icing may occur in cloud between 0°C and -20°C; apply aircraft icing procedures as applicable.`:'No effective ceiling reported. Visual approaches may be considered only when visibility, traffic, and procedures permit.';
+ const enroute=top.startsWith('FL')?`Cloud top: ${top}. A level around FL${String(parseInt(top.slice(2),10)+20).padStart(3,'0')} may provide additional vertical clearance, subject to forecast uncertainty.`:'Cloud-top flight level unavailable; assess en-route cloud and convective exposure using current reports.';
+ container.innerHTML=`<div class="row g-3" dir="ltr"><div class="col-12 col-md-4"><div class="p-3 bg-white border rounded-3 h-100"><b>Tower</b><p>${tower}</p></div></div><div class="col-12 col-md-4"><div class="p-3 bg-white border rounded-3 h-100"><b>Approach</b><p>${approach}</p></div></div><div class="col-12 col-md-4"><div class="p-3 bg-white border rounded-3 h-100"><b>En-route</b><p>${enroute}</p></div></div></div>${cb?'<div class="alert alert-danger mt-3">CB/TCU detected: potential severe turbulence, wind shear, and convective hazards. Apply avoidance and ATC coordination procedures.</div>':''}`;
 }
 
 // SkyVector Global Map removed as requested by user
