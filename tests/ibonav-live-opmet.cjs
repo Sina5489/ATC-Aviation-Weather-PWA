@@ -65,7 +65,7 @@ const assert = require('node:assert/strict');
   // Exercise the same Supabase Edge Function used by the app for live AviationWeather.gov METAR/TAF.
   const weatherBase = readConstant('ATC_ADS_SUPABASE_URL');
   const weatherKey = readConstant('ATC_ADS_SUPABASE_KEY');
-  const weatherUrl = weatherBase.replace(/\\/$/, '') + '/functions/v1/aviation-weather';
+  const weatherUrl = (weatherBase.endsWith('/') ? weatherBase.slice(0, -1) : weatherBase) + '/functions/v1/aviation-weather';
   for (const icao of ['OIII', 'OIIE', 'EDDH']) {
     for (const product of ['metar', 'taf']) {
       try {
