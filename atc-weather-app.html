@@ -1476,7 +1476,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(37, 131, 216, 0.2); color: var(--metar-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
         </div>
-        <div id="metar-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--metar-interp-text);">
+        <div id="metar-english-interpretation" dir="ltr" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--metar-interp-text);">
           Loading METAR interpretation...
         </div>
       </div>
@@ -1546,7 +1546,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(21, 154, 133, 0.2); color: var(--taf-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
         </div>
-        <div id="taf-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--taf-interp-text);">
+        <div id="taf-english-interpretation" dir="ltr" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--taf-interp-text);">
           Loading TAF interpretation...
         </div>
       </div>
@@ -1955,7 +1955,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             </div>
             <span class="px-2 py-1 rounded-2 fw-bold" style="background: rgba(217, 138, 36, 0.2); color: var(--snowtam-interp-header); font-size: 11px;">ENGLISH INTERPRETATION</span>
           </div>
-          <div id="snowtam-english-interpretation" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--snowtam-interp-text);">
+          <div id="snowtam-english-interpretation" dir="ltr" style="white-space: pre-wrap; font-size: 14px; line-height: 26px; color: var(--snowtam-interp-text);">
             Analyzing SNOWTAM report...
           </div>
         </div>
@@ -3461,14 +3461,14 @@ function decodeTafEnglish(clean,icao,issueTime,validPeriod){
  const out=[`TAF interpretation for ${icao}.`];
  if(issueTime&&issueTime.length===7)out.push(`Issue time: day ${issueTime.slice(0,2)} at ${issueTime.slice(2,4)}:${issueTime.slice(4,6)} UTC.`);
  if(validPeriod&&validPeriod.includes('/'))out.push('Validity: '+validPeriod.replace('/',' to ')+' UTC.');
- const groups=clean.split(/(?=\\b(?:TEMPO|BECMG|PROB\\d{2}|FM\\d{6})\\b)/g);
+ const groups=clean.split(/(?=\b(?:TEMPO|BECMG|PROB\d{2}|FM\d{6})\b)/g);
  groups.forEach((p,i)=>{const s=p.trim();if(!s)return;let title=i===0?'Base forecast':'Forecast change';if(s.startsWith('BECMG'))title='Becoming (BECMG)';else if(s.startsWith('TEMPO'))title='Temporary conditions (TEMPO)';else if(s.startsWith('PROB'))title='Probability group ('+s.slice(0,6)+')';else if(s.startsWith('FM'))title='From '+s.slice(2,8)+' UTC (FM)';out.push(title+':');
- const w=s.match(/\\b(VRB|\\d{3})(\\d{2,3})(?:G(\\d{2,3}))?KT\\b/);if(w)out.push(`  Wind: ${w[1]} at ${w[2]} KT${w[3]?' gusting '+w[3]+' KT':''}.`);
- const cleanVis=s.replace(/\\b\\d{4}\\/\\d{4}\\b/g,' ').replace(/\\b\\d{6}Z?\\b/g,' ').replace(/\\bFM\\d{6}\\b/g,' ').replace(/\\bPROB\\d{2}\\b/g,' ').replace(/\\b(?:FEW|SCT|BKN|OVC|VV)\\d{3}(?:CB|TCU)?\\b/g,' ').replace(/\\b(?:\\d{3}|VRB)\\d{2,3}(?:G\\d{2,3})?KT\\b/g,' ');
- const v=cleanVis.match(/\\b(\\d{4})\\b/);if(v)out.push('  Visibility: '+(parseInt(v[1],10)>=9999?'10 km or more':v[1]+' m')+'.');else if(s.includes('CAVOK'))out.push('  Conditions: CAVOK.');
- const wx=s.match(/\\b([+-]?(?:VC)?(?:TS|SH|FZ|BL|DR|MI|PR|BC)?(?:RA|SN|DZ|GR|GS|FG|BR|HZ|FU|DU|SA|SQ|SS|DS|IC|PL)+|NSW)\\b/);if(wx)out.push('  Weather: '+decodeWeatherPhenomenaEn(wx[1])+'.');
- const cl=[...s.matchAll(/\\b(FEW|SCT|BKN|OVC|NSC|SKC|CLR|VV)(\\d{3})?(CB|TCU)?\\b/g)];if(cl.length)out.push('  Clouds: '+cl.map(m=>({FEW:'Few',SCT:'Scattered',BKN:'Broken',OVC:'Overcast',NSC:'No significant cloud',SKC:'Sky clear',CLR:'Clear',VV:'Vertical visibility'}[m[1]]||m[1])+(m[2]?' at '+(parseInt(m[2],10)*100)+' FT':'')+(m[3]?' '+m[3]:'')).join('; ')+'.');
- });return out.join('\\n');
+ const w=s.match(/\b(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?KT\b/);if(w)out.push(`  Wind: ${w[1]} at ${w[2]} KT${w[3]?' gusting '+w[3]+' KT':''}.`);
+ const cleanVis=s.replace(/\b\d{4}\/\d{4}\b/g,' ').replace(/\b\d{6}Z?\b/g,' ').replace(/\bFM\d{6}\b/g,' ').replace(/\bPROB\d{2}\b/g,' ').replace(/\b(?:FEW|SCT|BKN|OVC|VV)\d{3}(?:CB|TCU)?\b/g,' ').replace(/\b(?:\d{3}|VRB)\d{2,3}(?:G\d{2,3})?KT\b/g,' ');
+ const v=cleanVis.match(/\b(\d{4})\b/);if(v)out.push('  Visibility: '+(parseInt(v[1],10)>=9999?'10 km or more':v[1]+' m')+'.');else if(s.includes('CAVOK'))out.push('  Conditions: CAVOK.');
+ const wx=s.match(/\b([+-]?(?:VC)?(?:TS|SH|FZ|BL|DR|MI|PR|BC)?(?:RA|SN|DZ|GR|GS|FG|BR|HZ|FU|DU|SA|SQ|SS|DS|IC|PL)+|NSW)\b/);if(wx)out.push('  Weather: '+decodeWeatherPhenomenaEn(wx[1])+'.');
+ const cl=[...s.matchAll(/\b(FEW|SCT|BKN|OVC|NSC|SKC|CLR|VV)(\d{3})?(CB|TCU)?\b/g)];if(cl.length)out.push('  Clouds: '+cl.map(m=>({FEW:'Few',SCT:'Scattered',BKN:'Broken',OVC:'Overcast',NSC:'No significant cloud',SKC:'Sky clear',CLR:'Clear',VV:'Vertical visibility'}[m[1]]||m[1])+(m[2]?' at '+(parseInt(m[2],10)*100)+' FT':'')+(m[3]?' '+m[3]:'')).join('; ')+'.');
+ });return out.join('\n');
 }
 
 // 8. SNOWTAM Handler
@@ -3754,7 +3754,7 @@ function decodeWeatherPhenomenaEn(code,isCavok=false){
  if(isCavok)return 'CAVOK';if(!code||code==='NSW')return 'No significant weather (NSW)';
  const dict={RA:'Rain',DZ:'Drizzle',SN:'Snow',SG:'Snow grains',IC:'Ice crystals',PL:'Ice pellets',GR:'Hail',GS:'Small hail or snow pellets',FG:'Fog',BR:'Mist',HZ:'Haze',FU:'Smoke',VA:'Volcanic ash',DU:'Dust',SA:'Sand',SQ:'Squall',TS:'Thunderstorm',SH:'Showers',FZ:'Freezing',BL:'Blowing',DR:'Drifting',MI:'Shallow',PR:'Partial',BC:'Patches'};
  const compounds={TSRA:'Thunderstorm with rain',TSSN:'Thunderstorm with snow',SHRA:'Rain showers',SHSN:'Snow showers',FZRA:'Freezing rain',FZDZ:'Freezing drizzle',BLSN:'Blowing snow',BLDU:'Blowing dust',VCTS:'Thunderstorm in the vicinity'};
- return code.trim().split(/\\s+/).map(t=>{const u=t.toUpperCase(),core=u.replace(/^[+-]/,'').replace(/^VC/,'');const k=Object.keys(compounds).find(x=>core.includes(x));const words=k?compounds[k]:Object.keys(dict).filter(x=>core.includes(x)).map(x=>dict[x]).join(' with ')||core;return (u.startsWith('+')?'Heavy ':u.startsWith('-')?'Light ':'')+(u.startsWith('VC')?'In the vicinity: ':'')+words+' ('+t+')';}).join('; ');
+ return code.trim().split(/\s+/).map(t=>{const u=t.toUpperCase(),core=u.replace(/^[+-]/,'').replace(/^VC/,'');const k=Object.keys(compounds).find(x=>core.includes(x));const words=k?compounds[k]:Object.keys(dict).filter(x=>core.includes(x)).map(x=>dict[x]).join(' with ')||core;return (u.startsWith('+')?'Heavy ':u.startsWith('-')?'Light ':'')+(u.startsWith('VC')?'In the vicinity: ':'')+words+' ('+t+')';}).join('; ');
 }
 
 // 9. View Renderers
