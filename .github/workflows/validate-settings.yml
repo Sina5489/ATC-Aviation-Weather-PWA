@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - feature/ibonav-metar-taf-live-integration
+      - feature/location-aware-airport-defaults
 
 jobs:
   browser-validation:

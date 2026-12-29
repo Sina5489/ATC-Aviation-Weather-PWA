@@ -2,12 +2,12 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
   const errors = [];
   const translationRequests = [];
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
-      const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+      const context = await browser.newContext({ timezoneId: 'Europe/Berlin', locale: 'en-US', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
       await context.addInitScript(() => {
         const originalClose = window.close.bind(window);
         window.close = function (...args) {
@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
         window.__originalWindowClose = originalClose;
       });
       context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
+      await context.grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
       const page = await context.newPage();
       const checkpoint = async label => {
         console.error('[browser-test] checkpoint ' + file + ': ' + label + '; closed=' + page.isClosed() + '; pages=' + context.pages().length);
@@ -54,8 +55,8 @@ const assert = require('node:assert/strict');
         if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
           const body = route.request().postDataJSON();
           const rawByProduct = {
-            sigmet: 'SIGMET TEST FIR VALID 281200/281600',
-            gamet: 'GAMET TEST FIR VALID 281200/281800',
+            sigmet: 'SIGMET TEST FIR VALID OIIX 281200/281600',
+            gamet: 'GAMET TEST FIR VALID OIIX 281200/281800',
             adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
             airrep: 'ARP TEST OIIE 281230Z'
           };
@@ -70,16 +71,85 @@ const assert = require('node:assert/strict');
           };
           return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: { count: 1, messages: [message] } }) });
         }
+        if (url === 'https://cdn.jsdelivr.net/gh/davidmegginson/ourairports-data@main/airports.csv') {
+          const csv = 'id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,icao_code,iata_code,gps_code\n1,EDDH,large_airport,Hamburg Airport,53.630,9.988,53,EU,DE,DE-HH,Hamburg,yes,EDDH,HAM,EDDH\n2,EHAM,large_airport,Amsterdam Airport Schiphol,52.308,4.764,-11,EU,NL,NL-NH,Amsterdam,yes,EHAM,AMS,EHAM\n3,EDDM,large_airport,Munich Airport,48.3538,11.7861,1487,EU,DE,DE-BY,Munich,yes,EDDM,MUC,EDDM\n4,EDDL,large_airport,Dusseldorf Airport,51.2895,6.7668,147,EU,DE,DE-NW,Dusseldorf,yes,EDDL,DUS,EDDL\n5,EDDV,large_airport,Hannover Airport,52.4611,9.6851,183,EU,DE,DE-NI,Hannover,yes,EDDV,HAJ,EDDV';
+          return route.fulfill({ status: 200, contentType: 'text/csv', body: csv });
+        }
         if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
         return route.abort();
       });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
       await checkpoint('after goto');
+      const gpsProbe = await page.evaluate(() => new Promise(resolve => {
+        if (!navigator.geolocation) return resolve({ ok: false, error: 'Geolocation API unavailable' });
+        navigator.geolocation.getCurrentPosition(
+          p => resolve({ ok: true, latitude: p.coords.latitude, longitude: p.coords.longitude }),
+          e => resolve({ ok: false, code: e.code, error: e.message }),
+          { timeout: 5000 }
+        );
+      }));
+      console.error('[browser-test] native geolocation probe:', JSON.stringify(gpsProbe));
+      assert.equal(gpsProbe.ok, true, file + ': browser geolocation permission and coordinates are available');
       console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
       await checkpoint('settings selector');
-      await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
-      await checkpoint('airport function');
+      await page.waitForFunction(() => typeof window.getNearbyAirportList === 'function');
+      await page.waitForFunction(() => {
+        const codes = document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || '';
+        return codes.split(',').length === 5 && codes.split(',')[0] === 'EDDH';
+      }, null, { timeout: 10000 });
+      const gpsDefaults = await page.evaluate(() => ({
+        selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+        codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+      }));
+      assert.equal(gpsDefaults.selected, 'EDDH', file + ': nearest GPS airport becomes selected');
+      assert.equal(gpsDefaults.codes.split(',').length, 5, file + ': exactly five country defaults are shown');
+      assert.equal(gpsDefaults.codes.split(',')[0], 'EDDH', file + ': nearest airport leads country defaults');
+      console.error('[browser-test] PASS GPS-selected airport and five country defaults:', JSON.stringify(gpsDefaults));
+
+      await page.locator('#home-airport-search-input').fill('Hamburg');
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes.includes('EDDH'));
+      const manualSearchCodes = await page.locator('#quick-chips-wrapper').getAttribute('data-rendered-airport-codes');
+      assert.equal(manualSearchCodes.split(',')[0], 'EDDH', file + ': manual airport search matches');
+      await page.locator('#home-airport-search-input').fill('ED');
+      const alphabeticCodes = (await page.locator('#quick-chips-wrapper').getAttribute('data-rendered-airport-codes')).split(',');
+      assert.deepEqual(alphabeticCodes, [...alphabeticCodes].sort(), file + ': search results are alphabetically sorted by ICAO');
+      assert.ok(alphabeticCodes.length <= 5, file + ': search shows at most five defaults');
+
+      // Clearing search restores five defaults for the GPS-detected country.
+      await page.locator('#home-airport-search-input').fill('');
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes.split(',').length === 5);
+
+      // With GPS permission denied, no permission prompt is requested and Iran defaults are selected.
+      await context.clearPermissions();
+      await page.evaluate(async () => {
+        nearbyAirportCoordinates = null;
+        await window.initializeNearbyAirports();
+      });
+      const deniedDefaults = await page.evaluate(() => ({
+        selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+        codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+      }));
+      assert.equal(deniedDefaults.selected, 'OIII', file + ': GPS-denied default selection is OIII');
+      assert.deepEqual(deniedDefaults.codes.split(','), ['OIII','OIIE','OIMM','OISS','OIFM'], file + ': five Iranian defaults are shown');
+
+      // Also verify that a browser with no Permissions API falls back without requesting geolocation.
+      const noGpsProbe = await page.evaluate(async () => {
+        const originalPermissions = navigator.permissions;
+        Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
+        nearbyAirportCoordinates = null;
+        await window.initializeNearbyAirports();
+        const result = {
+          selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+          codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+        };
+        Object.defineProperty(navigator, 'permissions', { configurable: true, value: originalPermissions });
+        return result;
+      });
+      assert.equal(noGpsProbe.selected, 'OIII', file + ': no Permissions API defaults to OIII');
+      assert.equal(noGpsProbe.codes.split(',').length, 5, file + ': no-GPS fallback keeps five Iranian defaults');
+      console.error('[browser-test] PASS GPS denied/no GPS fallback:', JSON.stringify(noGpsProbe));
+
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await checkpoint('bulletin function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
@@ -102,7 +172,12 @@ const assert = require('node:assert/strict');
       assert.ok(snowtamRendered.content.includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
       await checkpoint('SNOWTAM metadata and content verified in one browser evaluation');
       await checkpoint('before bulletin loader');
-      await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
+      // Keep the Ibonav UI assertions pinned to the OIIE fixture regardless of the new default-selection test above.
+      await page.evaluate(() => {
+        const iranAirport = AIRPORTS.find(airport => airport.icao === 'OIIE');
+        if (iranAirport) selectAirport(iranAirport);
+        return window.loadIbonavOperationalBulletins(true);
+      });
       await checkpoint('bulletin loader invoked');
       await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
       await checkpoint('bulletins rendered');
@@ -113,8 +188,16 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': settings gear exists');
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', file + ': English default');
       const airports = await page.locator('#quick-chips-wrapper').innerText();
-      assert.match(airports, /EHAM/);
-      assert.match(airports, /EHRD/);
+      assert.match(airports, /OIII/);
+      assert.match(airports, /OIIE/);
+      assert.equal((await page.locator('#quick-chips-wrapper .apk-station-chip').count()), 5, file + ': exactly five default airport cards');
+      assert.equal(await page.locator('#filter-btn-iran').count(), 0, file + ': legacy airport filter tabs are removed');
+      assert.equal(await page.locator('#home-airport-search-input').getAttribute('placeholder'), 'Search by ICAO code or airport name');
+      assert.equal((await page.locator('#dashboard-search-card h6').innerText()).trim(), 'Airport Search', file + ': search card heading is English');
+      assert.equal((await page.locator('.btn-dashboard-search').innerText()).trim(), 'Search');
+      assert.equal(await page.locator('#quick-chips-wrapper .chip-name-fa').count(), 0, file + ': airport cards do not show Persian names');
+      const nameStyle = await page.locator('#quick-chips-wrapper .chip-name-en').first().evaluate(node => getComputedStyle(node).webkitLineClamp);
+      assert.equal(nameStyle, '2', file + ': English airport names are clamped within two lines');
       assert.equal(await page.locator('a[href="mailto:abbaspakdel3@gmail.com"]').count(), 1);
       assert.equal(await page.locator('a[href="https://t.me/abbaspakdel"]').count(), 1);
       assert.equal(await page.locator('a[href="tel:+989194366232"]').count(), 1);

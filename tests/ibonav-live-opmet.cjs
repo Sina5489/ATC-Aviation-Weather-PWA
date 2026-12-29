@@ -62,6 +62,40 @@ const assert = require('node:assert/strict');
       failed = true;
     }
   }
+  // Exercise the same Supabase Edge Function used by the app for live AviationWeather.gov METAR/TAF.
+  const weatherBase = readConstant('ATC_ADS_SUPABASE_URL');
+  const weatherKey = readConstant('ATC_ADS_SUPABASE_KEY');
+  const weatherUrl = (weatherBase.endsWith('/') ? weatherBase.slice(0, -1) : weatherBase) + '/functions/v1/aviation-weather';
+  for (const icao of ['OIII', 'OIIE', 'EDDH']) {
+    for (const product of ['metar', 'taf']) {
+      try {
+        const response = await fetch(weatherUrl, {
+          method: 'POST',
+          headers: { apikey: weatherKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ type: product, icao }),
+          signal: AbortSignal.timeout(25000)
+        });
+        const payload = await response.json().catch(() => ({}));
+        const dataIsArray = Array.isArray(payload.data);
+        const summary = {
+          product, icao, httpStatus: response.status, ok: payload.ok === true,
+          returnedType: payload.type || null, upstreamStatus: payload.upstreamStatus ?? null,
+          reportAvailable: payload.reportAvailable === true,
+          records: dataIsArray ? payload.data.length : (payload.data == null ? 0 : null),
+          dataArray: dataIsArray, error: payload.error || null
+        };
+        console.log('[AVIATIONWEATHER LIVE]', JSON.stringify(summary));
+        // A 204/no-report response is a valid live result; upstream/network errors are not.
+        if (!response.ok || payload.ok !== true || payload.type !== product
+          || ![200, 204].includes(payload.upstreamStatus)
+          || (payload.reportAvailable === true && !dataIsArray)) failed = true;
+      } catch (error) {
+        console.log('[AVIATIONWEATHER LIVE]', JSON.stringify({ product, icao, error: error.message }));
+        failed = true;
+      }
+    }
+  }
+
   if (failed) process.exitCode = 1;
-  else console.log('PASS: all six live Ibonav products returned valid OPMET envelopes (count matches messages; required fields validated).');
+  else console.log('PASS: Ibonav OPMET and live AviationWeather.gov METAR/TAF Edge Function checks passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
