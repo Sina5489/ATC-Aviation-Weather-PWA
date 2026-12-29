@@ -94,62 +94,59 @@ const assert = require('node:assert/strict');
       await page.waitForSelector('#btn-open-settings');
       await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getNearbyAirportList === 'function');
-      await checkpoint('nearby airport function');
-      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index, list) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 10000 });
-      // Re-render only after the location-aware list has EDDH first, avoiding a UI race with startup.
-      await page.evaluate(() => window.renderQuickChips('nearby'));
-      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'), null, { timeout: 10000 });
-      const nearbyFirst = await page.locator('#quick-chips-wrapper .apk-station-chip').first().innerText();
-      assert.match(nearbyFirst, /EDDH/, 'Hamburg GPS should rank Hamburg Airport first in nearby suggestions');
-      console.error('[browser-test] PASS Hamburg GPS nearby airport ordering:', nearbyFirst.replace(/\s+/g, ' ').trim());
-      await page.locator('#home-airport-search-input').fill('Hamburg');
-      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'));
-      assert.match(await page.locator('#quick-chips-wrapper').innerText(), /EDDH/, file + ': manual city search still finds Hamburg');
-      await page.locator('#home-airport-search-input').fill('');
-      await page.waitForFunction(() => document.querySelector('#home-airport-search-input')?.value === '');
-      // Exercise the same public handler without a pointer click that can trigger
-      // unrelated mobile-style touch/navigation behavior in headless Chromium.
-      const iranFilterState = await page.evaluate(() => {
-        const input = document.querySelector('#home-airport-search-input');
-        if (input) input.value = '';
-        window.renderQuickChips('iran', '');
-        return {
-          active: document.querySelector('#filter-btn-iran')?.classList.contains('active'),
-          selectedFilter: chipFilter,
-          chips: document.querySelector('#quick-chips-wrapper')?.innerText || '',
-          renderedAirportCodes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || '',
-          renderedSearchQuery: document.querySelector('#quick-chips-wrapper')?.dataset.renderedSearchQuery || '',
-          domesticAirportCount: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).length,
-          domesticCodes: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).map(airport => airport.icao)
-        };
-      });
-      assert.equal(iranFilterState.active, true, file + ': Iran filter tab becomes active');
-      console.error('[browser-test] Iran filter diagnostic:', JSON.stringify(iranFilterState));
-      assert.match(iranFilterState.chips, /OIIE/, file + ': Iran airport filter renders OIIE; state=' + JSON.stringify(iranFilterState));
-      assert.match(await page.locator('#quick-chips-wrapper').innerText(), /OIIE/, file + ': Iran airport filter remains available');
-      // Verify timezone fallback after GPS permission is removed.
-      await context.clearPermissions();
-      await page.evaluate(() => {
-        nearbyAirportCoordinates = null;
-        window.initializeNearbyAirports();
-      });
-      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 8000 });
-      await page.evaluate(() => window.renderQuickChips('nearby'));
-      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'));
-      const timezoneFirst = await page.locator('#quick-chips-wrapper .apk-station-chip').first().innerText();
-      assert.match(timezoneFirst, /EDDH/, file + ': Europe/Berlin timezone fallback should include Hamburg Airport first');
-      console.error('[browser-test] PASS Europe/Berlin GPS-denied fallback:', timezoneFirst.replace(/\\s+/g, ' ').trim());
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes === 'EDDH,EHAM,EGLL,LFPG,EDDF', null, { timeout: 10000 });
+      const gpsDefaults = await page.evaluate(() => ({
+        selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+        codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+      }));
+      assert.equal(gpsDefaults.selected, 'EDDH', file + ': nearest GPS airport becomes selected');
+      assert.equal(gpsDefaults.codes.split(',').length, 5, file + ': exactly five country defaults are shown');
+      assert.equal(gpsDefaults.codes.split(',')[0], 'EDDH', file + ': nearest airport leads country defaults');
+      console.error('[browser-test] PASS GPS-selected airport and five country defaults:', JSON.stringify(gpsDefaults));
 
-      // Restore GPS permission for the remaining airport and application checks.
-      await context.grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
-      await page.evaluate(() => {
+      await page.locator('#home-airport-search-input').fill('Hamburg');
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes.includes('EDDH'));
+      const manualSearchCodes = await page.locator('#quick-chips-wrapper').getAttribute('data-rendered-airport-codes');
+      assert.equal(manualSearchCodes.split(',')[0], 'EDDH', file + ': manual airport search matches');
+      await page.locator('#home-airport-search-input').fill('ED');
+      const alphabeticCodes = (await page.locator('#quick-chips-wrapper').getAttribute('data-rendered-airport-codes')).split(',');
+      assert.deepEqual(alphabeticCodes, [...alphabeticCodes].sort(), file + ': search results are alphabetically sorted by ICAO');
+      assert.ok(alphabeticCodes.length <= 5, file + ': search shows at most five defaults');
+
+      // Clearing search restores five defaults for the GPS-detected country.
+      await page.locator('#home-airport-search-input').fill('');
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes.split(',').length === 5);
+
+      // With GPS permission denied, no permission prompt is requested and Iran defaults are selected.
+      await context.clearPermissions();
+      await page.evaluate(async () => {
         nearbyAirportCoordinates = null;
-        window.initializeNearbyAirports();
+        await window.initializeNearbyAirports();
       });
-      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 8000 });
-      await page.evaluate(() => window.renderQuickChips('nearby'));
-      await page.locator('#filter-btn-nearby').click();
-      console.error('[browser-test] PASS manual airport search, Iran filter, and timezone fallback remain available');
+      const deniedDefaults = await page.evaluate(() => ({
+        selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+        codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+      }));
+      assert.equal(deniedDefaults.selected, 'OIII', file + ': GPS-denied default selection is OIII');
+      assert.deepEqual(deniedDefaults.codes.split(','), ['OIII','OIIE','OIMM','OISS','OIFM'], file + ': five Iranian defaults are shown');
+
+      // Also verify that a browser with no Permissions API falls back without requesting geolocation.
+      const noGpsProbe = await page.evaluate(async () => {
+        const originalPermissions = navigator.permissions;
+        Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
+        nearbyAirportCoordinates = null;
+        await window.initializeNearbyAirports();
+        const result = {
+          selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
+          codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
+        };
+        Object.defineProperty(navigator, 'permissions', { configurable: true, value: originalPermissions });
+        return result;
+      });
+      assert.equal(noGpsProbe.selected, 'OIII', file + ': no Permissions API defaults to OIII');
+      assert.equal(noGpsProbe.codes.split(',').length, 5, file + ': no-GPS fallback keeps five Iranian defaults');
+      console.error('[browser-test] PASS GPS denied/no GPS fallback:', JSON.stringify(noGpsProbe));
+
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await checkpoint('bulletin function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
