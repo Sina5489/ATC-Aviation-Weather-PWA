@@ -1128,7 +1128,7 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
         <div class="d-flex align-items-center gap-2 mb-2" dir="ltr">
           <div class="position-relative flex-grow-1">
             <i class="bi bi-airplane-engines position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #E67E22;"></i>
-            <input type="text" class="form-control ps-5" id="home-airport-search-input" maxlength="10" placeholder="Search by ICAO code or airport name" oninput="handleAirportSearch(this.value)" onkeydown="if(event.key==='Enter') executeAirportSearch()">
+            <input type="text" class="form-control ps-5" id="home-airport-search-input" maxlength="64" placeholder="Search by ICAO code or airport name" oninput="handleAirportSearch(this.value)" onkeydown="if(event.key==='Enter') executeAirportSearch()">
           </div>
           <button type="button" class="btn btn-dashboard-search" onclick="executeAirportSearch()" title="Search">
             <i class="bi bi-search"></i>
