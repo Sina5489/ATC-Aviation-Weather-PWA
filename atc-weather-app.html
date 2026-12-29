@@ -1646,12 +1646,12 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- کارت ۲: Searchی ارتفاع بر اساس تراز پرواز (FL) -->
+      <!-- 2. Flight Level Search -->
       <div class="atc-card card-station-cream mb-3" id="wind-card-2">
         <div class="d-flex justify-content-between align-items-center mb-2 gap-2" dir="ltr">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-arrows-vertical" style="font-size: 18px; color: var(--ocean-blue-dark);"></i>
-            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--ocean-blue-dark);">کارت ۲: Searchی ارتفاع بر اساس تراز پرواز (FL)</span>
+            <span class="fw-bold persian-text" style="font-size: 14px; color: var(--ocean-blue-dark);">2. Flight Level Search</span>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue-dark); font-size: 11px;" id="wind-active-fl-badge">Current level: FL240</span>
         </div>
@@ -1694,7 +1694,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
               <i class="bi bi-wind" style="font-size: 22px; color: var(--wind-card-text);"></i>
               <span class="fw-bold persian-text" style="font-size: 16px; color: var(--wind-card-text);">3. Wind information at <span id="spotlight-badge">FL240</span></span>
             </div>
-            <div id="spotlight-level-title" class="persian-text mt-1" style="font-size: 11.5px; color: rgba(23, 50, 77, 0.9);">Altitude: 24000 FT (~7315 متر) • Pressure level: 400 هکتوFTسکال</div>
+            <div id="spotlight-level-title" class="persian-text mt-1" style="font-size: 11.5px; color: rgba(23, 50, 77, 0.9);">Altitude: 24000 FT (~7315 m) • Pressure level: 400 hPa</div>
           </div>
           <div class="apk-wind-compass">
             <i class="bi bi-cursor-fill" id="spotlight-compass-arrow" style="font-size: 22px; color: var(--ocean-blue); transform: rotate(260deg);"></i>
@@ -1767,16 +1767,16 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
 
         <div class="d-flex align-items-center gap-1 px-3 py-1 rounded-pill" style="background: rgba(2,106,167,0.12); border: 1px solid rgba(2,106,167,0.35); color: var(--ocean-blue); font-size: 11px; font-weight: 700;">
           <i class="bi bi-clouds"></i>
-          <span>سامانه FTیش ابر و سقف پرواز</span>
+          <span>Cloud and Ceiling Monitoring</span>
         </div>
       </div>
 
-      <!-- کارت ۱: Searchی فرودگاه و ایستگاه (ICAO) -->
+      <!-- 1. Airport and Station Search (ICAO) -->
       <div class="atc-card card-search-lilac mb-3" dir="rtl">
         <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-search" style="font-size: 18px; color: var(--search-card-text);"></i>
-            <h6 class="fw-bold mb-0 persian-text" style="font-size: 14px; color: var(--search-card-text);">کارت ۱: Searchی فرودگاه و ایستگاه (ICAO)</h6>
+            <h6 class="fw-bold mb-0 persian-text" style="font-size: 14px; color: var(--search-card-text);">1. Airport and Station Search (ICAO)</h6>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold text-white" style="background: var(--ocean-blue); font-size: 11px;" id="cloud-station-badge">OIIE • IKA</span>
         </div>
@@ -1798,7 +1798,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div class="p-2 px-3 bg-white rounded-2 border d-flex justify-content-between align-items-center gap-2 mb-2" style="border-color: #E2E8F0 !important;">
           <div>
             <div class="fw-bold" style="font-size: 13px; color: var(--ocean-blue);" id="cloud-selected-airport-name">Tehran Imam Khomeini Intl (OIIE)</div>
-            <div style="font-size: 11px; color: #64748B;" id="cloud-selected-airport-coords">ارتفاع Airport: 3305 FT MSL • مختصات: 35.42°, 51.15°</div>
+            <div style="font-size: 11px; color: #64748B;" id="cloud-selected-airport-coords">Airport elevation: 3305 FT MSL • Coordinates: 35.42°, 51.15°</div>
           </div>
           <span class="px-2 py-1 rounded-2 fw-bold" style="background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-size: 11px;" id="cloud-flt-cat-badge">OIIX</span>
         </div>
@@ -1862,7 +1862,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
             <strong style="font-size: 12px; color: var(--ocean-blue-dark);">Operational guidance for on-top cruise:</strong>
           </div>
           <p class="mb-0 persian-text" id="cloud-top-advisory" style="font-size: 12.5px; color: #334155; line-height: 20px;">
-            For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is FL260 یا بالاتر می‌باشد.
+            For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is FL260 or higher.
           </p>
         </div>
 
@@ -1911,14 +1911,14 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </div>
           <button type="button" class="btn btn-sm btn-outline-warning" onclick="loadIbonavSnowtam(true)" aria-label="Refresh SNOWTAM from Ibonav"><i class="bi bi-arrow-clockwise"></i></button>
         </div>
-        <div id="ibonav-snowtam-live-content" aria-live="polite" style="font-size:11px;color:#475569;">در حال آماده‌سازی دریافت SNOWTAM…</div>
-        <div id="ibonav-snowtam-live-meta" class="mt-2" style="font-size:10px;color:#78716C;">Airport: -- • زمان دریافت: -- UTC</div>
+        <div id="ibonav-snowtam-live-content" aria-live="polite" style="font-size:11px;color:#475569;">Waiting for live SNOWTAM data...</div>
+        <div id="ibonav-snowtam-live-meta" class="mt-2" style="font-size:10px;color:#78716C;">Airport: -- • Received: -- UTC</div>
       </section>
 
       <!-- Empty State Card (when no SNOWTAM exists) -->
       <div id="snowtam-empty-card" class="atc-card bg-white text-center d-none" style="border: 1px solid var(--snowtam-card-border); border-radius: 14px;" dir="rtl">
         <i class="bi bi-check-circle-fill fs-1" style="color: var(--status-green);"></i>
-        <div id="snowtam-empty-title" class="fw-bold mt-2" style="font-size: 14px; color: var(--text-main);">برای فرودگاه OIIE پیامی با فرمت SNOWTAM دریافت نشده است</div>
+        <div id="snowtam-empty-title" class="fw-bold mt-2" style="font-size: 14px; color: var(--text-main);">No SNOWTAM report is currently available for OIIE.</div>
         <div class="text-muted mt-1" style="font-size: 11px;">NO ACTIVE SNOWTAM RECEIVED FOR THIS AIRPORT</div>
         <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
           <button class="btn btn-outline-primary btn-sm fw-bold" onclick="seedSampleSnowtam()">Load SNOWTAM sample</button>
@@ -1926,7 +1926,7 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         </div>
       </div>
 
-      <!-- Active SNOWTAM Stack (Card 1 Raw + Card 2 Persian + Card 3 RunwayThirdsVisualizer) -->
+      <!-- Active SNOWTAM Stack (Raw report, English interpretation, runway thirds visualizer) -->
       <div id="snowtam-active-container">
         <!-- 1. RAW SNOWTAM CARD (#FFF4E5 / 2px #D98A24) -->
         <div class="atc-card card-snowtam-main mb-3">
@@ -2124,7 +2124,7 @@ let AIRPORTS = [
   { icao: "OEJN", iata: "JED", nameEn: "King Abdulaziz Intl", nameFa: "فرودگاه بین‌المللی ملک عبدالعزیز جده", cityFa: "جده", countryFa: "عربستان", lat: 21.679, lon: 39.156, elev: 48, fir: "OEJD" },
   { icao: "OMAA", iata: "AUH", nameEn: "Zayed International", nameFa: "فرودگاه بین‌المللی زاید ابوظبی", cityFa: "ابوظبی", countryFa: "امارات", lat: 24.433, lon: 54.651, elev: 88, fir: "OMAE" },
   { icao: "OOMS", iata: "MCT", nameEn: "Muscat International", nameFa: "فرودگاه بین‌المللی مسقط", cityFa: "مسقط", countryFa: "عمان", lat: 23.593, lon: 58.282, elev: 48, fir: "OOMM" },
-  { icao: "OPIS", iata: "ISB", nameEn: "Islamabad International", nameFa: "فرودگاه بین‌المللی اسلام‌آباد", cityFa: "اسلام‌آباد", countryFa: "FTکستان", lat: 33.549, lon: 72.828, elev: 1765, fir: "OPLR" },
+  { icao: "OPIS", iata: "ISB", nameEn: "Islamabad International", nameFa: "فرودگاه بین‌المللی اسلام‌آباد", cityFa: "اسلام‌آباد", countryFa: "پاکستان", lat: 33.549, lon: 72.828, elev: 1765, fir: "OPLR" },
   { icao: "UBBB", iata: "GYD", nameEn: "Heydar Aliyev Intl", nameFa: "فرودگاه بین‌المللی حیدر علی‌اف باکو", cityFa: "باکو", countryFa: "آذربایجان", lat: 40.467, lon: 50.046, elev: 10, fir: "UBBA" },
 
   // --- Netherlands / nearby European airports ---
@@ -2133,7 +2133,7 @@ let AIRPORTS = [
 
   // --- Other World Hubs ---
   { icao: "EGLL", iata: "LHR", nameEn: "London Heathrow", nameFa: "فرودگاه هیترو لندن", cityFa: "لندن", countryFa: "بریتانیا", lat: 51.470, lon: -0.454, elev: 83, fir: "EGTT" },
-  { icao: "LFPG", iata: "CDG", nameEn: "Paris Charles de Gaulle", nameFa: "فرودگاه شارل دوگل FTریس", cityFa: "FTریس", countryFa: "فرانسه", lat: 49.009, lon: 2.547, elev: 392, fir: "LFFF" },
+  { icao: "LFPG", iata: "CDG", nameEn: "Paris Charles de Gaulle", nameFa: "فرودگاه شارل دوگل پاریس", cityFa: "پاریس", countryFa: "فرانسه", lat: 49.009, lon: 2.547, elev: 392, fir: "LFFF" },
   { icao: "EDDF", iata: "FRA", nameEn: "Frankfurt Airport", nameFa: "فرودگاه بین‌المللی فرانکفورت", cityFa: "فرانکفورت", countryFa: "آلمان", lat: 50.037, lon: 8.562, elev: 364, fir: "EDGG" },
   { icao: "KJFK", iata: "JFK", nameEn: "John F. Kennedy Intl", nameFa: "فرودگاه جان اف کندی نیویورک", cityFa: "نیویورک", countryFa: "ایالات متحده", lat: 40.639, lon: -73.778, elev: 13, fir: "KZNY" },
   { icao: "KLAX", iata: "LAX", nameEn: "Los Angeles Intl", nameFa: "فرودگاه بین‌المللی لس‌آنجلس", cityFa: "لس‌آنجلس", countryFa: "ایالات متحده", lat: 33.942, lon: -118.408, elev: 128, fir: "KZLA" },
@@ -2231,10 +2231,10 @@ const LOCATION_AIRPORTS = [
   { icao: 'EDDH', iata: 'HAM', nameEn: 'Hamburg Airport', nameFa: 'فرودگاه هامبورگ', cityFa: 'هامبورگ', countryFa: 'آلمان', lat: 53.630, lon: 9.988, elev: 53, fir: 'EDGG' },
   { icao: 'EHAM', iata: 'AMS', nameEn: 'Amsterdam Schiphol', nameFa: 'فرودگاه آمستردام اسخیپول', cityFa: 'آمستردام', countryFa: 'هلند', lat: 52.308, lon: 4.764, elev: -11, fir: 'EHAA' },
   { icao: 'EGLL', iata: 'LHR', nameEn: 'London Heathrow', nameFa: 'فرودگاه لندن هیترو', cityFa: 'لندن', countryFa: 'بریتانیا', lat: 51.470, lon: -0.454, elev: 83, fir: 'EGTT' },
-  { icao: 'LFPG', iata: 'CDG', nameEn: 'Paris Charles de Gaulle', nameFa: 'فرودگاه FTریس شارل دوگل', cityFa: 'FTریس', countryFa: 'فرانسه', lat: 49.009, lon: 2.547, elev: 392, fir: 'LFFF' },
+  { icao: 'LFPG', iata: 'CDG', nameEn: 'Paris Charles de Gaulle', nameFa: 'فرودگاه پاریس شارل دوگل', cityFa: 'FTریس', countryFa: 'فرانسه', lat: 49.009, lon: 2.547, elev: 392, fir: 'LFFF' },
   { icao: 'EDDF', iata: 'FRA', nameEn: 'Frankfurt Airport', nameFa: 'فرودگاه فرانکفورت', cityFa: 'فرانکفورت', countryFa: 'آلمان', lat: 50.037, lon: 8.562, elev: 364, fir: 'EDGG' },
   { icao: 'LOWW', iata: 'VIE', nameEn: 'Vienna International', nameFa: 'فرودگاه وین', cityFa: 'وین', countryFa: 'اتریش', lat: 48.110, lon: 16.570, elev: 600, fir: 'LOVV' },
-  { icao: 'LEMD', iata: 'MAD', nameEn: 'Madrid Barajas', nameFa: 'فرودگاه مادرید', cityFa: 'مادرید', countryFa: 'اسFTنیا', lat: 40.472, lon: -3.561, elev: 2000, fir: '' },
+  { icao: 'LEMD', iata: 'MAD', nameEn: 'Madrid Barajas', nameFa: 'فرودگاه مادرید', cityFa: 'مادرید', countryFa: 'اسپانیا', lat: 40.472, lon: -3.561, elev: 2000, fir: '' },
   { icao: 'LIRF', iata: 'FCO', nameEn: 'Rome Fiumicino', nameFa: 'فرودگاه رم فیومیچینو', cityFa: 'رم', countryFa: 'ایتالیا', lat: 41.800, lon: 12.238, elev: 13, fir: '' },
   { icao: 'EKCH', iata: 'CPH', nameEn: 'Copenhagen Airport', nameFa: 'فرودگاه کپنهاگ', cityFa: 'کپنهاگ', countryFa: 'دانمارک', lat: 55.618, lon: 12.656, elev: 17, fir: 'EKDK' },
   { icao: 'ESSA', iata: 'ARN', nameEn: 'Stockholm Arlanda', nameFa: 'فرودگاه استکهلم آرلاندا', cityFa: 'استکهلم', countryFa: 'سوئد', lat: 59.652, lon: 17.919, elev: 137, fir: 'ESAA' },
@@ -2243,7 +2243,7 @@ const LOCATION_AIRPORTS = [
   {"icao":"KATL","iata":"ATL","nameEn":"Hartsfield-Jackson Atlanta International","nameFa":"فرودگاه آتلانتا","cityFa":"Atlanta","countryFa":"United States","lat":33.6407,"lon":-84.4277,"elev":1026,"fir":""},
   {"icao":"CYYZ","iata":"YYZ","nameEn":"Toronto Pearson International","nameFa":"فرودگاه تورنتو پیرسون","cityFa":"Toronto","countryFa":"Canada","lat":43.6777,"lon":-79.6248,"elev":569,"fir":""},
   {"icao":"MMMX","iata":"MEX","nameEn":"Mexico City International","nameFa":"فرودگاه مکزیکوسیتی","cityFa":"Mexico City","countryFa":"Mexico","lat":19.4363,"lon":-99.0721,"elev":7316,"fir":""},
-  {"icao":"SBGR","iata":"GRU","nameEn":"São Paulo Guarulhos International","nameFa":"فرودگاه سائوFTئولو گوارولوس","cityFa":"São Paulo","countryFa":"Brazil","lat":-23.4356,"lon":-46.4731,"elev":2459,"fir":""},
+  {"icao":"SBGR","iata":"GRU","nameEn":"São Paulo Guarulhos International","nameFa":"فرودگاه سائوپائولو گوارولوس","cityFa":"São Paulo","countryFa":"Brazil","lat":-23.4356,"lon":-46.4731,"elev":2459,"fir":""},
   {"icao":"SAEZ","iata":"EZE","nameEn":"Buenos Aires Ministro Pistarini","nameFa":"فرودگاه بوئنوس‌آیرس","cityFa":"Buenos Aires","countryFa":"Argentina","lat":-34.8222,"lon":-58.5358,"elev":67,"fir":""},
   {"icao":"FAOR","iata":"JNB","nameEn":"O. R. Tambo International","nameFa":"فرودگاه ژوهانسبورگ","cityFa":"Johannesburg","countryFa":"South Africa","lat":-26.1392,"lon":28.246,"elev":5558,"fir":""},
   {"icao":"HECA","iata":"CAI","nameEn":"Cairo International","nameFa":"فرودگاه قاهره","cityFa":"Cairo","countryFa":"Egypt","lat":30.1219,"lon":31.4056,"elev":382,"fir":""},
@@ -2683,20 +2683,20 @@ function updateActiveAirportBanner() {
     }
   }
   if (scopePill) {
-    scopePill.textContent = isDom ? 'DOMESTIC' : 'خارجی (INTL)';
+    scopePill.textContent = isDom ? 'DOMESTIC' : 'INTERNATIONAL';
     scopePill.style.background = isDom ? '#F0FDF4' : '#FFF7ED';
     scopePill.style.color = isDom ? '#15803D' : '#C2410C';
   }
   if (name) name.textContent = currentAirport.nameEn || currentAirport.nameFa;
-  if (city) city.textContent = `${currentAirport.nameEn} • ${currentAirport.cityFa}، ${currentAirport.countryFa} • FIR ${currentAirport.fir || '--'} • Elev: ${currentAirport.elev || 0} FT`;
+  if (city) city.textContent = `${currentAirport.nameEn} • FIR ${currentAirport.fir || '--'} • Elev: ${currentAirport.elev || 0} FT`;
 
   // Update screen subtitles to mirror Kotlin screens
   const metarSub = document.getElementById('metar-station-subtitle');
   if (metarSub) metarSub.textContent = `${currentAirport.icao} (${currentAirport.iata || 'ICAO'}) • ${currentAirport.nameEn}`;
   const tafSub = document.getElementById('taf-station-subtitle');
-  if (tafSub) tafSub.textContent = `${currentAirport.icao} (${currentAirport.nameFa}) • ${currentAirport.nameEn}`;
+  if (tafSub) tafSub.textContent = `${currentAirport.icao} • ${currentAirport.nameEn}`;
   const snowSub = document.getElementById('snowtam-station-subtitle');
-  if (snowSub) snowSub.textContent = `${currentAirport.icao} (${currentAirport.nameFa}) • ${currentAirport.nameEn}`;
+  if (snowSub) snowSub.textContent = `${currentAirport.icao} • ${currentAirport.nameEn}`;
 
   const isFav = favorites.includes(currentAirport.icao);
   if (starIcon) {
@@ -2844,18 +2844,18 @@ function evaluateMetarAge(obsTimeUtc) {
   return { isStale: false, hoursOld, labelFa: '' };
 }
 
-function decodeWmoCodeFa(wmo) {
-  if (wmo === 0) return 'آسمان صاف (Clear Sky)';
-  if (wmo === 1 || wmo === 2) return 'کمی تا قسمتی ابری';
-  if (wmo === 3) return 'تمام ابری (Overcast)';
-  if (wmo === 45 || wmo === 48) return 'مه و کاهش دید افقی (Fog)';
-  if (wmo >= 51 && wmo <= 57) return 'باران ریز / نم‌نم (Drizzle)';
-  if (wmo >= 61 && wmo <= 67) return 'بارندگی باران (Rain)';
-  if (wmo >= 71 && wmo <= 77) return 'بارش برف (Snow)';
-  if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
-  if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
-  if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
-  return 'جوی FTیدار';
+function decodeWmoCodeEn(wmo) {
+  if (wmo === 0) return 'Clear sky';
+  if (wmo === 1 || wmo === 2) return 'Partly cloudy';
+  if (wmo === 3) return 'Overcast';
+  if (wmo === 45 || wmo === 48) return 'Fog';
+  if (wmo >= 51 && wmo <= 57) return 'Drizzle';
+  if (wmo >= 61 && wmo <= 67) return 'Rain';
+  if (wmo >= 71 && wmo <= 77) return 'Snow';
+  if (wmo >= 80 && wmo <= 82) return 'Rain showers';
+  if (wmo >= 85 && wmo <= 86) return 'Snow showers';
+  if (wmo >= 95) return 'Thunderstorm';
+  return 'Unsettled weather';
 }
 
 async function fetchOpenMeteoCurrentWeather(lat, lon) {
@@ -2878,7 +2878,7 @@ async function fetchOpenMeteoCurrentWeather(lat, lon) {
       windGust: c.wind_gusts_10m !== undefined ? Math.round(c.wind_gusts_10m) : null,
       cloudCover: c.cloud_cover !== undefined ? Math.round(c.cloud_cover) : null,
       visMeters: c.visibility !== undefined ? Math.round(c.visibility) : null,
-      weatherFa: decodeWmoCodeFa(c.weather_code),
+      weatherFa: decodeWmoCodeEn(c.weather_code),
       fetchedAt: new Date().toISOString().substring(11, 19) + ' UTC'
     };
   } catch (err) {
@@ -3249,18 +3249,18 @@ function evaluateMetarAge(obsTimeUtc) {
   return { isStale: false, hoursOld, labelFa: '' };
 }
 
-function decodeWmoCodeFa(wmo) {
-  if (wmo === 0) return 'آسمان صاف (Clear Sky)';
-  if (wmo === 1 || wmo === 2) return 'کمی تا قسمتی ابری';
-  if (wmo === 3) return 'تمام ابری (Overcast)';
-  if (wmo === 45 || wmo === 48) return 'مه و کاهش دید افقی (Fog)';
-  if (wmo >= 51 && wmo <= 57) return 'باران ریز / نم‌نم (Drizzle)';
-  if (wmo >= 61 && wmo <= 67) return 'بارندگی باران (Rain)';
-  if (wmo >= 71 && wmo <= 77) return 'بارش برف (Snow)';
-  if (wmo >= 80 && wmo <= 82) return 'رگبار باران (Showers)';
-  if (wmo >= 85 && wmo <= 86) return 'رگبار برف';
-  if (wmo >= 95) return 'طوفان رعد و برق (Thunderstorm)';
-  return 'جوی FTیدار';
+function decodeWmoCodeEn(wmo) {
+  if (wmo === 0) return 'Clear sky';
+  if (wmo === 1 || wmo === 2) return 'Partly cloudy';
+  if (wmo === 3) return 'Overcast';
+  if (wmo === 45 || wmo === 48) return 'Fog';
+  if (wmo >= 51 && wmo <= 57) return 'Drizzle';
+  if (wmo >= 61 && wmo <= 67) return 'Rain';
+  if (wmo >= 71 && wmo <= 77) return 'Snow';
+  if (wmo >= 80 && wmo <= 82) return 'Rain showers';
+  if (wmo >= 85 && wmo <= 86) return 'Snow showers';
+  if (wmo >= 95) return 'Thunderstorm';
+  return 'Unsettled weather';
 }
 
 async function fetchOpenMeteoCurrentWeather(lat, lon) {
@@ -3283,7 +3283,7 @@ async function fetchOpenMeteoCurrentWeather(lat, lon) {
       windGust: c.wind_gusts_10m !== undefined ? Math.round(c.wind_gusts_10m) : null,
       cloudCover: c.cloud_cover !== undefined ? Math.round(c.cloud_cover) : null,
       visMeters: c.visibility !== undefined ? Math.round(c.visibility) : null,
-      weatherFa: decodeWmoCodeFa(c.weather_code),
+      weatherFa: decodeWmoCodeEn(c.weather_code),
       fetchedAt: new Date().toISOString().substring(11, 19) + ' UTC'
     };
   } catch (err) {
@@ -3506,11 +3506,11 @@ async function loadIbonavSnowtam(forceRefresh = false) {
         content.appendChild(card);
       });
     }
-    if (meta) meta.textContent = 'Airport: ' + icao + ' • تعداد پیام: ' + messages.length + ' • دریافت: ' + new Date().toISOString().substring(11, 19) + ' UTC • Source: ibonav.aero';
+    if (meta) meta.textContent = 'Airport: ' + icao + ' • Messages: ' + messages.length + ' • Received: ' + new Date().toISOString().substring(11, 19) + ' UTC • Source: ibonav.aero';
     lastIbonavSnowtamFetchMs = Date.now();
   } catch (error) {
     content.textContent = 'دریافت زنده SNOWTAM ناموفق بود؛ اطلاعات دستی و سایر منابع اپلیکیشن بدون تغییر باقی می‌مانند.';
-    if (meta) meta.textContent = 'Airport: ' + icao + ' • خطا: ' + String(error.message || error);
+    if (meta) meta.textContent = 'Airport: ' + icao + ' • Error: ' + String(error.message || error);
     console.warn('[Ibonav] SNOWTAM feed failed:', error);
   } finally {
     ibonavSnowtamFetchInProgress = false;
@@ -4498,7 +4498,7 @@ async function loadIbonavOperationalBulletins(forceRefresh = false) {
           const raw = extractIbonavRaw(message) || (typeof message === 'object' ? JSON.stringify(message) : String(message || ''));
           const body = document.createElement('pre');
           body.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#1E293B;margin:0;';
-          body.textContent = raw || 'محتوای خام پیام در FTسخ موجود نبود.';
+          body.textContent = raw || 'Raw message content is unavailable.';
           card.appendChild(body);
           const meta = document.createElement('div');
           meta.style.cssText = 'font-size:10px;color:#64748B;margin-top:5px;';
@@ -5226,7 +5226,7 @@ function selectCloudAirport(icao, name, lat, lon, elev) {
 
   if (badge) badge.textContent = `${currentCloudStation.icao} • ${currentCloudStation.iata || '---'}`;
   if (nameEl) nameEl.textContent = `${currentCloudStation.nameEn} (${currentCloudStation.icao})`;
-  if (coordsEl) coordsEl.textContent = `ارتفاع Airport: ${currentCloudStation.elev} FT MSL • مختصات: ${currentCloudStation.lat.toFixed(2)}°, ${currentCloudStation.lon.toFixed(2)}°`;
+  if (coordsEl) coordsEl.textContent = `Airport elevation: ${currentCloudStation.elev} FT MSL • Coordinates: ${currentCloudStation.lat.toFixed(2)}°, ${currentCloudStation.lon.toFixed(2)}°`;
   if (firEl) firEl.textContent = currentCloudStation.fir || 'FIR';
 
   document.querySelectorAll('#cloud-region-chips .apk-cloud-chip').forEach(btn => {
@@ -5465,7 +5465,7 @@ function updateCloudCoverageDom(data) {
   if (advisoryEl) {
     const topNum = data.cloudTopFl && data.cloudTopFl.startsWith('FL') ? parseInt(data.cloudTopFl.replace('FL', ''), 10) : 240;
     const safeFl = `FL${String((isNaN(topNum) ? 240 : topNum) + 20).padStart(3, '0')}`;
-    advisoryEl.textContent = `For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is ${safeFl} یا بالاتر می‌باشد.`;
+    advisoryEl.textContent = `For additional clearance above cloud and to reduce exposure to turbulence and icing, the suggested minimum flight level is ${safeFl} or higher.`;
   }
   if (sourceEl) sourceEl.textContent = 'Open-Meteo GFS Pressure Levels & Satellite IR';
   if (validEl) {
