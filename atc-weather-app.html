@@ -2357,7 +2357,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadStoredPreferences();
   renderQuickChips(chipFilter);
   initializeNearbyAirports();
-  loadWorldAirportDatabase();\n  loadWorldAirportDatabase();
+  loadWorldAirportDatabase();
   updateActiveAirportBanner();
   loadAllDataForAirport(currentAirport.icao);
   loadIbonavOperationalBulletins(true);
@@ -2471,7 +2471,8 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
       (a.iata && a.iata.toLowerCase().includes(q)) ||
       (a.nameEn && a.nameEn.toLowerCase().includes(q)) ||
       (a.nameFa && a.nameFa.includes(q)) ||
-      (a.cityFa && a.cityFa.toLowerCase().includes(q)) ||\n      (a.countryFa && a.countryFa.toLowerCase().includes(q))
+      (a.cityFa && a.cityFa.toLowerCase().includes(q)) ||
+      (a.countryFa && a.countryFa.toLowerCase().includes(q))
     );
   } else {
     if (filter === 'nearby') {
