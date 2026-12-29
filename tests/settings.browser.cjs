@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
   const translationRequests = [];
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
-      const context = await browser.newContext({ timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
+      const context = await browser.newContext({ timezoneId: 'Europe/Berlin', locale: 'en-US', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
       await context.addInitScript(() => {
         const originalClose = window.close.bind(window);
         window.close = function (...args) {
@@ -109,8 +109,29 @@ const assert = require('node:assert/strict');
       await page.locator('#filter-btn-iran').click();
       await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('OIIE'));
       assert.match(await page.locator('#quick-chips-wrapper').innerText(), /OIIE/, file + ': Iran airport filter remains available');
+      // Verify timezone fallback after GPS permission is removed.
+      await context.clearPermissions();
+      await page.evaluate(() => {
+        nearbyAirportCoordinates = null;
+        window.initializeNearbyAirports();
+      });
+      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 8000 });
+      await page.evaluate(() => window.renderQuickChips('nearby'));
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'));
+      const timezoneFirst = await page.locator('#quick-chips-wrapper .apk-station-chip').first().innerText();
+      assert.match(timezoneFirst, /EDDH/, file + ': Europe/Berlin timezone fallback should include Hamburg Airport first');
+      console.error('[browser-test] PASS Europe/Berlin GPS-denied fallback:', timezoneFirst.replace(/\\s+/g, ' ').trim());
+
+      // Restore GPS permission for the remaining airport and application checks.
+      await context.grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
+      await page.evaluate(() => {
+        nearbyAirportCoordinates = null;
+        window.initializeNearbyAirports();
+      });
+      await page.waitForFunction(() => window.getNearbyAirportList().some((airport, index) => index === 0 && airport.icao === 'EDDH'), null, { timeout: 8000 });
+      await page.evaluate(() => window.renderQuickChips('nearby'));
       await page.locator('#filter-btn-nearby').click();
-      console.error('[browser-test] PASS manual airport search and Iran filter remain available');
+      console.error('[browser-test] PASS manual airport search, Iran filter, and timezone fallback remain available');
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await checkpoint('bulletin function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
