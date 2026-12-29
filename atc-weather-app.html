@@ -1866,6 +1866,11 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
           </p>
         </div>
 
+        <div class="atc-card mt-3" dir="ltr" style="background:#F0F9FF;border:1.5px solid #38BDF8;border-radius:14px;">
+          <div class="fw-bold mb-2" style="font-size:14px;color:#075985;">CLOUD OPERATIONAL INTERPRETATION</div>
+          <div id="cloud-english-interpretation-text" style="white-space:pre-wrap;font-size:13px;line-height:1.7;color:#334155;">Waiting for cloud analysis...</div>
+        </div>
+
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2" style="font-size: 10px; color: #64748B;">
           <span>منبع داده: <span id="cloud-top-source">Open-Meteo GFS Pressure Levels &amp; Satellite IR</span></span>
           <span class="date-time-nowrap">زمان اعتبار داده: <span id="cloud-top-valid-time">12:00 UTC</span></span>
@@ -1885,14 +1890,14 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
       <!-- Header & Actions -->
       <div class="d-flex justify-content-between align-items-center mb-3" dir="ltr">
         <div>
-          <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">وضعیت باند و گزارش SNOWTAM (RCR)</div>
+          <div class="fw-bold" style="font-size: 16px; color: var(--text-main);">Runway Condition Report (RCR) • SNOWTAM</div>
           <div id="snowtam-station-subtitle" style="font-size: 12px; color: var(--text-muted);">OIIE (فرودگاه بین‌المللی امام خمینی) • Tehran Imam Khomeini Intl</div>
         </div>
         <div class="d-flex align-items-center gap-1">
-          <button class="btn btn-link p-1" onclick="openManualSnowtamDialog()" title="ورود متن SNOWTAM">
+          <button class="btn btn-link p-1" onclick="openManualSnowtamDialog()" title="Enter SNOWTAM">
             <i class="bi bi-plus-lg fs-5" style="color: var(--ocean-blue);"></i>
           </button>
-          <button class="btn btn-link p-1" onclick="seedSampleSnowtam()" title="نمونه رسمی SNOWTAM">
+          <button class="btn btn-link p-1" onclick="seedSampleSnowtam()" title="Load SNOWTAM sample">
             <i class="bi bi-download fs-5" style="color: var(--ocean-blue);"></i>
           </button>
         </div>
@@ -1916,8 +1921,8 @@ input, textarea, select, input::placeholder { direction: ltr !important; text-al
         <div id="snowtam-empty-title" class="fw-bold mt-2" style="font-size: 14px; color: var(--text-main);">برای فرودگاه OIIE پیامی با فرمت SNOWTAM دریافت نشده است</div>
         <div class="text-muted mt-1" style="font-size: 11px;">NO ACTIVE SNOWTAM RECEIVED FOR THIS AIRPORT</div>
         <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
-          <button class="btn btn-outline-primary btn-sm fw-bold" onclick="seedSampleSnowtam()">بارگذاری نمونه رسمی SNOWTAM</button>
-          <button class="btn btn-sm text-white fw-bold" style="background: var(--ocean-blue);" onclick="openManualSnowtamDialog()">ثبت دستی SNOWTAM</button>
+          <button class="btn btn-outline-primary btn-sm fw-bold" onclick="seedSampleSnowtam()">Load SNOWTAM sample</button>
+          <button class="btn btn-sm text-white fw-bold" style="background: var(--ocean-blue);" onclick="openManualSnowtamDialog()">Enter SNOWTAM manually</button>
         </div>
       </div>
 
@@ -3580,7 +3585,7 @@ function renderSnowtamView() {
   if (!snowtam) {
     if (emptyCard) emptyCard.classList.remove('d-none');
     if (activeContainer) activeContainer.classList.add('d-none');
-    if (emptyTitle) emptyTitle.textContent = `برای فرودگاه ${currentAirport.icao} (${currentAirport.nameFa}) پیامی با فرمت SNOWTAM دریافت نشده است`;
+    if (emptyTitle) emptyTitle.textContent = `No SNOWTAM report is currently available for ${currentAirport.icao}.`;
     if (visualizer) visualizer.innerHTML = '';
     return;
   }
@@ -3595,7 +3600,7 @@ function renderSnowtamView() {
 
   if (!isValidIcaoSnowtam(snowtam.raw)) {
     if (interpBox) {
-      interpBox.textContent = "⚠️ پیام دریافتی تحت فرمت استاندارد SNOWTAM ایکائو (ICAO) نمی‌باشد و قابل تفسیر خودکار نیست.";
+      interpBox.textContent = "Warning: This message does not match the supported ICAO SNOWTAM format and cannot be decoded automatically.";
     }
     if (visualizer) visualizer.innerHTML = '';
     return;
@@ -3625,8 +3630,8 @@ function renderSnowtamView() {
       <div class="atc-card mb-3" style="background: var(--snowtam-runway-card-bg); border: 1.5px solid var(--snowtam-runway-card-border); border-radius: 14px;" dir="ltr">
         <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
           <div class="text-end">
-            <div class="fw-bold persian-text" style="font-size: 14px; color: #0F172A;">Runway thirds condition ${snowtam.runway}</div>
-            <div class="persian-text" style="font-size: 11px; color: #475569;">ICAO GRF standard (Global Reporting Format)</div>
+            <div class="fw-bold" style="font-size: 14px; color: #0F172A;">Runway thirds condition ${snowtam.runway}</div>
+            <div style="font-size: 11px; color: #475569;">ICAO GRF standard (Global Reporting Format)</div>
           </div>
           <div class="px-2 py-1 rounded-2 text-center text-white" style="background: ${minBg}; min-width: 78px;">
             <div style="font-size: 9px;">Lowest RWYCC</div>
@@ -3636,17 +3641,17 @@ function renderSnowtamView() {
 
         <div class="d-flex text-center overflow-hidden mb-2" dir="ltr" style="height: 84px; background: var(--snowtam-table-bg); border: 2px solid #EAB308; border-radius: 8px;">
           <div class="flex-fill d-flex flex-column justify-content-center align-items-center p-1" style="border-right: 2px solid #EAB308;">
-            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 1 (ابتدای باند)</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 1</div>
             <div class="fw-bold" style="font-size: 15px; color: var(--snowtam-table-text);">RWYCC ${snowtam.rwycc1}</div>
             <div style="font-size: 9.5px; font-weight: 600; color: var(--snowtam-table-text);">${snowtam.cov1}% • ${snowtam.depth1}mm</div>
           </div>
           <div class="flex-fill d-flex flex-column justify-content-center align-items-center p-1" style="border-right: 2px solid #EAB308;">
-            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 2 (میانه باند)</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 2</div>
             <div class="fw-bold" style="font-size: 15px; color: var(--snowtam-table-text);">RWYCC ${snowtam.rwycc2}</div>
             <div style="font-size: 9.5px; font-weight: 600; color: var(--snowtam-table-text);">${snowtam.cov2}% • ${snowtam.depth2}mm</div>
           </div>
           <div class="flex-fill d-flex flex-column justify-content-center align-items-center p-1">
-            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 3 (انتهای باند)</div>
+            <div style="font-size: 9px; font-weight: 700; color: var(--snowtam-table-text);">THIRD 3</div>
             <div class="fw-bold" style="font-size: 15px; color: var(--snowtam-table-text);">RWYCC ${snowtam.rwycc3}</div>
             <div style="font-size: 9.5px; font-weight: 600; color: var(--snowtam-table-text);">${snowtam.cov3}% • ${snowtam.depth3}mm</div>
           </div>
@@ -5507,6 +5512,7 @@ function updateCloudCoverageDom(data) {
     const nowUtc = new Date().toISOString().substring(11, 16) + ' UTC';
     validEl.textContent = data.validTime || nowUtc;
   }
+  renderCloudEnglishInterpretation(data);
 }
 
 function renderCloudEnglishInterpretation(data){
