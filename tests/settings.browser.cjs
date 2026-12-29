@@ -172,7 +172,12 @@ const assert = require('node:assert/strict');
       assert.ok(snowtamRendered.content.includes('Issue time: 2026-12-28T12:00:00Z'), file + ': SNOWTAM issue time is rendered');
       await checkpoint('SNOWTAM metadata and content verified in one browser evaluation');
       await checkpoint('before bulletin loader');
-      await page.evaluate(() => window.loadIbonavOperationalBulletins(true));
+      // Keep the Ibonav UI assertions pinned to the OIIE fixture regardless of the new default-selection test above.
+      await page.evaluate(() => {
+        const iranAirport = AIRPORTS.find(airport => airport.icao === 'OIIE');
+        if (iranAirport) selectAirport(iranAirport);
+        return window.loadIbonavOperationalBulletins(true);
+      });
       await checkpoint('bulletin loader invoked');
       await page.waitForFunction(() => document.querySelector('#ibonav-operational-bulletins')?.innerText.includes('SIGMET TEST FIR VALID'));
       await checkpoint('bulletins rendered');
