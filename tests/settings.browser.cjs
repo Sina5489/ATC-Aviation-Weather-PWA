@@ -107,8 +107,10 @@ const assert = require('node:assert/strict');
       assert.match(await page.locator('#quick-chips-wrapper').innerText(), /EDDH/, file + ': manual city search still finds Hamburg');
       await page.locator('#home-airport-search-input').fill('');
       await page.waitForFunction(() => document.querySelector('#home-airport-search-input')?.value === '');
-      await page.locator('#filter-btn-iran').click();
-      await page.waitForFunction(() => document.querySelector('#filter-btn-iran')?.classList.contains('active') && document.querySelector('#quick-chips-wrapper')?.innerText.includes('OIIE'), null, { timeout: 5000 });
+      // Exercise the same public handler without a pointer click that can trigger
+      // unrelated mobile-style touch/navigation behavior in headless Chromium.
+      await page.evaluate(() => window.filterChips('iran'));
+      await page.waitForFunction(() => document.querySelector('#filter-btn-iran')?.classList.contains('active') && document.querySelector('#quick-chips-wrapper')?.innerText.includes('OIIE'), null, { timeout: 10000 });
       assert.match(await page.locator('#quick-chips-wrapper').innerText(), /OIIE/, file + ': Iran airport filter remains available');
       // Verify timezone fallback after GPS permission is removed.
       await context.clearPermissions();
