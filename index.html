@@ -2452,6 +2452,7 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
   chipFilter = filter;
   const container = document.getElementById('quick-chips-wrapper');
   if (!container) return;
+  container.dataset.activeFilter = filter;
   container.innerHTML = '';
 
   // Update filter tabs
@@ -2477,8 +2478,11 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
     if (filter === 'nearby') {
       list = getNearbyAirportList();
     } else if (filter === 'iran') {
-      list = AIRPORTS.filter(a => DEFAULT_DOMESTIC_ICAOS.includes(a.icao))
-        .sort((a, b) => DEFAULT_DOMESTIC_ICAOS.indexOf(a.icao) - DEFAULT_DOMESTIC_ICAOS.indexOf(b.icao));
+      // Build the domestic list in the canonical ICAO order so it cannot inherit
+      // the nearby/timezone ordering used by another filter.
+      list = DEFAULT_DOMESTIC_ICAOS
+        .map(icao => AIRPORTS.find(airport => airport.icao === icao))
+        .filter(Boolean);
     } else if (filter === 'intl') {
       list = AIRPORTS.filter(a => DEFAULT_NEIGHBORING_ICAOS.includes(a.icao))
         .sort((a, b) => DEFAULT_NEIGHBORING_ICAOS.indexOf(a.icao) - DEFAULT_NEIGHBORING_ICAOS.indexOf(b.icao));
