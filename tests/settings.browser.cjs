@@ -117,10 +117,12 @@ const assert = require('node:assert/strict');
       const iranFilterState = await page.evaluate(() => ({
         active: document.querySelector('#filter-btn-iran')?.classList.contains('active'),
         chips: document.querySelector('#quick-chips-wrapper')?.innerText || '',
-        domesticAirportCount: window.AIRPORTS?.filter(airport => window.DEFAULT_DOMESTIC_ICAOS?.includes(airport.icao)).length
+        domesticAirportCount: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).length,
+        domesticCodes: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).map(airport => airport.icao)
       }));
       assert.equal(iranFilterState.active, true, file + ': Iran filter tab becomes active');
-      assert.match(iranFilterState.chips, /OIIE/, file + ': Iran airport filter renders OIIE');
+      console.error('[browser-test] Iran filter diagnostic:', JSON.stringify(iranFilterState));
+      assert.match(iranFilterState.chips, /OIIE/, file + ': Iran airport filter renders OIIE; state=' + JSON.stringify(iranFilterState));
       assert.match(await page.locator('#quick-chips-wrapper').innerText(), /OIIE/, file + ': Iran airport filter remains available');
       // Verify timezone fallback after GPS permission is removed.
       await context.clearPermissions();
