@@ -192,7 +192,7 @@ const assert = require('node:assert/strict');
       assert.match(airports, /OIIE/);
       assert.equal((await page.locator('#quick-chips-wrapper .apk-station-chip').count()), 5, file + ': exactly five default airport cards');
       assert.equal(await page.locator('#filter-btn-iran').count(), 0, file + ': legacy airport filter tabs are removed');
-      assert.equal(await page.locator('#home-airport-search-input').getAttribute('placeholder'), 'Search by ICAO code or airport name');
+      assert.equal(await page.locator('#home-airport-search-input').getAttribute('placeholder'), '✈️ / Search by ICAO code or airport name');
       assert.equal((await page.locator('#dashboard-search-card h6').innerText()).trim(), 'Airport Search', file + ': search card heading is English');
       assert.equal((await page.locator('.btn-dashboard-search').innerText()).trim(), 'Search');
       assert.equal(await page.locator('#quick-chips-wrapper .chip-name-fa').count(), 0, file + ': airport cards do not show Persian names');
