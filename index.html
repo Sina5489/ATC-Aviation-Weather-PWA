@@ -3759,7 +3759,7 @@ function decodeMetarEnglish(m) {
  out.push('Present weather: '+decodeWeatherPhenomenaEn(m.presentWeather||'NSW',m.isCavok)+'.');
  if(m.temp!==null)out.push(`Temperature: ${m.temp}°C${m.dewp!==null?' | Dew point: '+m.dewp+'°C':''}.`);
  if(m.altHpa!==null)out.push(`QNH: ${m.altHpa} hPa${m.altInHg?' ('+m.altInHg+' inHg)':''}.`);
- out.push('Flight category: '+m.category+'.');return out.join('\\n');
+ out.push('Flight category: '+m.category+'.');return out.join('\n');
 }
 function decodeWeatherPhenomenaEn(code,isCavok=false){
  if(isCavok)return 'CAVOK';if(!code||code==='NSW')return 'No significant weather (NSW)';
