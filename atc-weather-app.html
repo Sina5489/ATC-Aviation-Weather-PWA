@@ -4251,14 +4251,14 @@ const GLOBAL_WIND_AIRPORTS = {
   'OIBB': { icao: 'OIBB', name: 'بوشهر', en: 'Bushehr Intl', fir: 'OIIX', lat: 28.945, lon: 50.835 },
   'OIGG': { icao: 'OIGG', name: 'رشت سردار جنگل', en: 'Rasht Sardar Jangal', fir: 'OIIX', lat: 37.325, lon: 49.626 },
   'OMDB': { icao: 'OMDB', name: 'دبی امارات', en: 'Dubai International', fir: 'OMAE', lat: 25.253, lon: 55.365 },
-  'OMAA': { icao: 'OMAA', name: 'ابوظبی زاید', en: 'Abu Dhabi Zayed Intl', fir: '', lat: 24.433, lon: 54.651 },
-  'OTHH': { icao: 'OTHH', name: 'دوحه حمد', en: 'Hamad Intl Doha', fir: '', lat: 25.273, lon: 51.608 },
+  'OMAA': { icao: 'OMAA', name: 'ابوظبی زاید', en: 'Abu Dhabi Zayed Intl', fir: 'OMAE', lat: 24.433, lon: 54.651 },
+  'OTHH': { icao: 'OTHH', name: 'دوحه حمد', en: 'Hamad Intl Doha', fir: 'OTDF', lat: 25.273, lon: 51.608 },
   'OKBK': { icao: 'OKBK', name: 'کویت بین‌المللی', en: 'Kuwait International', fir: 'OKAC', lat: 29.227, lon: 47.979 },
   'OEJN': { icao: 'OEJN', name: 'جده ملک عبدالعزیز', en: 'Jeddah King Abdulaziz', fir: 'OEJD', lat: 21.679, lon: 39.156 },
   'OERK': { icao: 'OERK', name: 'ریاض ملک خالد', en: 'Riyadh King Khalid', fir: 'OERX', lat: 24.957, lon: 46.698 },
   'OOMS': { icao: 'OOMS', name: 'مسقط عمان', en: 'Muscat International', fir: 'OOMM', lat: 23.593, lon: 58.282 },
   'ORBI': { icao: 'ORBI', name: 'بغداد عراق', en: 'Baghdad International', fir: 'ORBB', lat: 33.263, lon: 44.234 },
-  'LTFM': { icao: 'LTFM', name: 'استانبول ترکیه', en: 'Istanbul Airport', fir: '', lat: 41.275, lon: 28.751 },
+  'LTFM': { icao: 'LTFM', name: 'استانبول ترکیه', en: 'Istanbul Airport', fir: 'LTBB', lat: 41.275, lon: 28.751 },
   'EGLL': { icao: 'EGLL', name: 'لندن هیترو', en: 'London Heathrow', fir: 'EGTT', lat: 51.470, lon: -0.454 },
   'LFPG': { icao: 'LFPG', name: 'پاریس شارل دوگل', en: 'Paris Charles de Gaulle', fir: 'LFFF', lat: 49.009, lon: 2.547 },
   'EDDF': { icao: 'EDDF', name: 'فرانکفورت آلمان', en: 'Frankfurt Airport', fir: 'EDGG', lat: 50.037, lon: 8.562 },
@@ -4266,7 +4266,7 @@ const GLOBAL_WIND_AIRPORTS = {
   'KJFK': { icao: 'KJFK', name: 'نیویورک جی اف کندی', en: 'New York JFK', fir: 'KZNY', lat: 40.639, lon: -73.778 },
   'KLAX': { icao: 'KLAX', name: 'لس‌آنجلس آمریکا', en: 'Los Angeles Intl', fir: 'KZLA', lat: 33.942, lon: -118.408 },
   'RJTT': { icao: 'RJTT', name: 'توکیو هانه‌دا', en: 'Tokyo Haneda', fir: 'RPHI', lat: 35.549, lon: 139.779 },
-  'WSSS': { icao: 'WSSS', name: 'سنگاپور چانگی', en: 'Singapore Changi', fir: '', lat: 1.364, lon: 103.991 }
+  'WSSS': { icao: 'WSSS', name: 'سنگاپور چانگی', en: 'Singapore Changi', fir: 'WSJC', lat: 1.364, lon: 103.991 }
 };
 
 function resolveGlobalAirport(query) {
@@ -4282,9 +4282,9 @@ function resolveGlobalAirport(query) {
       icao: inLocal.icao,
       name: inLocal.nameFa,
       en: inLocal.nameEn,
-      fir: inLocal.fir || 'OIIX',
-      lat: (inLocal.lat !== undefined ? inLocal.lat : inLocal.latitude) || 35.41,
-      lon: (inLocal.lon !== undefined ? inLocal.lon : inLocal.longitude) || 51.15
+      fir: inLocal.fir || '',
+      lat: Number.isFinite(inLocal.lat) ? inLocal.lat : (Number.isFinite(inLocal.latitude) ? inLocal.latitude : 35.41),
+      lon: Number.isFinite(inLocal.lon) ? inLocal.lon : (Number.isFinite(inLocal.longitude) ? inLocal.longitude : 51.15)
     };
   }
 
@@ -4326,8 +4326,8 @@ function selectWindAirport(icao, name, lat, lon, en, fir) {
   const finalName = name || resolved.name;
   const finalEn = en || resolved.en;
   const finalFir = fir || resolved.fir;
-  const finalLat = lat || resolved.lat;
-  const finalLon = lon || resolved.lon;
+  const finalLat = Number.isFinite(lat) ? lat : resolved.lat;
+  const finalLon = Number.isFinite(lon) ? lon : resolved.lon;
 
   const badge = document.getElementById('wind-region-badge');
   const nameEl = document.getElementById('wind-selected-airport-name');
