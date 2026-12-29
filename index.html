@@ -2153,7 +2153,7 @@ let AIRPORTS = [
 // especially for operational FIR metadata. OurAirports supplies location/identity only.
 const WORLD_AIRPORTS_DATA_URL = "https://cdn.jsdelivr.net/gh/davidmegginson/ourairports-data@main/airports.csv";
 let worldAirportDatabaseStatus = 'loading';
-async function loadWorldAirportDatabase() {
+async async function loadWorldAirportDatabase() {
   try {
     const response = await fetch(WORLD_AIRPORTS_DATA_URL, { cache: 'no-cache' });
     if (!response.ok) throw new Error('Airport catalogue HTTP ' + response.status);
