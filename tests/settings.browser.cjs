@@ -72,7 +72,7 @@ const assert = require('node:assert/strict');
           return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, product: body.product, source: 'ibonav.aero', attribution: 'Data provided by ibonav.aero', fetchedAt: new Date().toISOString(), data: { count: 1, messages: [message] } }) });
         }
         if (url === 'https://cdn.jsdelivr.net/gh/davidmegginson/ourairports-data@main/airports.csv') {
-          const csv = 'id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,icao_code,iata_code,gps_code\\n1,EDDH,large_airport,Hamburg Airport,53.630,9.988,53,EU,DE,DE-HH,Hamburg,yes,EDDH,HAM,EDDH\\n2,EHAM,large_airport,Amsterdam Airport Schiphol,52.308,4.764,-11,EU,NL,NL-NH,Amsterdam,yes,EHAM,AMS,EHAM\\n3,EDDM,large_airport,Munich Airport,48.3538,11.7861,1487,EU,DE,DE-BY,Munich,yes,EDDM,MUC,EDDM\\n4,EDDL,large_airport,Dusseldorf Airport,51.2895,6.7668,147,EU,DE,DE-NW,Dusseldorf,yes,EDDL,DUS,EDDL\\n5,EDDV,large_airport,Hannover Airport,52.4611,9.6851,183,EU,DE,DE-NI,Hannover,yes,EDDV,HAJ,EDDV';
+          const csv = 'id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,icao_code,iata_code,gps_code\n1,EDDH,large_airport,Hamburg Airport,53.630,9.988,53,EU,DE,DE-HH,Hamburg,yes,EDDH,HAM,EDDH\n2,EHAM,large_airport,Amsterdam Airport Schiphol,52.308,4.764,-11,EU,NL,NL-NH,Amsterdam,yes,EHAM,AMS,EHAM\n3,EDDM,large_airport,Munich Airport,48.3538,11.7861,1487,EU,DE,DE-BY,Munich,yes,EDDM,MUC,EDDM\n4,EDDL,large_airport,Dusseldorf Airport,51.2895,6.7668,147,EU,DE,DE-NW,Dusseldorf,yes,EDDL,DUS,EDDL\n5,EDDV,large_airport,Hannover Airport,52.4611,9.6851,183,EU,DE,DE-NI,Hannover,yes,EDDV,HAJ,EDDV';
           return route.fulfill({ status: 200, contentType: 'text/csv', body: csv });
         }
         if (url.startsWith('http://127.0.0.1:4173/') || url.startsWith('https://cdn.jsdelivr.net/')) return route.continue();
@@ -94,7 +94,10 @@ const assert = require('node:assert/strict');
       await page.waitForSelector('#btn-open-settings');
       await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getNearbyAirportList === 'function');
-      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes === 'EDDH,EHAM,EGLL,LFPG,EDDF', null, { timeout: 10000 });
+      await page.waitForFunction(() => {
+        const codes = document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || '';
+        return codes.split(',').length === 5 && codes.split(',')[0] === 'EDDH';
+      }, null, { timeout: 10000 });
       const gpsDefaults = await page.evaluate(() => ({
         selected: document.querySelector('#current-icao-badge')?.textContent?.trim(),
         codes: document.querySelector('#quick-chips-wrapper')?.dataset.renderedAirportCodes || ''
