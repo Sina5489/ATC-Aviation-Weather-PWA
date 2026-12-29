@@ -2539,7 +2539,7 @@ function renderQuickChips(filter = 'defaults', searchQuery = '') {
   list.forEach(apt => {
     const chip = document.createElement('div');
     const isSelected = apt.icao === currentAirport.icao;
-    const isDom = apt.icao.startsWith('OI') || apt.countryCode === 'IR' || apt.countryFa === 'ایران';
+    const isDom = apt.icao.startsWith('OI') || apt.countryCode === 'IR';
     chip.className = `apk-station-chip ${isSelected ? 'selected' : ''} ${isDom ? 'domestic' : 'intl'}`;
     chip.title = `${apt.icao} - ${apt.nameEn || apt.icao}`;
     const iataSpan = apt.iata ? `<span class="chip-iata"> / ${apt.iata}</span>` : '';
@@ -2670,7 +2670,7 @@ function updateActiveAirportBanner() {
   const city = document.getElementById('current-airport-city');
   const starIcon = document.getElementById('favorite-star-icon');
 
-  const isDom = currentAirport.icao.startsWith('OI') || currentAirport.countryFa === 'ایران';
+  const isDom = currentAirport.icao.startsWith('OI') || currentAirport.countryCode === 'IR';
 
   if (topPill) topPill.textContent = `${currentAirport.icao} (${currentAirport.iata || 'ICAO'})`;
   if (badge) badge.textContent = currentAirport.icao;
@@ -3741,7 +3741,7 @@ function buildLiveSurfaceHtml(surface) {
   return `
     <div class="d-flex justify-content-between align-items-center mb-1 gap-2 flex-wrap">
       <div class="fw-bold persian-text" style="font-size: 11.5px; color: #15803D;">
-        <i class="bi bi-broadcast-pin ms-1"></i>وضعیت لحظه‌ای و زنده فرودگاه (Open-Meteo Live):
+        <i class="bi bi-broadcast-pin me-1"></i>Live Airport Conditions (Open-Meteo):
       </div>
       <span class="badge bg-success date-time-nowrap" dir="ltr" style="font-size: 10px;">${surface.timeUtc}</span>
     </div>
@@ -3752,7 +3752,7 @@ function buildLiveSurfaceHtml(surface) {
       <span><strong>Vis:</strong> ${visKm}</span>
       <span><strong>Cloud:</strong> ${surface.cloudCover ?? '--'}%</span>
     </div>
-    <div class="persian-text mt-1" style="font-size: 11px; color: #334155;">وضعیت جوی لحظه‌ای: <strong>${surface.weatherEn}</strong></div>
+    <div class="mt-1" dir="ltr" style="font-size: 11px; color: #334155;">Current weather: <strong>${surface.weatherEn}</strong></div>
   `;
 }
 
@@ -3867,7 +3867,7 @@ function renderHomeView() {
 }
 
 function renderAirportWeatherScreen() {
-  const isDom = currentAirport.icao.startsWith('OI') || currentAirport.countryFa === 'ایران';
+  const isDom = currentAirport.icao.startsWith('OI') || currentAirport.countryCode === 'IR';
   const codesEl = document.getElementById('apt-spec-codes');
   const scopeEl = document.getElementById('apt-spec-scope');
   const namesEl = document.getElementById('apt-spec-names');
@@ -4381,10 +4381,10 @@ function selectFlightLevel(idx) {
   if (icing) {
     const badges = [];
     if (lvl.spd >= 45) {
-      badges.push(`<span class="px-2 py-1 rounded-2 fw-bold" style="background: #FEE2E2; border: 1px solid #FCA5A5; color: #DC2626; font-size: 11px;"><i class="bi bi-lightning-fill ms-1"></i>جریان جتی (Jet Stream)</span>`);
+      badges.push(`<span class="px-2 py-1 rounded-2 fw-bold" style="background: #FEE2E2; border: 1px solid #FCA5A5; color: #DC2626; font-size: 11px;"><i class="bi bi-lightning-fill ms-1"></i>Jet Stream</span>`);
     }
     if (lvl.temp >= -20 && lvl.temp <= 0) {
-      badges.push(`<span class="px-2 py-1 rounded-2 fw-bold" style="background: #E0F2FE; border: 1px solid #7DD3FC; color: var(--ocean-blue-dark); font-size: 11px;"><i class="bi bi-snow ms-1"></i>محدوده مستعد یخ‌زدگی سازه</span>`);
+      badges.push(`<span class="px-2 py-1 rounded-2 fw-bold" style="background: #E0F2FE; border: 1px solid #7DD3FC; color: var(--ocean-blue-dark); font-size: 11px;"><i class="bi bi-snow ms-1"></i>Airframe icing potential</span>`);
     }
     icing.innerHTML = badges.join('');
   }
@@ -4537,7 +4537,7 @@ async function renderAtcBoard(forceRefresh = false) {
       const m = boardMetarCache[apt.icao] || (apt.icao === currentAirport.icao ? currentMetar : null);
       const cat = m ? m.category.toUpperCase() : 'NONE';
       const windTxt = m
-        ? `باد: ${m.windDir !== null ? (m.windDir === 'VRB' ? 'VRB' : m.windDir + '°') : '--'}/${m.windSpd !== null ? m.windSpd : 0}KT`
+        ? `Wind: ${m.windDir !== null ? (m.windDir === 'VRB' ? 'VRB' : m.windDir + '°') : '--'}/${m.windSpd !== null ? m.windSpd : 0}KT`
         : 'باد: --';
       const visTxt = m
         ? `دید: ${m.isCavok ? 'CAVOK' : (m.visMeters !== null ? m.visMeters + 'm' : '--')}`
@@ -4559,7 +4559,7 @@ async function renderAtcBoard(forceRefresh = false) {
             <span style="font-size: 11px; color: var(--text-muted);">(${apt.iata || ''})</span>
             <span class="fw-medium text-truncate persian-text" style="font-size: 13px; color: var(--text-main);">${apt.nameFa}</span>
           </div>
-          ${m ? `<span class="flight-cat-badge ${cat}" style="font-size: 11px; padding: 3px 8px;">${cat}</span>` : `<span class="badge bg-white text-dark border" style="font-size: 10px;">بدون داده</span>`}
+          ${m ? `<span class="flight-cat-badge ${cat}" style="font-size: 11px; padding: 3px 8px;">${cat}</span>` : `<span class="badge bg-white text-dark border" style="font-size: 10px;">No data</span>`}
         </div>
         <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 11.5px; color: var(--text-main);">
           <span class="fw-bold">${windTxt}</span>
@@ -4573,7 +4573,7 @@ async function renderAtcBoard(forceRefresh = false) {
             <span class="board-status-pill ${m ? 'ok' : 'none'}">TAF: ${m ? 'OK' : 'NONE'}</span>
             <span class="board-status-pill ${hasSnow ? 'ok' : 'none'}">SNOWTAM: ${hasSnow ? 'OK' : 'NONE'}</span>
           </div>
-          <span class="date-time-nowrap" style="font-size: 9.5px; color: var(--text-muted);">به‌روزرسانی: ${m ? m.obsTimeUtc : '--'}</span>
+          <span class="date-time-nowrap" style="font-size: 9.5px; color: var(--text-muted);">Updated: ${m ? m.obsTimeUtc : '--'}</span>
         </div>
       `;
       container.appendChild(card);
@@ -5399,7 +5399,7 @@ function parseMetarCloudLayers(raw, elev) {
       if (code === 'SCT') okta = '3-4/8';
       else if (code === 'BKN') okta = '5-7/8';
       else if (code === 'OVC') okta = '8/8';
-      else if (code === 'VV') okta = '8/8 (قائم)';
+      else if (code === 'VV') okta = '8/8 (Vertical visibility)';
 
       layers.push({
         index: idx++,
