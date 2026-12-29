@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
   const translationRequests = [];
   try {
     for (const file of ['atc-weather-app.html', 'index.html']) {
-      const context = await browser.newContext({ timezoneId: 'Europe/Amsterdam', locale: 'en-NL', serviceWorkers: 'block' });
+      const context = await browser.newContext({ timezoneId: 'Europe/Berlin', locale: 'en-DE', serviceWorkers: 'block', geolocation: { latitude: 53.5511, longitude: 9.9937 }, permissions: ['geolocation'] });
       await context.addInitScript(() => {
         const originalClose = window.close.bind(window);
         window.close = function (...args) {
@@ -80,6 +80,10 @@ const assert = require('node:assert/strict');
       await checkpoint('settings selector');
       await page.waitForFunction(() => typeof window.getRegionalAirportIcaos === 'function');
       await checkpoint('airport function');
+      await page.waitForFunction(() => document.querySelector('#quick-chips-wrapper')?.innerText.includes('EDDH'), null, { timeout: 10000 });
+      const nearbyFirst = await page.locator('#quick-chips-wrapper .apk-station-chip').first().innerText();
+      assert.match(nearbyFirst, /EDDH/, 'Hamburg GPS should rank Hamburg Airport first in nearby suggestions');
+      console.error('[browser-test] PASS Hamburg GPS nearby airport ordering:', nearbyFirst.replace(/\s+/g, ' ').trim());
       await page.waitForFunction(() => typeof window.loadIbonavOperationalBulletins === 'function');
       await checkpoint('bulletin function');
       await page.waitForFunction(() => typeof window.loadIbonavSnowtam === 'function');
