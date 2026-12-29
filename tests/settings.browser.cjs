@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
         window.__originalWindowClose = originalClose;
       });
       context.on('close', () => console.error('[browser-test] context closed; remainingContexts=' + browser.contexts().length));
+      await context.grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:4173' });
       const page = await context.newPage();
       const checkpoint = async label => {
         console.error('[browser-test] checkpoint ' + file + ': ' + label + '; closed=' + page.isClosed() + '; pages=' + context.pages().length);
@@ -79,6 +80,17 @@ const assert = require('node:assert/strict');
       });
       await page.goto('http://127.0.0.1:4173/' + file, { waitUntil: 'domcontentloaded' });
       await checkpoint('after goto');
+      const gpsProbe = await page.evaluate(() => new Promise(resolve => {
+        if (!navigator.geolocation) return resolve({ ok: false, error: 'Geolocation API unavailable' });
+        navigator.geolocation.getCurrentPosition(
+          p => resolve({ ok: true, latitude: p.coords.latitude, longitude: p.coords.longitude }),
+          e => resolve({ ok: false, code: e.code, error: e.message }),
+          { timeout: 5000 }
+        );
+      }));
+      console.error('[browser-test] native geolocation probe:', JSON.stringify(gpsProbe));
+      assert.equal(gpsProbe.ok, true, file + ': browser geolocation permission and coordinates are available');
+      await page.evaluate(() => window.initializeNearbyAirports());
       console.error('[browser-test] app page loaded; closeHook=' + await page.evaluate(() => String(window.close)));
       await page.waitForSelector('#btn-open-settings');
       await checkpoint('settings selector');
