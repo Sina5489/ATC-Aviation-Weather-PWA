@@ -2838,7 +2838,7 @@ function evaluateMetarAge(obsTimeUtc) {
     return {
       isStale: true,
       hoursOld,
-      labelFa: `آخرین پیام رسمی متار ایستگاه در شبکه جهانی (${obsTimeUtc}) مربوط به ${hoursOld >= 24 ? Math.floor(hoursOld / 24) + ' روز' : hoursOld + ' ساعت'} پیش است؛ داده‌های زنده لحظه‌ای زیر از مدل جهانی همگام شدند.`
+      labelFa: `The latest official METAR for this station (${obsTimeUtc}) is ${hoursOld >= 24 ? Math.floor(hoursOld / 24) + ' day(s)' : hoursOld + ' hour(s)'} old; current global model observations are shown below.`
     };
   }
   return { isStale: false, hoursOld, labelFa: '' };
@@ -3012,7 +3012,6 @@ function fallbackCachedMetar(icao) {
       clouds: "--",
       ceilingFt: null,
       presentWeather: "NSW",
-      presentWeatherFa: "پیام رسمی متار برای این ایستگاه از سرور دریافت نشد؛ داده‌های زنده سطحی در بخش بالا قابل مشاهده است.",
       category: "VFR",
       obsTimeUtc: "--",
       retrievalTime: new Date().toISOString().substring(11, 19) + ' UTC',
@@ -3293,55 +3292,7 @@ async function fetchOpenMeteoCurrentWeather(lat, lon) {
   }
 }
 
-// 5. Weather Phenomena Persian Decoder (Left-Aligned / چپ‌چین)
-function decodeWeatherPhenomenaFa(code, isCavok = false) {
-  if (isCavok) return "شرایط جوی و دید کاملاً مساعد (CAVOK)";
-  if (!code || code.trim() === "" || code === "NSW") return "بدون پدیده جوی خاص (No Significant Weather / NSW)";
-
-  const tokens = code.trim().split(/\s+/);
-  const results = tokens.map(token => {
-    const upper = token.toUpperCase();
-    const isHeavy = upper.startsWith("+");
-    const isLight = upper.startsWith("-");
-    const isVicinity = upper.startsWith("VC");
-    const core = upper.replace(/^[+-]|VC/, "");
-
-    let qualifierFa = "";
-    if (isHeavy) qualifierFa = "شدید ";
-    if (isLight) qualifierFa = "خفیف ";
-    if (isVicinity) qualifierFa = "در مجاورت فرودگاه ";
-
-    let phenomFa = core;
-    if (core.includes("TSRA")) phenomFa = "طوفان رعد و برق همراه با باران";
-    else if (core.includes("TSSN")) phenomFa = "طوفان رعد و برق همراه با برف";
-    else if (core.includes("SHRA")) phenomFa = "رگبار باران";
-    else if (core.includes("SHSN")) phenomFa = "رگبار برف";
-    else if (core.includes("FZRA")) phenomFa = "باران منجمد شونده";
-    else if (core.includes("BLSN")) phenomFa = "کولاک برف";
-    else if (core.includes("BLDU")) phenomFa = "طوفان گرد و خاک بادبرده";
-    else if (core === "RA") phenomFa = "باران";
-    else if (core === "DZ") phenomFa = "نم‌نم باران";
-    else if (core === "SN") phenomFa = "برف";
-    else if (core === "SG") phenomFa = "دانه‌های ریز برف";
-    else if (core === "GR") phenomFa = "تگرگ بزرگ";
-    else if (core === "GS") phenomFa = "تگرگ ریز / برف‌دانه";
-    else if (core === "FG") phenomFa = "مه غلیظ (Fog)";
-    else if (core === "BR") phenomFa = "مه رقیق (Mist)";
-    else if (core === "HZ") phenomFa = "غبار محلی (Haze)";
-    else if (core === "FU") phenomFa = "دود";
-    else if (core === "DU") phenomFa = "گرد و خاک معلق";
-    else if (core === "SA") phenomFa = "ماسه بادبرده";
-    else if (core === "SQ") phenomFa = "تندباد ناگهانی (Squall)";
-    else if (core === "TS") phenomFa = "طوفان تندری / رعد و برق";
-    else if (core === "VCTS") phenomFa = "رعد و برق در نزدیکی فرودگاه";
-    else if (core === "NSW") phenomFa = "FTیان پدیده‌های جوی";
-
-    return `${qualifierFa}${phenomFa} (${token})`;
-  });
-
-  return results.join(" • ");
-}
-
+// 5. Weather Phenomena Decoder (English)
 // 6. METAR Parser
 function parseMetar(raw, icaoFallback) {
   const clean = raw.trim().replace(/\s+/g, ' ');
@@ -3406,7 +3357,6 @@ function parseMetar(raw, icaoFallback) {
   // Weather phenomena
   const wxMatch = clean.match(/\b([+-]?(?:TS|SH|FZ|BL)?(?:RA|SN|DZ|GR|GS|FG|BR|HZ|FU|DU|SQ)+)\b/);
   const presentWeather = wxMatch ? wxMatch[1] : (isCavok ? "CAVOK" : "NSW");
-  const presentWeatherFa = decodeWeatherPhenomenaFa(presentWeather, isCavok);
 
   // Compute category
   if (visMeters !== null) {
@@ -3432,7 +3382,6 @@ function parseMetar(raw, icaoFallback) {
     altHpa,
     altInHg,
     presentWeather,
-    presentWeatherFa,
     category,
     source: "AviationWeather.gov (NOAA/NWS)"
   };
@@ -3443,7 +3392,7 @@ function parseSignedTemp(str) {
   return parseInt(str, 10);
 }
 
-// 7. TAF Parser & Persian Interpretation
+// 7. TAF Parser & English Interpretation
 function parseTaf(raw, icaoFallback) {
   const clean = raw.trim().replace(/\s+/g, ' ');
   const timeMatch = clean.match(/\b(\d{6}Z)\s+(\d{4}\/\d{4})\b/);
@@ -3478,7 +3427,7 @@ function decodeTafEnglish(clean,icao,issueTime,validPeriod){
 
 // 8. SNOWTAM Handler
 
-// 8. SNOWTAM Handler (Raw First, Then Persian Interpretation)
+// 8. SNOWTAM Handler (Raw First, Then English Interpretation)
 function isValidIcaoSnowtam(raw) {
   if (!raw || typeof raw !== 'string') return false;
   const upper = raw.toUpperCase().trim();
@@ -3858,7 +3807,7 @@ function renderHomeView() {
 
     if (wxPhenomBox && wxPhenomText) {
       wxPhenomBox.classList.remove('d-none');
-      wxPhenomText.textContent = currentMetar.presentWeatherFa;
+      wxPhenomText.textContent = currentMetar.isSyntheticFallback ? 'Official METAR unavailable; live surface observations are shown above.' : decodeWeatherPhenomenaEn(currentMetar.presentWeather || 'NSW', currentMetar.isCavok);
     }
     if (dotMetar && statusMetar) {
       if (currentMetar.isSyntheticFallback) {
