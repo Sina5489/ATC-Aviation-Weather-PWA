@@ -54,8 +54,8 @@ const assert = require('node:assert/strict');
         if (url === 'https://vhxhjpxzgmjzsyrdoqjt.supabase.co/functions/v1/ibonav-opmet') {
           const body = route.request().postDataJSON();
           const rawByProduct = {
-            sigmet: 'SIGMET TEST FIR VALID 281200/281600',
-            gamet: 'GAMET TEST FIR VALID 281200/281800',
+            sigmet: 'SIGMET TEST FIR VALID OIIX 281200/281600',
+            gamet: 'GAMET TEST FIR VALID OIIX 281200/281800',
             adwrng: 'AD WRNG TEST OIIE VALID 281200/281500',
             airrep: 'ARP TEST OIIE 281230Z'
           };
