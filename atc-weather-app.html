@@ -2544,13 +2544,13 @@ function renderQuickChips(filter = 'defaults', searchQuery = '') {
     const chip = document.createElement('div');
     const isSelected = apt.icao === currentAirport.icao;
     const isDom = apt.icao.startsWith('OI') || apt.countryCode === 'IR' || apt.countryFa === 'ایران';
-    chip.className = \`apk-station-chip \${isSelected ? 'selected' : ''} \${isDom ? 'domestic' : 'intl'}\`;
-    chip.title = \`\${apt.icao} - \${apt.nameEn || apt.icao}\`;
-    const iataSpan = apt.iata ? \`<span class="chip-iata"> / \${apt.iata}</span>\` : '';
-    chip.innerHTML = \`
-      <div class="chip-codes">\${apt.icao}\${iataSpan}</div>
+    chip.className = `apk-station-chip ${isSelected ? 'selected' : ''} ${isDom ? 'domestic' : 'intl'}`;
+    chip.title = `${apt.icao} - ${apt.nameEn || apt.icao}`;
+    const iataSpan = apt.iata ? `<span class="chip-iata"> / ${apt.iata}</span>` : '';
+    chip.innerHTML = `
+      <div class="chip-codes">${apt.icao}${iataSpan}</div>
       <div class="chip-name-en"></div>
-    \`;
+    `;
     chip.querySelector('.chip-name-en').textContent = apt.nameEn || apt.icao;
     chip.onclick = () => selectAirport(apt);
     container.appendChild(chip);
