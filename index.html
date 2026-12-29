@@ -2104,7 +2104,7 @@ const DEFAULT_DOMESTIC_ICAOS = ["OIIE", "OIII", "OIMM", "OISS", "OIFM", "OITT", 
 const DEFAULT_NEIGHBORING_ICAOS = ["OMDB", "OTHH", "OKBK", "LTFM", "ORBI", "OEJN", "OMAA", "OOMS", "OPIS", "UBBB"];
 
 // Comprehensive Airport Database
-const AIRPORTS = [
+let AIRPORTS = [
   // --- 10 Important Domestic Airports (Iran) ---
   { icao: "OIIE", iata: "IKA", nameEn: "Tehran Imam Khomeini Intl", nameFa: "فرودگاه بین‌المللی امام خمینی", cityFa: "تهران", countryFa: "ایران", lat: 35.416, lon: 51.152, elev: 3305, fir: "OIIX" },
   { icao: "OIII", iata: "THR", nameEn: "Tehran Mehrabad Intl", nameFa: "فرودگاه بین‌المللی مهرآباد", cityFa: "تهران", countryFa: "ایران", lat: 35.689, lon: 51.313, elev: 3962, fir: "OIIX" },
@@ -2148,6 +2148,79 @@ const AIRPORTS = [
   { icao: "KLAX", iata: "LAX", nameEn: "Los Angeles Intl", nameFa: "فرودگاه بین‌المللی لس‌آنجلس", cityFa: "لس‌آنجلس", countryFa: "ایالات متحده", lat: 33.942, lon: -118.408, elev: 128, fir: "KZLA" },
   { icao: "RJTT", iata: "HND", nameEn: "Tokyo Haneda", nameFa: "فرودگاه بین‌المللی هانه‌دا توکیو", cityFa: "توکیو", countryFa: "ژاپن", lat: 35.549, lon: 139.779, elev: 35, fir: "RJJJ" }
 ];
+
+// Load the worldwide ICAO airport catalogue. Curated records above take priority,
+// especially for operational FIR metadata. OurAirports supplies location/identity only.
+const WORLD_AIRPORTS_DATA_URL = "https://cdn.jsdelivr.net/gh/davidmegginson/ourairports-data@main/airports.csv";
+let worldAirportDatabaseStatus = 'loading';
+async function loadWorldAirportDatabase() {
+  try {
+    const response = await fetch(WORLD_AIRPORTS_DATA_URL, { cache: 'no-cache' });
+    if (!response.ok) throw new Error('Airport catalogue HTTP ' + response.status);
+    const csv = await response.text();
+    const parseRow = line => {
+      const out = []; let value = '', quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (quoted && line[i + 1] === '"') { value += '"'; i++; }
+          else quoted = !quoted;
+        } else if (ch === ',' && !quoted) { out.push(value); value = ''; }
+        else value += ch;
+      }
+      out.push(value); return out;
+    };
+    const lines = csv.split(/\\r?\\n/);
+    const headers = parseRow(lines.shift() || '');
+    const index = Object.fromEntries(headers.map((key, i) => [key, i]));
+    const get = (row, key) => row[index[key]] || '';
+    const existing = new Set(AIRPORTS.map(a => a.icao));
+    const added = [];
+    let displayNames;
+    try { displayNames = new Intl.DisplayNames(['fa'], { type: 'region' }); } catch (_) {}
+    for (const line of lines) {
+      if (!line) continue;
+      const row = parseRow(line);
+      const type = get(row, 'type');
+      if (!['large_airport', 'medium_airport', 'small_airport'].includes(type)) continue;
+      const code = (get(row, 'gps_code') || get(row, 'ident') || '').toUpperCase();
+      if (!/^[A-Z0-9]{4}$/.test(code) || existing.has(code)) continue;
+      const lat = Number(get(row, 'latitude_deg')), lon = Number(get(row, 'longitude_deg'));
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+      const countryCode = get(row, 'iso_country').toUpperCase();
+      let countryName = countryCode || 'International';
+      try { if (displayNames && countryCode) countryName = displayNames.of(countryCode) || countryCode; } catch (_) {}
+      const name = get(row, 'name') || code + ' Airport';
+      const municipality = get(row, 'municipality') || countryName;
+      const elevation = Number(get(row, 'elevation_ft'));
+      added.push({
+        icao: code,
+        iata: (get(row, 'iata_code') || '').toUpperCase(),
+        nameEn: name,
+        nameFa: name,
+        cityFa: municipality,
+        countryFa: countryName,
+        lat, lon,
+        elev: Number.isFinite(elevation) ? elevation : 0,
+        fir: '',
+        dataSource: 'OurAirports',
+        airportType: type
+      });
+      existing.add(code);
+    }
+    AIRPORTS = AIRPORTS.concat(added);
+    worldAirportDatabaseStatus = 'loaded';
+    if (chipFilter === 'nearby') renderQuickChips('nearby');
+    else if (chipFilter === 'all') renderQuickChips('all');
+    console.info('[Airport database] OurAirports loaded:', added.length, 'additional ICAO airports');
+    return added.length;
+  } catch (error) {
+    worldAirportDatabaseStatus = 'unavailable';
+    console.warn('[Airport database] Worldwide catalogue unavailable; curated airport list remains active.', error);
+    return 0;
+  }
+}
+
 
 // App State
 
@@ -2196,10 +2269,29 @@ LOCATION_AIRPORTS.forEach(apt => {
 });
 let nearbyAirportCoordinates = null;
 const TIMEZONE_AIRPORTS = {
-  'Europe/Amsterdam': ['EHAM', 'EBBR', 'EDDH', 'EDDF'],
+  'Europe/Amsterdam': ['EHAM', 'EHRD', 'EHGG', 'EBBR'],
   'Europe/London': ['EGLL', 'EGKK', 'EGGW', 'EGCC'],
   'Europe/Paris': ['LFPG', 'LFPO', 'LFMN', 'LFML'],
   'Europe/Berlin': ['EDDH', 'EDDF', 'EDDM', 'EDDL'],
+  'Europe/Lisbon': ['LPPT', 'LPPR'],
+  'Europe/Athens': ['LGAV', 'LGTS'],
+  'Europe/Oslo': ['ENGM', 'ENBR'],
+  'Europe/Helsinki': ['EFHK'],
+  'Europe/Warsaw': ['EPWA'],
+  'Europe/Prague': ['LKPR'],
+  'Europe/Budapest': ['LHBP'],
+  'Europe/Dublin': ['EIDW'],
+  'America/New_York': ['KJFK', 'KEWR', 'KLGA'],
+  'America/Los_Angeles': ['KLAX', 'KSFO', 'KSEA'],
+  'America/Chicago': ['KORD', 'KDFW'],
+  'America/Toronto': ['CYYZ'],
+  'Asia/Dubai': ['OMDB', 'OMAA'],
+  'Asia/Qatar': ['OTHH'],
+  'Asia/Singapore': ['WSSS'],
+  'Asia/Tokyo': ['RJTT', 'RJAA'],
+  'Asia/Kolkata': ['VIDP', 'VABB'],
+  'Australia/Sydney': ['YSSY'],
+  'Pacific/Auckland': ['NZAA'],
   'Europe/Rome': ['LIRF', 'LIMC', 'LIPZ'],
   'Europe/Vienna': ['LOWW'],
   'Europe/Madrid': ['LEMD', 'LEBL'],
@@ -2263,7 +2355,7 @@ document.addEventListener('DOMContentLoaded', () => {
   startLiveUtcClock();
   loadStoredPreferences();
   renderQuickChips(chipFilter);
-  initializeNearbyAirports();
+  initializeNearbyAirports();\n  loadWorldAirportDatabase();
   updateActiveAirportBanner();
   loadAllDataForAirport(currentAirport.icao);
   loadIbonavOperationalBulletins(true);
@@ -2377,7 +2469,7 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
       (a.iata && a.iata.toLowerCase().includes(q)) ||
       (a.nameEn && a.nameEn.toLowerCase().includes(q)) ||
       (a.nameFa && a.nameFa.includes(q)) ||
-      (a.cityFa && a.cityFa.includes(q))
+      (a.cityFa && a.cityFa.toLowerCase().includes(q)) ||\n      (a.countryFa && a.countryFa.toLowerCase().includes(q))
     );
   } else {
     if (filter === 'nearby') {
@@ -2511,7 +2603,7 @@ function selectAirport(apt) {
     lat: apt.lat || 35.41,
     lon: apt.lon || 51.15,
     elev: apt.elev !== undefined ? apt.elev : 0,
-    fir: apt.fir || 'OIIX'
+    fir: apt.fir || ''
   };
   currentCloudData = null;
   renderQuickChips(chipFilter);
@@ -3884,7 +3976,7 @@ function renderAirportWeatherScreen() {
   if (locEl) locEl.textContent = `${currentAirport.cityFa}، ${currentAirport.countryFa}`;
   if (elevEl) elevEl.textContent = `${currentAirport.elev || 0} FT`;
   if (coordsEl) coordsEl.textContent = `${(currentAirport.lat || 0).toFixed(2)}, ${(currentAirport.lon || 0).toFixed(2)}`;
-  if (firEl) firEl.textContent = currentAirport.fir || 'OIIX';
+  if (firEl) firEl.textContent = currentAirport.fir || '--';
 
   if (currentMetar) {
     const mTitle = document.getElementById('apt-metar-title');
@@ -3928,7 +4020,7 @@ function renderMetarView() {
     if (badgesArea) badgesArea.innerHTML = `<span class="flight-cat-badge ${currentMetar.category}">${currentMetar.category}</span>`;
     if (speciBox) speciBox.classList.toggle('d-none', !currentMetar.isSpeci);
     if (rawBox) rawBox.textContent = currentMetar.rawMetar;
-    if (stationFir) stationFir.textContent = `${currentMetar.icao} • ${currentAirport.fir || 'OIIX'}`;
+    if (stationFir) stationFir.textContent = `${currentMetar.icao} • ${currentAirport.fir || '--'}`;
     if (obsTime) obsTime.textContent = currentMetar.obsTimeUtc || '--';
     if (sourceTag) sourceTag.textContent = currentMetar.source || 'AviationWeather.gov';
     if (interpBox) interpBox.textContent = currentMetar.isSyntheticFallback ? currentMetar.presentWeatherFa : decodeMetarPersian(currentMetar);
