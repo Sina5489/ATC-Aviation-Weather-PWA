@@ -109,19 +109,18 @@ const assert = require('node:assert/strict');
       await page.waitForFunction(() => document.querySelector('#home-airport-search-input')?.value === '');
       // Exercise the same public handler without a pointer click that can trigger
       // unrelated mobile-style touch/navigation behavior in headless Chromium.
-      await page.evaluate(() => {
+      const iranFilterState = await page.evaluate(() => {
         const input = document.querySelector('#home-airport-search-input');
         if (input) input.value = '';
         window.renderQuickChips('iran', '');
+        return {
+          active: document.querySelector('#filter-btn-iran')?.classList.contains('active'),
+          selectedFilter: chipFilter,
+          chips: document.querySelector('#quick-chips-wrapper')?.innerText || '',
+          domesticAirportCount: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).length,
+          domesticCodes: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).map(airport => airport.icao)
+        };
       });
-      const iranFilterState = await page.evaluate(() => ({
-        active: document.querySelector('#filter-btn-iran')?.classList.contains('active'),
-        selectedFilter: chipFilter,
-        containerFilter: document.querySelector('#quick-chips-wrapper')?.dataset.filter || null,
-        chips: document.querySelector('#quick-chips-wrapper')?.innerText || '',
-        domesticAirportCount: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).length,
-        domesticCodes: AIRPORTS.filter(airport => DEFAULT_DOMESTIC_ICAOS.includes(airport.icao)).map(airport => airport.icao)
-      }));
       assert.equal(iranFilterState.active, true, file + ': Iran filter tab becomes active');
       console.error('[browser-test] Iran filter diagnostic:', JSON.stringify(iranFilterState));
       assert.match(iranFilterState.chips, /OIIE/, file + ': Iran airport filter renders OIIE; state=' + JSON.stringify(iranFilterState));
