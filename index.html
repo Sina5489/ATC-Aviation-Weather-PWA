@@ -1123,7 +1123,8 @@ body, .atc-card, .atc-card-header, .atc-card-body, p, span, div, h1, h2, h3, h4,
 
         <!-- Filter Tabs: Domestic (10 Important), Foreign (10 Neighboring), All World -->
         <div class="apk-filter-tabs mb-2" dir="rtl">
-          <button type="button" class="apk-filter-tab active" id="filter-btn-iran" onclick="filterChips('iran')">فرودگاه‌های منطقه من</button>
+          <button type="button" class="apk-filter-tab active" id="filter-btn-nearby" onclick="filterChips('nearby')">نزدیک من</button>
+          <button type="button" class="apk-filter-tab" id="filter-btn-iran" onclick="filterChips('iran')">فرودگاه‌های ایران</button>
           <button type="button" class="apk-filter-tab" id="filter-btn-intl" onclick="filterChips('intl')">فرودگاه‌های خارجی</button>
           <button type="button" class="apk-filter-tab" id="filter-btn-all" onclick="filterChips('all')">کلیه فرودگاه‌های جهان</button>
         </div>
@@ -2149,6 +2150,70 @@ const AIRPORTS = [
 ];
 
 // App State
+
+/* Global airports used by location-aware quick selection. */
+const LOCATION_AIRPORTS = [
+  { icao: 'EDDH', iata: 'HAM', nameEn: 'Hamburg Airport', nameFa: 'فرودگاه هامبورگ', cityFa: 'هامبورگ', countryFa: 'آلمان', lat: 53.630, lon: 9.988, elev: 53, fir: 'EDGG' },
+  { icao: 'EHAM', iata: 'AMS', nameEn: 'Amsterdam Schiphol', nameFa: 'فرودگاه آمستردام اسخیپول', cityFa: 'آمستردام', countryFa: 'هلند', lat: 52.308, lon: 4.764, elev: -11, fir: 'EHAA' },
+  { icao: 'EGLL', iata: 'LHR', nameEn: 'London Heathrow', nameFa: 'فرودگاه لندن هیترو', cityFa: 'لندن', countryFa: 'بریتانیا', lat: 51.470, lon: -0.454, elev: 83, fir: 'EGTT' },
+  { icao: 'LFPG', iata: 'CDG', nameEn: 'Paris Charles de Gaulle', nameFa: 'فرودگاه پاریس شارل دوگل', cityFa: 'پاریس', countryFa: 'فرانسه', lat: 49.009, lon: 2.547, elev: 392, fir: 'LFFF' },
+  { icao: 'EDDF', iata: 'FRA', nameEn: 'Frankfurt Airport', nameFa: 'فرودگاه فرانکفورت', cityFa: 'فرانکفورت', countryFa: 'آلمان', lat: 50.037, lon: 8.562, elev: 364, fir: 'EDGG' },
+  { icao: 'LOWW', iata: 'VIE', nameEn: 'Vienna International', nameFa: 'فرودگاه وین', cityFa: 'وین', countryFa: 'اتریش', lat: 48.110, lon: 16.570, elev: 600, fir: 'LOVV' },
+  { icao: 'LEMD', iata: 'MAD', nameEn: 'Madrid Barajas', nameFa: 'فرودگاه مادرید', cityFa: 'مادرید', countryFa: 'اسپانیا', lat: 40.472, lon: -3.561, elev: 2000, fir: 'LECM' },
+  { icao: 'LIRF', iata: 'FCO', nameEn: 'Rome Fiumicino', nameFa: 'فرودگاه رم فیومیچینو', cityFa: 'رم', countryFa: 'ایتالیا', lat: 41.800, lon: 12.238, elev: 13, fir: 'LIRR' },
+  { icao: 'EKCH', iata: 'CPH', nameEn: 'Copenhagen Airport', nameFa: 'فرودگاه کپنهاگ', cityFa: 'کپنهاگ', countryFa: 'دانمارک', lat: 55.618, lon: 12.656, elev: 17, fir: 'EKDK' },
+  { icao: 'ESSA', iata: 'ARN', nameEn: 'Stockholm Arlanda', nameFa: 'فرودگاه استکهلم آرلاندا', cityFa: 'استکهلم', countryFa: 'سوئد', lat: 59.652, lon: 17.919, elev: 137, fir: 'ESAA' },
+  { icao: 'EBBR', iata: 'BRU', nameEn: 'Brussels Airport', nameFa: 'فرودگاه بروکسل', cityFa: 'بروکسل', countryFa: 'بلژیک', lat: 50.901, lon: 4.484, elev: 184, fir: 'EBBU' },
+  { icao: 'LSZH', iata: 'ZRH', nameEn: 'Zurich Airport', nameFa: 'فرودگاه زوریخ', cityFa: 'زوریخ', countryFa: 'سوئیس', lat: 47.458, lon: 8.555, elev: 1416, fir: 'LSAS' }
+];
+LOCATION_AIRPORTS.forEach(apt => {
+  if (!AIRPORTS.some(existing => existing.icao === apt.icao)) AIRPORTS.push(apt);
+});
+let nearbyAirportCoordinates = null;
+const TIMEZONE_AIRPORTS = {
+  'Europe/Amsterdam': ['EHAM', 'EBBR', 'EDDH', 'EDDF'],
+  'Europe/London': ['EGLL', 'EGKK', 'EGGW', 'EGCC'],
+  'Europe/Paris': ['LFPG', 'LFPO', 'LFMN', 'LFML'],
+  'Europe/Berlin': ['EDDH', 'EDDF', 'EDDM', 'EDDL'],
+  'Europe/Rome': ['LIRF', 'LIMC', 'LIPZ'],
+  'Europe/Vienna': ['LOWW'],
+  'Europe/Madrid': ['LEMD', 'LEBL'],
+  'Europe/Copenhagen': ['EKCH'],
+  'Europe/Stockholm': ['ESSA'],
+  'Europe/Brussels': ['EBBR'],
+  'Europe/Zurich': ['LSZH']
+};
+function airportDistanceKm(a, b) {
+  const rad = d => d * Math.PI / 180;
+  const dLat = rad(a.lat - b.lat), dLon = rad(a.lon - b.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
+}
+function getNearbyAirportList() {
+  if (nearbyAirportCoordinates) {
+    return AIRPORTS.filter(a => Number.isFinite(a.lat) && Number.isFinite(a.lon) && (a.lat !== 0 || a.lon !== 0))
+      .map(a => ({ apt: a, distance: airportDistanceKm(nearbyAirportCoordinates, a) }))
+      .sort((a,b) => a.distance-b.distance).slice(0, 12).map(x => x.apt);
+  }
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+  const ids = TIMEZONE_AIRPORTS[zone] || [];
+  const local = ids.map(id => AIRPORTS.find(a => a.icao === id)).filter(Boolean);
+  return local.length ? local : AIRPORTS.filter(a => DEFAULT_DOMESTIC_ICAOS.includes(a.icao));
+}
+function initializeNearbyAirports() {
+  const refresh = () => { if (chipFilter === 'nearby') renderQuickChips('nearby'); };
+  if (!navigator.geolocation) { refresh(); return; }
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      nearbyAirportCoordinates = { lat: position.coords.latitude, lon: position.coords.longitude };
+      refresh();
+    },
+    () => refresh(),
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 86400000 }
+  );
+}
+
 let currentAirport = AIRPORTS[0]; // OIIE default
 let activeNavTab = 'home';
 let currentMetar = null;
@@ -2159,7 +2224,7 @@ let selectedWindLevelIdx = 3; // FL180 default
 let storedSnowtams = [];
 let favorites = ['OIIE', 'OIII', 'OIMM', 'OISS', 'OIFM'];
 let isOffline = false;
-let chipFilter = 'iran';
+let chipFilter = 'nearby';
 let lastDataRefreshMs = 0;
 let lastBoardFetchMs = 0;
 let lastIbonavBulletinFetchMs = 0;
@@ -2173,6 +2238,7 @@ document.addEventListener('DOMContentLoaded', () => {
   startLiveUtcClock();
   loadStoredPreferences();
   renderQuickChips(chipFilter);
+  initializeNearbyAirports();
   updateActiveAirportBanner();
   loadAllDataForAirport(currentAirport.icao);
   loadIbonavOperationalBulletins(true);
@@ -2289,7 +2355,9 @@ function renderQuickChips(filter = 'iran', searchQuery = '') {
       (a.cityFa && a.cityFa.includes(q))
     );
   } else {
-    if (filter === 'iran') {
+    if (filter === 'nearby') {
+      list = getNearbyAirportList();
+    } else if (filter === 'iran') {
       list = AIRPORTS.filter(a => DEFAULT_DOMESTIC_ICAOS.includes(a.icao))
         .sort((a, b) => DEFAULT_DOMESTIC_ICAOS.indexOf(a.icao) - DEFAULT_DOMESTIC_ICAOS.indexOf(b.icao));
     } else if (filter === 'intl') {
