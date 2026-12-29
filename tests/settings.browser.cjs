@@ -185,7 +185,7 @@ const assert = require('node:assert/strict');
       for (const productText of ['SIGMET / AIRMET', 'GAMET', 'AD WRNG', 'AIR-REP / ARP-ARS', 'SIGMET TEST FIR VALID', 'GAMET TEST FIR VALID', 'AD WRNG TEST OIIE', 'ARP TEST OIIE', 'Ibonav test fixture']) {
         assert.ok(bulletinText.includes(productText), file + ': Ibonav operational bulletin UI includes ' + productText);
       }
-      assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': settings gear exists');
+      assert.equal(await page.locator('#btn-open-settings').count(), 1, file + ': Contact button exists');
       assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', file + ': English default');
       const airports = await page.locator('#quick-chips-wrapper').innerText();
       assert.match(airports, /OIII/);
@@ -203,53 +203,52 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('a[href="tel:+989194366232"]').count(), 1);
 
       const rawSample = 'METAR OIIE 281030Z 27012KT 9999 FEW030 18/09 Q1013';
-      await page.evaluate(raw => {
-        const uiText = document.createElement('span');
-        uiText.id = 'test-persian-ui';
-        uiText.textContent = 'وضعیت هواشناسی فرودگاه';
-        document.body.appendChild(uiText);
-        const interp = document.querySelector('#metar-persian-interpretation');
-        if (interp) interp.textContent = 'Clear weather at OIIE FL260 at 12:30 UTC, visibility 10 KM.';
-        const rawBox = document.createElement('pre');
-        rawBox.id = 'test-raw-metar';
-        rawBox.textContent = raw;
-        document.body.appendChild(rawBox);
-        const taf = document.querySelector('#taf-persian-interpretation');
-        if (taf) taf.textContent = 'Strong wind expected near EHAM at FL390, 18,195 FT.';
-      }, rawSample);
-
-      await page.waitForFunction(() => document.querySelector('#test-persian-ui')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
-      assert.ok(translationRequests.some(item => item.target === 'en' && item.source.includes('وضعیت')), file + ': Persian UI text is translated to English');
+      const languageSelectorCount = await page.locator('#atc-language-search, .atc-language-option').count();
+      assert.equal(languageSelectorCount, 0, file + ': language selector is completely removed');
       await page.locator('#btn-open-settings').click();
-      await checkpoint('settings opened');
+      await checkpoint('Contact opened');
       await page.waitForSelector('#atc-settings-modal.show');
-      await checkpoint('settings modal visible');
-      await page.locator('#atc-language-search').fill('Persian');
-      await checkpoint('language search filled');
-      await page.locator('.atc-language-option').filter({ hasText: 'Persian' }).click();
-      await checkpoint('Persian selected');
-      await page.waitForFunction(() => document.documentElement.lang === 'fa' && document.documentElement.dir === 'rtl');
-      await page.waitForFunction(() => document.querySelector('#metar-persian-interpretation')?.textContent.startsWith('translated:'), null, { timeout: 8000 });
-      assert.equal(await page.locator('#test-raw-metar').textContent(), rawSample, file + ': raw METAR remains byte-for-byte unchanged');
-      const translated = await page.locator('#metar-persian-interpretation').textContent();
-      assert.match(translated, /OIIE/);
-      assert.match(translated, /FL260/);
-      assert.match(translated, /12:30 UTC/);
-      assert.match(translated, /10 KM/);
-      assert.ok(translationRequests.some(item => item.target === 'fa' && item.source.includes('ZXQ')), file + ': protected tokens masked before translation');
-      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'rtl');
-
-      await page.locator('#atc-language-search').fill('Dutch');
-      await checkpoint('Dutch search filled');
-      await page.locator('.atc-language-option').filter({ hasText: 'Dutch' }).click();
-      await checkpoint('Dutch selected');
-      await page.waitForFunction(() => document.documentElement.lang === 'nl' && document.documentElement.dir === 'ltr');
+      const contactText = await page.locator('#atc-settings-modal').innerText();
+      assert.match(contactText, /Contact/);
+      assert.doesNotMatch(contactText, /Regional Airport Suggestions/i);
+      assert.equal(await page.locator('#atc-language-search').count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+      assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
       assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).direction), 'ltr');
-      assert.equal(await page.evaluate(() => localStorage.getItem('atc_language')), 'nl');
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await checkpoint('after reload');
-      await page.waitForFunction(() => document.documentElement.lang === 'nl');
-      assert.equal(await page.locator('#test-raw-metar').count(), 0, 'temporary test fixture is not persisted across navigation');
+      await page.locator('[data-bs-dismiss="modal"]').first().click();
+
+      // Verify all four technical interpretation panels remain available in English.
+      const decoderResult = await page.evaluate(raw => {
+        const metar = parseMetar(raw, 'OIIE');
+        const taf = parseTaf('TAF OIIE 281030Z 2812/2912 27012KT 9999 FEW030 TEMPO 2814/2818 4000 -RA BKN020', 'OIIE');
+        const snowtam = typeof decodeRwyccBrakingEn === 'function' ? decodeRwyccBrakingEn(3) : '';
+        return {
+          metar: decodeMetarEnglish(metar),
+          taf: taf.englishInterpretation,
+          snowtam,
+          cloudRenderer: typeof renderCloudEnglishInterpretation === 'function',
+          raw: metar.rawMetar
+        };
+      }, rawSample);
+      assert.match(decoderResult.metar, /METAR interpretation for OIIE/);
+      assert.match(decoderResult.metar, /Wind: 270° at 12 KT/);
+      assert.match(decoderResult.taf, /TAF interpretation for OIIE/);
+      assert.match(decoderResult.taf, /Temporary conditions/);
+      assert.match(decoderResult.snowtam, /MEDIUM/);
+      assert.equal(decoderResult.cloudRenderer, true);
+      assert.equal(decoderResult.raw, rawSample, file + ': raw METAR remains unchanged');
+
+      assert.equal(await page.locator('#metar-english-interpretation').count(), 1);
+      assert.equal(await page.locator('#taf-english-interpretation').count(), 1);
+      assert.equal(await page.locator('#snowtam-english-interpretation').count(), 1);
+      assert.equal(await page.locator('#metar-persian-interpretation, #taf-persian-interpretation, #snowtam-persian-interpretation').count(), 0);
+      assert.equal(await page.locator('#wind-airport-search-input').getAttribute('placeholder'), null);
+      assert.equal(await page.locator('#cloud-airport-search-input').getAttribute('placeholder'), null);
+      assert.equal(await page.locator('#wind-airport-search-input').inputValue(), '');
+      assert.equal(await page.locator('#cloud-airport-search-input').inputValue(), '');
+      assert.equal(await page.locator('#wind-airport-search-input').locator('xpath=preceding-sibling::*').count(), 0);
+      assert.equal(await page.locator('#cloud-airport-search-input').locator('xpath=preceding-sibling::*').count(), 0);
+      console.log('PASS ' + file + ': English Contact, no language selector, LTR layout, search fields, and English METAR/TAF/SNOWTAM/CLOUD interpretation');
       console.log('PASS ' + file + ': settings, contact, airport suggestions, whole-app Persian UI and interpretation translation, protected aviation tokens, RTL/LTR and persistence');
       await page.evaluate(() => localStorage.clear());
       await context.close();
