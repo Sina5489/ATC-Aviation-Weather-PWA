@@ -1,29 +1,6 @@
 /* ATC Aviation Weather - translate Persian UI and interpretation text to the selected language. */
 (() => {
   'use strict';
-  const LANGUAGES = [
-    {code:'en',name:'English',native:'English',dir:'ltr'},
-    {code:'fa',name:'Persian',native:'فارسی',dir:'rtl'},
-    {code:'ar',name:'Arabic',native:'العربية',dir:'rtl'},
-    {code:'ur',name:'Urdu',native:'اردو',dir:'rtl'},
-    {code:'he',name:'Hebrew',native:'עברית',dir:'rtl'},
-    {code:'tr',name:'Turkish',native:'Türkçe',dir:'ltr'},
-    {code:'nl',name:'Dutch',native:'Nederlands',dir:'ltr'},
-    {code:'de',name:'German',native:'Deutsch',dir:'ltr'},
-    {code:'fr',name:'French',native:'Français',dir:'ltr'},
-    {code:'es',name:'Spanish',native:'Español',dir:'ltr'},
-    {code:'pt',name:'Portuguese',native:'Português',dir:'ltr'},
-    {code:'it',name:'Italian',native:'Italiano',dir:'ltr'},
-    {code:'ru',name:'Russian',native:'Русский',dir:'ltr'},
-    {code:'zh-CN',name:'Chinese (Simplified)',native:'简体中文',dir:'ltr'},
-    {code:'ja',name:'Japanese',native:'日本語',dir:'ltr'},
-    {code:'ko',name:'Korean',native:'한국어',dir:'ltr'},
-    {code:'hi',name:'Hindi',native:'हिन्दी',dir:'ltr'},
-    {code:'el',name:'Greek',native:'Ελληνικά',dir:'ltr'},
-    {code:'pl',name:'Polish',native:'Polski',dir:'ltr'},
-    {code:'sv',name:'Swedish',native:'Svenska',dir:'ltr'}
-  ];
-  const RTL = new Set(['fa','ar','ur','he']);
   const TZ_AIRPORTS = {
     'Asia/Tehran':['OIIE','OIII','OIMM','OISS','OIFM','OITT','OIKB','OIAW','OIBK','OIZH'],
     'Europe/Amsterdam':['EHAM','EHRD','EDDF','LFPG','EGLL','LTFM'],
@@ -44,7 +21,8 @@
   };
   // Translate Persian text throughout the visible app, while preserving raw aviation data and controls.
   const RAW_EXCLUSIONS = 'script,style,noscript,textarea,input,select,option,pre,code,.raw-message-box,.apk-home-raw-metar,.chip-codes,.icao-code,.atc-language-option,#atc-current-language,[data-no-translate]';
-  let language = localStorage.getItem('atc_language') || 'en';
+  const language = 'en';
+  try { localStorage.removeItem('atc_language'); } catch (_) {}
   let translationCache = {};
   try { translationCache = JSON.parse(localStorage.getItem('atc_translation_cache') || '{}'); } catch (_) {}
   const pending = new Map();
@@ -198,51 +176,20 @@
     }, 120);
   }
   function applyDirection() {
-    const dir = RTL.has(language) ? 'rtl' : 'ltr';
-    document.documentElement.lang = language;
-    document.documentElement.dir = dir;
-    document.body.dir = dir;
-    document.body.classList.toggle('locale-rtl', dir === 'rtl');
-    document.body.classList.toggle('locale-ltr', dir === 'ltr');
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.body.dir = 'ltr';
+    document.body.classList.remove('locale-rtl');
+    document.body.classList.add('locale-ltr');
     const header = document.querySelector('.atc-header');
     if (header) header.setAttribute('dir','ltr');
-    const title = document.getElementById('atc-current-language');
-    const selected = LANGUAGES.find(item => item.code === language);
-    if (title && selected) title.textContent = 'Selected: ' + selected.name + ' (' + selected.native + ')';
-  }
-  function renderLanguageOptions(query='') {
-    const host = document.getElementById('atc-language-list');
-    if (!host) return;
-    host.innerHTML = '';
-    LANGUAGES.filter(item => (item.name+' '+item.native+' '+item.code).toLowerCase().includes(query.toLowerCase()))
-      .forEach(item => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'atc-language-option' + (item.code === language ? ' active' : '');
-        button.innerHTML = '<span>'+item.native+'</span><small>'+item.name+'</small>';
-        button.addEventListener('click', () => chooseLanguage(item.code));
-        host.appendChild(button);
-      });
-  }
-  async function chooseLanguage(code) {
-    if (!LANGUAGES.some(item => item.code === code)) return;
-    language = code;
-    localStorage.setItem('atc_language', code);
-    applyDirection();
-    renderLanguageOptions(document.getElementById('atc-language-search')?.value || '');
-    setStatus('Updating interpretation language…');
-    await applyTranslations();
   }
   function init() {
     const settingsButton = document.getElementById('btn-open-settings');
     if (settingsButton) settingsButton.addEventListener('click', () => {
-      renderLanguageOptions(document.getElementById('atc-language-search')?.value || '');
       const modal = document.getElementById('atc-settings-modal');
       if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).show();
     });
-    const search = document.getElementById('atc-language-search');
-    if (search) search.addEventListener('input', () => renderLanguageOptions(search.value));
-    renderLanguageOptions();
     applyDirection();
     if (typeof window.renderQuickChips === 'function') {
       const originalRender = window.renderQuickChips;

@@ -8,6 +8,7 @@ on:
     branches:
       - feature/ibonav-metar-taf-live-integration
       - feature/location-aware-airport-defaults
+      - feature/english-contact-layout
       - main
 
 jobs:
